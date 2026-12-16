@@ -2,30 +2,20 @@ import { withProps } from '@huecord/modules/finders/filters'
 import { registerInternalPlugin } from '@huecord/plugins/_'
 import { lazyModule } from '@huecord/utils/modules/lazy'
 import manifest from './manifest.json'
-import { withNonce } from './nonce'
+import { withNonceArgs } from './nonce'
 
-type SendMessage = (
-    channelId: string,
-    message: unknown,
-    replyRef?: unknown,
-    options?: { nonce?: string },
-) => unknown
+type MessageActions = {
+    sendMessage(...args: unknown[]): unknown
+    receiveMessage(...args: unknown[]): unknown
+}
 
 registerInternalPlugin(manifest, {
     start({ cleanup }) {
         cleanup(
             lazyModule(
-                withProps<{ sendMessage: SendMessage }>('sendMessage'),
+                withProps<MessageActions>('sendMessage', 'receiveMessage'),
             ).instead('sendMessage', function (this: unknown, args, original) {
-                const [channelId, message, replyRef, options] =
-                    args as Parameters<SendMessage>
-                return original.call(
-                    this,
-                    channelId,
-                    message,
-                    replyRef,
-                    withNonce(options, Date.now()),
-                )
+                return original.apply(this, withNonceArgs(args, Date.now()))
             }),
         )
     },

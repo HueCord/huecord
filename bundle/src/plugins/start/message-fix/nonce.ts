@@ -13,3 +13,12 @@ export function withNonce<T extends { nonce?: string }>(
         nonce: options?.nonce ?? createNonce(now),
     }
 }
+
+export function withNonceArgs(
+    args: readonly unknown[],
+    now: number,
+): unknown[] {
+    const next = [...args]
+    next[3] = withNonce(args[3] as { nonce?: string } | undefined, now)
+    return Array.from(next)
+}

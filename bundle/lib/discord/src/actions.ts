@@ -18,10 +18,6 @@ import type { DiscordModules } from './types'
 
 const { atMost, relative, ordered } = withDependencies
 
-// Module IDs set by their lookups, unset until the module proxy resolves.
-// Plugins read them through `withResolvedReads` in lib/plugins/src/apis/discord.ts.
-
-// modules/action_sheet/native/ActionSheetActionCreators.tsx
 export let ActionSheetActionCreatorsModuleId: Metro.ModuleID
 export const ActionSheetActionCreators = proxify(
     () => {
@@ -32,11 +28,9 @@ export const ActionSheetActionCreators = proxify(
             )
                 .and(
                     anyOf(
-                        // [?, React, +1, JSXRuntime, +2, +3, ?, Dispatcher, ImportTracker] as of 352202
                         withDependencies(
                             ordered([
                                 ReactModuleId,
-                                // [?, Dispatcher, ImportTracker]
                                 relative.withDependencies(
                                     ordered([
                                         DispatcherModuleId,
@@ -51,7 +45,6 @@ export const ActionSheetActionCreators = proxify(
                                 ImportTrackerModuleId,
                             ]),
                         ),
-                        // TODO: Remove when stable >= 352202
                         withDependencies(
                             ordered([
                                 ReactModuleId,
@@ -89,7 +82,6 @@ export const ActionSheetActionCreators = proxify(
     },
 ) as DiscordModules.Actions.ActionSheetActionCreators
 
-// actions/native/AlertActionCreators.tsx
 export let AlertActionCreatorsModuleId: Metro.ModuleID
 export const AlertActionCreators = proxify(
     () => {
@@ -118,7 +110,6 @@ export const AlertActionCreators = proxify(
     },
 ) as DiscordModules.Actions.AlertActionCreators
 
-// modules/toast/native/ToastActionCreators.tsx
 export let ToastActionCreatorsModuleId: Metro.ModuleID
 export const ToastActionCreators = proxify(
     () => {
@@ -129,7 +120,6 @@ export const ToastActionCreators = proxify(
             )
                 .and(
                     anyOf(
-                        // TODO: Remove atMost and ordered when stable > 350204
                         withDependencies(
                             atMost(
                                 3,
@@ -142,16 +132,12 @@ export const ToastActionCreators = proxify(
                                 ]),
                             ),
                         ),
-                        // TODO: Remove when stable > 350204
-                        // [useToastStore (+1), DesignSystemsNotificationComponents, toManaToast, Dispatcher, ImportTracker]
                         withDependencies(
                             ordered([
-                                // useToastStore: [ImportTracker, +1]
                                 relative.withDependencies(
                                     [ImportTrackerModuleId, relative(1)],
                                     1,
                                 ),
-                                // toManaToast: [+1, ImportTracker]
                                 [relative(1), ImportTrackerModuleId],
                                 DispatcherModuleId,
                                 ImportTrackerModuleId,

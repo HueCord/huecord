@@ -13,17 +13,21 @@ export const mImportedPaths = new Map<string, Metro.ModuleID>()
 
 export let ImportTrackerModuleId: Metro.ModuleID
 
-getModules(withProps('fileFinishedImporting'), (exports, id) => {
-    ImportTrackerModuleId = id
+getModules(
+    withProps('fileFinishedImporting'),
+    (exports, id) => {
+        ImportTrackerModuleId = id
 
-    const orig = exports.fileFinishedImporting
-    exports.fileFinishedImporting = (path: string) => {
-        orig(path)
-        const id = mInitializingId!
-        mImportedPaths.set(path, id)
-        executeImportedPathSubscriptions(id, path)
-    }
-}, { max: 1 })
+        const orig = exports.fileFinishedImporting
+        exports.fileFinishedImporting = (path: string) => {
+            orig(path)
+            const id = mInitializingId!
+            mImportedPaths.set(path, id)
+            executeImportedPathSubscriptions(id, path)
+        }
+    },
+    { max: 1 },
+)
 
 export function executeImportedPathSubscriptions(
     id: Metro.ModuleID,

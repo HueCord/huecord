@@ -4,7 +4,6 @@ import { useLayoutEffect } from 'react'
 import type { JsonStorageSubscription } from '@huecord/json-storage'
 
 const proto = JsonStorage.prototype as JsonStorage<any>
-// Actual implementation of JsonStorage#use
 proto.use = function (filter) {
     if (!this.cache) this.get()
 

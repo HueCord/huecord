@@ -38,7 +38,6 @@ interface ProfileBadgeRowsProps {
     showToastOnPress?: boolean
 }
 
-// Discord toUpperCases this during resolution, so this can't be a symbol anymore
 const DummyBadgeId = 'huecord_dummy_badge'
 const DummyBadges = [
     { id: DummyBadgeId },
@@ -59,7 +58,6 @@ registerInternalPlugin(manifest, {
                         )
                             return jsx(type, props, key)
 
-                        // Inject dummy badge for users with custom badges to ensure ProfileBadge components exist
                         return jsx(
                             patchRender(type, injectCustomBadges),
                             props.badges.length
@@ -80,7 +78,6 @@ registerInternalPlugin(manifest, {
     },
 })
 
-/** Matched structurally, as minified builds don't preserve `type.name`. */
 function isProfileBadgeElement(
     node: ReactNode,
 ): node is ReactElement<ProfileBadgeProps, FC<ProfileBadgeProps>> {
@@ -154,7 +151,6 @@ const patchCustomBadge: RenderPatch<ProfileBadgeProps, BadgeStyles> = (
     let tinted = false
     let pressablePatched = false
 
-    // Only patched the most shallow Pressable
     return mapElementTree(rendered, element => {
         if (bnw && !tinted && element.type === Image) {
             tinted = true
@@ -164,7 +160,6 @@ const patchCustomBadge: RenderPatch<ProfileBadgeProps, BadgeStyles> = (
         if (
             showDialog &&
             !pressablePatched &&
-            // Match by behaviour, as matching .type === Image picks whichever wrapper component happens to come first
             ('onPress' in element.props ||
                 element.props.accessibilityRole === 'button')
         ) {

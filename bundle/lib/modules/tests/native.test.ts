@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { logs } from './mocks/globals'
 
-// Fake bridge. Each call reads `reply` to build its response.
 let reply: (payload: any) => unknown = () => ({ result: null })
 const payloads: any[] = []
 let callableModule: (() => Record<string, (...args: any[]) => void>) | undefined

@@ -27,9 +27,7 @@ const SortIcons: Record<BrowseSortKey, AssetId> = {
 }
 
 export interface BrowseFilterAndSortActionSheetProps {
-    /** Repositories that currently have entries to browse. */
     repos: Array<{ url: string; name: string | null }>
-    /** Checked repository URLs. */
     checked: string[]
     setChecked: (urls: string[]) => void
     sort: BrowseSortKey

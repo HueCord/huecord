@@ -16,23 +16,12 @@ import type {
     NormalizedBinding,
 } from './shared'
 
-/** Module augmentation header matching public specifiers. */
 const Augmentation = String.raw`declare\s+module\s+`
 
-/** Characters invalid in file names. */
 const UnsafeInFilenameRegex = /[/\\?%*:|"<>]/g
 
-/** Declaration re-exporting a default binding. */
 const DefaultExportRegex = /\bas default\b|\bexport default\b/
 
-// #region Naming
-
-/**
- * Builds unique module name records.
- *
- * @param libName Library directory name, e.g. `modules`.
- * @param subpath Export subpath within library, empty for root.
- */
 export function nameModule(
     libName: string,
     subpath: string,
@@ -49,20 +38,10 @@ export function nameModule(
     }
 }
 
-/** Returns package.json subpath export key. */
 function exportKeyOf(subpath: string): string {
     return subpath ? `./${subpath}` : '.'
 }
 
-// #endregion
-
-// #region Library declarations
-
-/**
- * Normalizes export binding.
- *
- * Throws when global target is missing.
- */
 export function normalizeBinding(
     item: ExportBinding<string>,
 ): NormalizedBinding {
@@ -84,7 +63,6 @@ export function normalizeBinding(
     return { name: item.from, into: item.into, global: item.global }
 }
 
-/** Resolves export source path from package manifest. */
 export function sourcePathOf(
     pkg: { name: string; exports: Record<string, unknown> },
     subpath: string,
@@ -113,7 +91,6 @@ export function sourcePathOf(
     return path
 }
 
-/** Builds synthetic merged module re-exporting multiple entrypoints. */
 export function mergeModule(
     pkgName: string,
     libName: string,
@@ -152,11 +129,6 @@ export function mergeModule(
     }
 }
 
-// #endregion
-
-// #region Emission
-
-/** Bundles entries into declaration chunks under output directory. */
 export async function emitDeclarations(
     modules: LibraryModule[],
     ambient: GeneratedEntry[] = [],
@@ -187,13 +159,6 @@ export async function emitDeclarations(
     return defaultExports
 }
 
-/**
- * Generates root index d.ts file.
- *
- * @param modules Declared modules in emission order.
- * @param ambient Referenced entries such as consumer globals.
- * @param defaultExports Declarations with default exports from {@link emitDeclarations}.
- */
 export function generateIndex(
     modules: LibraryModule[],
     ambient: GeneratedEntry[],
@@ -216,13 +181,6 @@ export function generateIndex(
     return `${references.join('\n')}\n\n${shims.join('\n\n')}\n`
 }
 
-/**
- * Processes chunks in single pass during rolldown generation.
- *
- * Runs after `dts()` when declarations are final.
- *
- * @param defaultExports Filled with declarations re-exporting defaults.
- */
 function declarationsPlugin(
     modules: LibraryModule[],
     defaultExports: Set<string>,
@@ -239,7 +197,6 @@ function declarationsPlugin(
 
                 chunk.code = internalize(chunk.code)
 
-                // Join path to keep audit logs clickable
                 audit.scan(join(Paths.output, fileName), chunk.code)
                 if (DefaultExportRegex.test(chunk.code))
                     defaultExports.add(fileName)
@@ -250,7 +207,6 @@ function declarationsPlugin(
     }
 }
 
-/** Creates rewriter converting public specifiers to package-private aliases outside module declarations. */
 function specifierInternalizer(
     modules: LibraryModule[],
 ): (code: string) => string {
@@ -261,7 +217,6 @@ function specifierInternalizer(
         ]),
     )
 
-    // Match longest specifier first
     const specifiers = [...internal.keys()]
         .sort((a, b) => b.length - a.length)
         .map(RegExp.escape)
@@ -276,5 +231,3 @@ function specifierInternalizer(
             augmentation ? match : `${quote}${internal.get(specifier)}${quote}`,
         )
 }
-
-// #endregion

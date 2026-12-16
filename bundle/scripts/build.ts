@@ -1,9 +1,7 @@
 import dotenv from 'dotenv'
 
-// Reproducible builds only read the committed build.env, never local overrides.
 const Reproducible = process.argv.includes('--reproducible')
 
-// dotenv keeps the first value it reads, so .env overrides build.env.
 dotenv.config({
     path: Reproducible ? ['build.env'] : ['.env', 'build.env'],
     quiet: true,
@@ -39,7 +37,6 @@ const Dev =
 const OutDirArg = process.argv.indexOf('--out')
 const OutDir = OutDirArg === -1 ? 'dist' : process.argv[OutDirArg + 1]!
 
-// If this file is being run directly, build the project
 if (import.meta.main) build()
 
 export default async function build(dev = Dev, log = true) {
@@ -56,7 +53,6 @@ export default async function build(dev = Dev, log = true) {
     if (log) console.info(chalk.cyanBright('\u{1F5BB} Assets generated'))
     if (log) console.info(chalk.gray('\u{1F5CE} Compiling JS...'))
 
-    // The last commit touching the bundle, so unrelated commits don't change the output.
     const COMMIT = execSync('git log -1 --format=%h --abbrev=7 -- .')
         .toString()
         .trim()
@@ -102,7 +98,6 @@ export default async function build(dev = Dev, log = true) {
                     false,
                 ),
 
-                // See types/build.d.ts for what these flags do
                 __BUILD_FLAG_DEBUG_MODULE_LOOKUPS__: String(
                     boolEnv('HUECORD_DEBUG_MODULE_LOOKUPS', dev),
                 ),
@@ -224,7 +219,6 @@ async function generateAssets() {
 
         if (await exists(path2)) continue
 
-        // We attempt to sanitize the path, but not the name as it should fail if name contains invalid characters
         const uriPath = JSON.stringify(path)
         const type = JSON.stringify(ext.slice(1))
 

@@ -54,7 +54,6 @@ describe('getInternalPluginManifests', () => {
         expect(plugins).toEqual([{ id: 'huecord.settings' }])
     })
 
-    // Replaces the type checking lost when cross-plugin ID imports were removed.
     it('rejects a dependency on a plugin that does not exist', async () => {
         await plugin('start', 'settings.plugins', {
             id: 'huecord.settings.plugins',

@@ -4,18 +4,15 @@ import app.huecord.plugins.PluginErrorCodes
 import app.huecord.plugins.PluginPaths
 import app.huecord.plugins.PluginSystemError
 import app.huecord.plugins.external.stagePluginZip
+import okio.FileSystem
+import okio.Path.Companion.toPath
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.test.*
-import okio.FileSystem
-import okio.Path.Companion.toPath
 
-/**
- * The staging pipeline against the real filesystem, with ZIPs built by the JVM writer plugin authors use.
- */
 class ExtractPluginZipTest {
     private val dataDir: File = Files.createTempDirectory("huecord-zip-test").toFile()
     private val paths = PluginPaths(FileSystem.SYSTEM, dataDir.absolutePath.toPath())

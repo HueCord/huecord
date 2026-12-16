@@ -14,7 +14,6 @@ const [, _asyncToGeneratorModuleId] = lookupModule(
 const [, _classCallCheckModuleId] = lookupModule(withName('_classCallCheck'))
 const [, _createClassModuleId] = lookupModule(withName('_createClass'))
 
-// ../discord_common/js/packages/app-start-performance/AppStartPerformance.tsx
 export const [AppStartPerformance] = lookupModule(
     withProps<DiscordModules.AppStartPerformance>('markAndLog').and(
         withDependencies([_asyncToGeneratorModuleId, ImportTrackerModuleId]),

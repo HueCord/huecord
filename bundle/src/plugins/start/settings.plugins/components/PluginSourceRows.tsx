@@ -9,7 +9,6 @@ export function RepositoryPickerRow({
     onPress,
 }: {
     text: string
-    /** Omit when there is nothing to pick. */
     onPress?: () => void
 }) {
     return (
@@ -28,11 +27,8 @@ export function RefPickerRow({
     version,
     onPress,
 }: {
-    /** `undefined` shows the version alone. */
     pluginRef: PluginRef | undefined
-    /** Display text for the version, eg. `v1.0.0`. */
     version: string
-    /** Omit when there is nothing to pick. */
     onPress?: () => void
 }) {
     const channel =

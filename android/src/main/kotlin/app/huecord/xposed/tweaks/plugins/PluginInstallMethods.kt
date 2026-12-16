@@ -39,7 +39,6 @@ val pluginInstallMethods by tweak {
             requireInstallable = ::requireReplaceable,
         ) { result ->
             result.fold(
-                // Emit a ready event and wait for confirmation.
                 onSuccess = { prompt ->
                     emitPluginEvent(
                         PluginEvents.PLUGIN_INSTALL_FILE_READY,
@@ -68,15 +67,6 @@ val pluginInstallMethods by tweak {
         null
     }
 
-    /**
-     * `huecord.plugins.confirmInstallFile(token, accepted) -> "cancelled" | "installed" | "pending"`
-     *
-     * Answers a [PluginEvents.PLUGIN_INSTALL_FILE_READY] prompt.
-     * `accepted = false`, or an unknown/stale token discards the plan and returns `cancelled`.
-     *
-     * Accepting applies the staged install, returning `installed` for a fresh plugin (registers disabled),
-     * `pending` for an update (applies after reload).
-     */
     pluginSystemAsyncMethod("huecord.plugins.confirmInstallFile") { args ->
         val token = args.getOrNull(0) as? String
             ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected an install token")
@@ -99,23 +89,13 @@ val pluginInstallMethods by tweak {
         result
     }
 
-    /**
-     * `huecord.plugins.planInstall(id, options?) -> InstallPlan`
-     *
-     * Resolves an install against cached indexes and returns a plan for JS to confirm and pass to `install`.
-     *
-     * `options = { repos?: string[], targets?: { [id]: { repo?, version?, channel?, compatible? } }, skipMissingOptionals?: boolean }`:
-     * - `repos` only considers those repositories, for every plugin.
-     * - `targets` overrides default resolution rules. A `channel` is strict unless `compatible` is set.
-     * - `skipMissingOptionals` skips untargeted optional dependencies that aren't installed.
-     */
     pluginSystemAsyncMethod("huecord.plugins.planInstall") { args ->
         val id = args.getOrNull(0) as? String
             ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected a plugin ID")
         val options = args.getOrNull(1)?.let {
             it as? Map<*, *> ?: throw PluginSystemError(
                 PluginErrorCodes.INVALID_ARGUMENT,
-                "Expected plan options or null"
+                "Expected plan options or null",
             )
         }
 
@@ -177,15 +157,6 @@ val pluginInstallMethods by tweak {
         )
     }
 
-    /**
-     * `huecord.plugins.install(plan) -> { installed, pending, skipped }`
-     *
-     * Download, verify, and apply on disk. New plugins load immediately. Updates run after a reload.
-     * A manifest not matching the plan aborts the whole plan without committing.
-     * Actions with exact artifact (version + hash) already on disk are skipped, only recording their source and hold status.
-     *
-     * Concurrent calls get queued and run one by one, re-checking after each.
-     */
     pluginSystemAsyncMethod("huecord.plugins.install") { args ->
         val planMap = args.firstOrNull() as? Map<*, *>
             ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected an install plan")
@@ -209,12 +180,13 @@ val pluginInstallMethods by tweak {
                     continue
                 }
 
-                // The exact artifact is on disk already (an overlapping plan installed it), so change the source only.
                 val moved = source.repo != action.repo || source.channel != action.channel ||
-                        (action.hold != null && source.held != action.hold)
-                if (moved) runCatching {
-                    SourcesStore.record(action.id, action.repo, action.channel, action.sha256, action.hold)
-                }.onFailure { pluginLog.e("Failed to record plugin source for ${action.id}", it) }
+                    (action.hold != null && source.held != action.hold)
+                if (moved) {
+                    runCatching {
+                        SourcesStore.record(action.id, action.repo, action.channel, action.sha256, action.hold)
+                    }.onFailure { pluginLog.e("Failed to record plugin source for ${action.id}", it) }
+                }
                 skipped += action.id
             }
 
@@ -224,8 +196,8 @@ val pluginInstallMethods by tweak {
                 pluginRegistry.installedManifests(),
                 isUpdate = { it in pluginRegistry.factories },
                 isPendingReload = { id ->
-                    pluginRegistry.loaded[id]?.let { PluginFlags.PENDING_RELOAD in it.scope.flags.value } ?: false
-                            || id in pluginRegistry.pendingUpdates
+                    pluginRegistry.loaded[id]?.let { PluginFlags.PENDING_RELOAD in it.scope.flags.value } ?: false ||
+                        id in pluginRegistry.pendingUpdates
                 },
                 onProgress = { p ->
                     emitPluginEvent(
@@ -245,7 +217,6 @@ val pluginInstallMethods by tweak {
 
             for (factory in result.fresh) {
                 pluginRegistry.add(factory)
-                // Default state for fresh installs.
                 clearBootSlotFlags(factory.manifest.id)
                 runSuspendCatching {
                     callJSMethod(
@@ -270,7 +241,6 @@ val pluginInstallMethods by tweak {
                 }.onFailure { pluginLog.e("Failed to notify JS of pending update", it) }
             }
 
-            // Update the dependency graph if needed.
             if (result.fresh.isNotEmpty() || result.pending.isNotEmpty()) emitDependencyGraphUpdate()
 
             mapOf(
@@ -281,12 +251,6 @@ val pluginInstallMethods by tweak {
         }
     }
 
-    /**
-     * `huecord.plugins.listUpdates() -> Update[]`
-     *
-     * Checks cached indexes of enabled repositories against installed plugins. See [findUpdates].
-     * Each update comes with structured `warnings`, and a `blocker` when it can't be installed safely.
-     */
     pluginSystemAsyncMethod("huecord.plugins.listUpdates") { _ ->
         RepoStore.ensureLoaded(pluginPaths(appInfo.dataDir))
         SourcesStore.ensureLoaded(pluginPaths(appInfo.dataDir))
@@ -325,14 +289,14 @@ val pluginInstallMethods by tweak {
     }
 }
 
-/** Rejects replacing an internal plugin without provenance. Stubs have one, so they can update. */
 private fun requireReplaceable(id: String) {
     val factory = pluginRegistry.factories[id] ?: return
-    if (InternalPluginFlags.INTERNAL in factory.internalFlags && SourcesStore[id] == null)
+    if (InternalPluginFlags.INTERNAL in factory.internalFlags && SourcesStore[id] == null) {
         throw PluginSystemError(
             PluginErrorCodes.NOT_ALLOWED,
             "Plugin $id is built into HueCord and can't be replaced",
         )
+    }
 }
 
 context(host: HostScope)
@@ -341,7 +305,6 @@ private fun handleInstallResult(result: InstallResult) {
         is InstallResult.New -> {
             val factory = result.factory
             pluginRegistry.add(factory)
-            // Default states for fresh installs.
             clearBootSlotFlags(factory.manifest.id)
             val source = PluginSource(repo = null)
             runCatching { SourcesStore.set(factory.manifest.id, source) }

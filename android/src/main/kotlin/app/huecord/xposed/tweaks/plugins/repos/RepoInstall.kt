@@ -22,32 +22,10 @@ import io.ktor.http.*
 
 private const val DOWNLOAD_TIMEOUT = 60_000L
 
-internal class InstallPlanResult(
-    /** Brand-new plugins to be loaded in order. */
-    val fresh: List<PluginFactory>,
-    /**
-     * Actions applied on disk only (updates to installed IDs + fresh installs that need them).
-     * Nothing running was touched, these can load at next boot.
-     */
-    val pending: List<RepoInstallAction>,
-)
+internal class InstallPlanResult(val fresh: List<PluginFactory>, val pending: List<RepoInstallAction>)
 
-internal class DownloadProgress(
-    val action: RepoInstallAction,
-    /** Bytes received so far. */
-    val received: Long,
-    /** 1-based position of this artifact in the plan. */
-    val index: Int,
-    /** Number of artifacts in the plan. */
-    val count: Int,
-)
+internal class DownloadProgress(val action: RepoInstallAction, val received: Long, val index: Int, val count: Int)
 
-/**
- * Downloads an install plan's artifacts, then hands them to core to verify, extract and apply.
- *
- * [knownManifests] must contain the currently registered plugin manifests.
- * Applied manifests are added on top so intra-plan dependencies validate.
- */
 internal suspend fun executeInstallPlan(
     actions: List<RepoInstallAction>,
     dataDir: String,
@@ -69,7 +47,6 @@ internal suspend fun executeInstallPlan(
 
     val applied = installSubmit(pluginPaths(dataDir), downloads, isUpdate, isPendingReload)
 
-    // Apply, dependencies before dependents, including the staged plugins.
     val effectiveManifests = knownManifests + applied.associate { it.action.id to it.manifest.toPluginManifest() }
     return InstallPlanResult(
         fresh = applied.filterNot { it.deferred }
@@ -78,13 +55,8 @@ internal suspend fun executeInstallPlan(
     )
 }
 
-/** Milliseconds between progress ticks per artifact. */
 private const val PROGRESS_INTERVAL_MS = 150L
 
-/**
- * The first (0 bytes) and final (size bytes) ticks always pass.
- * For in between, at most one tick per [PROGRESS_INTERVAL_MS] or per 10% received.
- */
 private fun throttledProgress(
     action: RepoInstallAction,
     index: Int,
@@ -106,12 +78,7 @@ private fun throttledProgress(
     }
 }
 
-/** Downloads one artifact. Core verifies its size and digest before anything reaches `dist/`. */
-private suspend fun download(
-    client: HttpClient,
-    request: ArtifactRequest,
-    onReceived: (Long) -> Unit,
-): ByteArray {
+private suspend fun download(client: HttpClient, request: ArtifactRequest, onReceived: (Long) -> Unit): ByteArray {
     val response = client.get(request.url) {
         timeout { requestTimeoutMillis = DOWNLOAD_TIMEOUT }
         onDownload { received, _ -> onReceived(received) }

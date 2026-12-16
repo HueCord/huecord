@@ -57,7 +57,6 @@ class StubPluginTest {
 
         val shadowed = shadowedInternalIds(internals, sources) { it in installed }
 
-        // "b" has no copy on disk, "c" has no provenance. Sideloaded provenance still counts.
         assertEquals(setOf("a", "d"), shadowed)
     }
 }

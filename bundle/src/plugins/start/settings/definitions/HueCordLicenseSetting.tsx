@@ -38,7 +38,6 @@ function LicenseAlert() {
             .then(trimStart)
             .then(setLicense)
             .catch(() => {
-                // Fallback to the hardcoded license URL
                 fetch(LicenseFallbackURL)
                     .then(response => response.text())
                     .then(trimStart)

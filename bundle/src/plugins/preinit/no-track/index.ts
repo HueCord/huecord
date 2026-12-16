@@ -1,15 +1,11 @@
 import { withDependencies, withProps } from '@huecord/modules/finders/filters'
 import { instead } from '@huecord/patcher'
-import {
-    isPluginStartedLate,
-    registerInternalPlugin,
-} from '@huecord/plugins/_'
+import { isPluginStartedLate, registerInternalPlugin } from '@huecord/plugins/_'
 import { noop } from '@huecord/utils/callback'
 import { getCurrentStack } from '@huecord/utils/error'
 import { lazyModule } from '@huecord/utils/modules/lazy'
 import manifest from './manifest.json'
 
-// The paths Discord posts analytics, metrics and client telemetry to.
 const telemetryEndpoints = new Set([
     '/science',
     '/metrics',
@@ -45,7 +41,6 @@ registerInternalPlugin(manifest, {
     preInit({ cleanup, plugin }) {
         if (isPluginStartedLate(plugin)) plugin.requireReload()
 
-        // utils/SentryUtils.native.tsx
         const SentryUtils = lazyModule(
             withProps<{
                 profiledRootComponent<T>(x: T): T
@@ -55,7 +50,6 @@ registerInternalPlugin(manifest, {
             }>('profiledRootComponent'),
         )
 
-        // These functions by Discord attempt to call Sentry APIs that set __SENTRY__
         cleanup(
             SentryUtils.instead('profiledRootComponent', args => args[0]),
             SentryUtils.instead('addBreadcrumb', noop),
@@ -63,13 +57,8 @@ registerInternalPlugin(manifest, {
             SentryUtils.instead('setUser', noop),
         )
 
-        // modules/errors/native/SentryInitUtils.tsx
         cleanup(lazyModule(withProps('initSentry')).instead('initSentry', noop))
 
-        // Discord uses reactNavigationIntegration to track navigation
-        // Discord also uses Profiler to track performance, but we blocked that by patching profiledRootComponent
-        // Note that to actually find Sentry, we just need to add 'init' to withProps
-        // Source module, Sentry barrels forward to it
         cleanup(
             lazyModule(
                 withProps<{
@@ -82,13 +71,11 @@ registerInternalPlugin(manifest, {
                     'getReactNavigationIntegration',
                 ),
             ).after('reactNavigationIntegration', integration => {
-                // https://docs.sentry.io/platforms/react-native/tracing/instrumentation/react-navigation/
                 integration.registerNavigationContainer = noop
                 return integration
             }),
         )
 
-        // If we hadn't modified the global
         if (
             Object.getOwnPropertyDescriptor(globalThis, '__SENTRY__')
                 ?.configurable
@@ -103,7 +90,6 @@ registerInternalPlugin(manifest, {
             })
     },
     init({ cleanup }) {
-        // utils/AnalyticsUtils.tsx
         const AnalyticsUtils = lazyModule(
             withProps<{
                 trackNetworkAction: () => void
@@ -140,7 +126,6 @@ registerInternalPlugin(manifest, {
             },
         },
     }) {
-        // modules/app_analytics/useTrackImpression.tsx
         const useTrackImpression = lazyModule(
             withProps<{
                 default: () => void
@@ -153,7 +138,6 @@ registerInternalPlugin(manifest, {
             useTrackImpression.instead('default', noop),
         )
 
-        // actions/AnalyticsTrackingActionCreators.tsx
         cleanup(
             lazyModule(
                 withProps('track').and(
@@ -167,14 +151,12 @@ registerInternalPlugin(manifest, {
             }),
         )
 
-        // ../discord_common/js/packages/http-utils/HTTPUtils.tsx
         cleanup(
             lazyModule(withProps('HTTP', 'post'))
                 .prop('HTTP')
                 .use(HTTP => {
                     logger.log('Patching HTTPUtils...')
 
-                    // Block analytics requests
                     return instead(HTTP, 'post', (args, original) => {
                         const [{ url }] = args
                         if (telemetryEndpoints.has(url))

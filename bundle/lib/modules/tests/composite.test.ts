@@ -76,7 +76,6 @@ describe('withDefaultExport', () => {
     })
 
     test('skips a nested default under composites', () => {
-        // { default: { default: Foo, helper } } must not match through the default pass
         const id = define(1, { default: { default: Foo, helper: 1 } })
         const filter = withDefaultExport(withName('Foo')).and(
             withProps('helper'),
@@ -118,7 +117,6 @@ describe('withDefaultExport', () => {
 
         expect(filter.key).toBe('huecord.default(huecord.name(Foo))')
         expect(scoped.key).toBe(filter.key)
-        // Mark skips the default pass, which would match { default: Foo }
         expect(lookup(scoped, id)).toBeUndefined()
     })
 
@@ -144,7 +142,6 @@ describe('withDefaultExport', () => {
             )
         })
 
-        // Only difference: runFilter skips `default` on function namespaces
         const fn = Object.assign(() => {}, { default: Foo })
         const id = define(shapes.length + 1, fn)
         expect(runFilter(filter, id, fn)).toBeUndefined()

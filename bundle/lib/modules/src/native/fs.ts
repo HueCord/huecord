@@ -1,7 +1,4 @@
-import {
-    callNativeMethod,
-    callNativeMethodSync,
-} from '@huecord/modules/native'
+import { callNativeMethod, callNativeMethodSync } from '@huecord/modules/native'
 
 export function readFile(path: string) {
     return callNativeMethod('huecord.fs.read', [path])

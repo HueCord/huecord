@@ -41,17 +41,14 @@ describe('Patcher', () => {
             })
             const unpatch = before(obj, 'method', beforeCallback)
 
-            // Test that patch is working
             obj.method('original')
             expect(originalMethod).toHaveBeenCalledWith('modified')
 
-            // Unpatch
             unpatch()
 
-            // Test that patch is removed
             obj.method('original')
             expect(originalMethod).toHaveBeenCalledWith('original')
-            expect(beforeCallback).toHaveBeenCalledTimes(1) // Only called before unpatch
+            expect(beforeCallback).toHaveBeenCalledTimes(1)
         })
 
         test('should handle multiple before hooks and unpatch correctly', () => {
@@ -70,13 +67,11 @@ describe('Patcher', () => {
             obj.method('original')
             expect(originalMethod).toHaveBeenCalledWith('first-second')
 
-            // Unpatch second hook
             unpatch2()
 
             obj.method('original')
             expect(originalMethod).toHaveBeenCalledWith('first')
 
-            // Unpatch first hook
             unpatch1()
 
             obj.method('original')
@@ -116,18 +111,15 @@ describe('Patcher', () => {
             const afterCallback = vi.fn(() => 'modified')
             const unpatch = after(obj, 'method', afterCallback)
 
-            // Test that patch is working
             let result = obj.method()
             expect(result).toBe('modified')
             expect(afterCallback).toHaveBeenCalledWith('original')
 
-            // Unpatch
             unpatch()
 
-            // Test that patch is removed
             result = obj.method()
             expect(result).toBe('original')
-            expect(afterCallback).toHaveBeenCalledTimes(1) // Only called before unpatch
+            expect(afterCallback).toHaveBeenCalledTimes(1)
         })
 
         test('should handle multiple after hooks and unpatch correctly', () => {
@@ -140,12 +132,10 @@ describe('Patcher', () => {
             let result = obj.method()
             expect(result).toBe('original-second-first')
 
-            // Unpatch second hook (most recent)
             unpatch2()
             result = obj.method()
             expect(result).toBe('original-first')
 
-            // Unpatch first hook
             unpatch1()
             result = obj.method()
             expect(result).toBe('original')
@@ -190,19 +180,16 @@ describe('Patcher', () => {
             const replacement = vi.fn(() => 'replaced')
             const unpatch = instead(obj, 'method', replacement)
 
-            // Test that patch is working
             let result = obj.method()
             expect(result).toBe('replaced')
             expect(originalMethod).not.toHaveBeenCalled()
 
-            // Unpatch
             unpatch()
 
-            // Test that patch is removed
             result = obj.method()
             expect(result).toBe('original')
             expect(originalMethod).toHaveBeenCalled()
-            expect(replacement).toHaveBeenCalledTimes(1) // Only called before unpatch
+            expect(replacement).toHaveBeenCalledTimes(1)
         })
 
         test('should handle multiple instead hooks and unpatch correctly', () => {
@@ -217,12 +204,10 @@ describe('Patcher', () => {
             let result = obj.method()
             expect(result).toBe('second-first-original')
 
-            // Unpatch second hook (most recent)
             unpatch2()
             result = obj.method()
             expect(result).toBe('first-original')
 
-            // Unpatch first hook
             unpatch1()
             result = obj.method()
             expect(result).toBe('original')
@@ -278,12 +263,10 @@ describe('Patcher', () => {
             expect(beforeHook).toHaveBeenCalledWith(['modified'])
             expect(afterHook).toHaveBeenCalledWith('modified')
 
-            // Unpatch after hook
             unpatchAfter()
             result = obj.method('original')
             expect(result).toBe('modified')
 
-            // Unpatch before hook
             unpatchBefore()
             result = obj.method('original')
             expect(result).toBe('original')
@@ -308,12 +291,10 @@ describe('Patcher', () => {
             )
             expect(beforeHook).toHaveBeenCalledWith(['modified'])
 
-            // Unpatch before hook
             unpatchBefore()
             result = obj.method('original')
             expect(result).toBe('original-instead')
 
-            // Unpatch instead hook
             unpatchInstead()
             result = obj.method('original')
             expect(result).toBe('original')
@@ -334,12 +315,10 @@ describe('Patcher', () => {
             )
             expect(afterHook).toHaveBeenCalledWith('oops')
 
-            // Unpatch after hook
             unpatchAfter()
             result = obj.method('original')
             expect(result).toBe('oops')
 
-            // Unpatch instead hook
             unpatchInstead()
             result = obj.method('original')
             expect(result).toBe('original')
@@ -370,17 +349,14 @@ describe('Patcher', () => {
             expect(beforeHook).toHaveBeenCalledWith(['modified'])
             expect(afterHook).toHaveBeenCalledWith('modified-instead')
 
-            // Unpatch after hook
             unpatchAfter()
             result = obj.method('original')
             expect(result).toBe('modified-instead')
 
-            // Unpatch before hook
             unpatchBefore()
             result = obj.method('original')
             expect(result).toBe('original-instead')
 
-            // Unpatch instead hook
             unpatchInstead()
             result = obj.method('original')
             expect(result).toBe('original')
@@ -411,17 +387,14 @@ describe('Patcher', () => {
                 expect.any(Function),
             )
 
-            // Unpatch after hook
             unpatchAfter()
             result = obj.method('original')
             expect(result).toBe('before-modified-instead')
 
-            // Unpatch before hook
             unpatchBefore()
             result = obj.method('original')
             expect(result).toBe('original-instead')
 
-            // Unpatch instead hook
             unpatchInstead()
             result = obj.method('original')
             expect(result).toBe('original')
@@ -433,44 +406,15 @@ describe('Patcher', () => {
             const unpatch1 = before(obj, 'method', args => args)
             const unpatch2 = after(obj, 'method', result => result)
 
-            // Method should be patched
             expect(obj.method).not.toBe(originalRef)
 
             unpatch1()
-            // Still patched because after hook remains
             expect(obj.method).not.toBe(originalRef)
 
             unpatch2()
-            // Should be restored to original
             expect(obj.method).toBe(originalRef)
         })
     })
-
-    // describe('error handling', () => {
-    //     test('should throw error for invalid parent', () => {
-    //         expect(() => before(null as any, 'method', () => [])).toThrow()
-    //         expect(() => before(undefined as any, 'method', () => [])).toThrow()
-    //         expect(() => before('string' as any, 'method', () => [])).toThrow()
-    //     })
-
-    //     test('should throw error for non-existent property', () => {
-    //         expect(() => before(obj, 'nonExistent' as any, () => [])).toThrow(
-    //             "Property 'nonExistent' does not exist on parent",
-    //         )
-    //     })
-
-    //     test('should throw error for non-function property', () => {
-    //         const objWithNonFunction = { prop: 'not a function' }
-    //         expect(() =>
-    //             before(objWithNonFunction, 'prop' as any, () => []),
-    //         ).toThrow("Property 'prop' is not a function")
-    //     })
-
-    //     test('should throw error for invalid hook', () => {
-    //         expect(() => before(obj, 'method', null as any)).toThrow()
-    //         expect(() => before(obj, 'method', 'string' as any)).toThrow()
-    //     })
-    // })
 
     describe('constructor patching', () => {
         test('should patch constructor functions', () => {

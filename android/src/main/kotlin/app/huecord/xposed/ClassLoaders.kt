@@ -1,9 +1,6 @@
 package app.huecord.xposed
 
-class CompositeClassLoader(
-    parent: ClassLoader,
-    private val fallbacks: List<ClassLoader>,
-) : ClassLoader(parent) {
+class CompositeClassLoader(parent: ClassLoader, private val fallbacks: List<ClassLoader>) : ClassLoader(parent) {
     override fun findClass(name: String): Class<*> {
         for (loader in fallbacks) {
             try {

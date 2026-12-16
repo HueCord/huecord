@@ -7,15 +7,12 @@ import type {
 
 const { TableRadioGroup, TableRadioRow } = Design
 
-/** Limits pickable versions, eg. to a plan's dependent ranges. */
 export interface VersionConstraints {
     candidates: Record<string, VersionCandidate>
-    /** Subtitle for unpickable versions, eg. `Needs >=1.0 <2 for Plugin`. */
     reason: string
     nameOf: (id: string) => string
 }
 
-/** Returns why a version is unpickable, what it breaks, or `fallback`. */
 function describeVersion(
     version: string,
     fallback: string,
@@ -44,11 +41,9 @@ export function RepositoryRadioGroup({
     repos: {
         url: string
         name: string | null
-        /** Disables the row, shown as its subtitle. */
         unavailable?: string
     }[]
     value: string | null
-    /** Called only when a different repository is picked. */
     onChange: (url: string) => void
     disabled?: boolean
 }) {
@@ -84,13 +79,10 @@ export function ChannelRadioGroup({
     compatible,
 }: {
     listing: RepoPluginListing
-    /** Followed channel, `null` when following a version. */
     value: string | null
-    /** Called only when a different channel is picked. */
     onChange: (channel: string) => void
     disabled?: boolean
     constraints?: VersionConstraints
-    /** Lists channels to install the newest compatible version of, instead of exactly what they point to. */
     compatible?: boolean
 }) {
     return (
@@ -131,9 +123,7 @@ export function VersionRadioGroup({
     constraints,
 }: {
     listing: RepoPluginListing
-    /** Held version, `null` when following a channel. */
     value: string | null
-    /** Called only when a different version is picked. */
     onChange: (version: string) => void
     disabled?: boolean
     constraints?: VersionConstraints
@@ -164,7 +154,6 @@ export function VersionRadioGroup({
     )
 }
 
-/** Channels pointing at the version, and its download size. */
 function formatVersionDetails(listing: RepoPluginListing, version: string) {
     const channels = Object.entries(listing.channels)
         .filter(([, target]) => target === version)

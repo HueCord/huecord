@@ -1,19 +1,18 @@
-// SPDX-FileCopyrightText: 2026 Cossale <hello@auna.li>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package app.huecord.patches.discord
 
 import app.reseam.patch.PatchLogger
 import app.reseam.patch.patch
+import org.lsposed.patch.ApkPatcher
+import org.lsposed.patch.KeystoreSpec
+import org.lsposed.patch.PatchSpec
+import org.lsposed.patch.util.Logger
 import java.io.File
 import java.security.KeyFactory
 import java.security.KeyStore
 import java.security.cert.CertificateFactory
 import java.security.spec.PKCS8EncodedKeySpec
-import org.lsposed.patch.ApkPatcher
-import org.lsposed.patch.KeystoreSpec
-import org.lsposed.patch.PatchSpec
-import org.lsposed.patch.util.Logger
 
 val huecord = patch("HueCord") {
     description("Loads HueCord and its plugins into Discord.")
@@ -31,14 +30,14 @@ val huecord = patch("HueCord") {
         val outputDir = tempFile("lspatch").apply { mkdir() }
         val loaded =
             ApkPatcher(
-                    lspatchLog,
-                    PatchSpec.builder()
-                        .apk(output.file)
-                        .module(File(options[moduleOption].path))
-                        .keystore(lspatchKeystore(tempFile("lspatch.keystore")))
-                        .outputDir(outputDir)
-                        .build(),
-                )
+                lspatchLog,
+                PatchSpec.builder()
+                    .apk(output.file)
+                    .module(File(options[moduleOption].path))
+                    .keystore(lspatchKeystore(tempFile("lspatch.keystore")))
+                    .outputDir(outputDir)
+                    .build(),
+            )
                 .patch()
                 .single()
         check(lspatchLog.errors.isEmpty()) { "LSPatch: ${lspatchLog.errors.joinToString("; ")}" }
@@ -46,10 +45,6 @@ val huecord = patch("HueCord") {
     }
 }
 
-/**
- * LSPatch always signs, and its built-in keystore is JKS, which ART cannot load. The signature is
- * replaced when the output is signed, so any key works, stored in the platform's own keystore type.
- */
 private fun lspatchKeystore(file: File): KeystoreSpec {
     val key =
         KeyFactory.getInstance("RSA")
@@ -69,7 +64,6 @@ private fun lspatchKeystore(file: File): KeystoreSpec {
 private const val KEY_ALIAS = "lspatch"
 private const val KEY_PASSWORD = "lspatch"
 
-/** Forwards LSPatch's log, keeping its errors: it reports some, such as an unreadable module, and goes on. */
 private class LspatchLog(private val log: PatchLogger) : Logger() {
     val errors = mutableListOf<String>()
 

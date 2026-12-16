@@ -7,26 +7,9 @@ import kotlin.properties.ReadOnlyProperty
 internal typealias MethodArgs = List<Any?>
 internal typealias NativeObject = Any?
 
-/**
- * Turn [MethodArgs] into a delegate-friendly reader.
- *
- * Example:
- * ```kotlin
- * registerMethod("method.name") { argv ->
- *     val args = argv.asDelegate()
- *     val s: String by args.string()
- *     val i: Int by args.int()
- *     val b: Boolean by args.boolean(default = false)
- *     val arr: ArrayList<Any?> by args.arrayList()
- *     val obj: HashMap<String, Any?> by args.hashMap()
- *     val fifth: String by args.at(4).string()
- * }
- * ```
- */
 fun MethodArgs.asDelegate(): ArgsDelegate = ArgsDelegate(this)
 
 class ArgsDelegate(source: List<Any?>) {
-    // Snapshot in case the list is mutated elsewhere.
     private val raw: List<Any?> = source.toList()
     private var cursor: Int = 0
 
@@ -47,30 +30,26 @@ class ArgsDelegate(source: List<Any?>) {
     fun arrayList(default: ArrayList<String>? = null): ReadOnlyProperty<Any?, ArrayList<String>> =
         sequential().arrayList(default)
 
-    fun arrayListOrNull(): ReadOnlyProperty<Any?, ArrayList<String>?> =
-        sequential().arrayListOrNull()
+    fun arrayListOrNull(): ReadOnlyProperty<Any?, ArrayList<String>?> = sequential().arrayListOrNull()
 
     @JvmName("arrayListTyped")
     fun <T> arrayList(default: ArrayList<T>? = null): ReadOnlyProperty<Any?, ArrayList<T>> =
         sequential().arrayList(default)
 
     @JvmName("arrayListOrNullTyped")
-    fun <T> arrayListOrNull(): ReadOnlyProperty<Any?, ArrayList<T>?> =
-        sequential().arrayListOrNull()
+    fun <T> arrayListOrNull(): ReadOnlyProperty<Any?, ArrayList<T>?> = sequential().arrayListOrNull()
 
     fun hashMap(default: HashMap<String, Any?>? = null): ReadOnlyProperty<Any?, HashMap<String, Any?>> =
         sequential().hashMap(default)
 
-    fun hashMapOrNull(): ReadOnlyProperty<Any?, HashMap<String, Any?>?> =
-        sequential().hashMapOrNull()
+    fun hashMapOrNull(): ReadOnlyProperty<Any?, HashMap<String, Any?>?> = sequential().hashMapOrNull()
 
     @JvmName("hashMapTyped")
     fun <K, V> hashMap(default: HashMap<K, V>? = null): ReadOnlyProperty<Any?, HashMap<K, V>> =
         sequential().hashMap(default)
 
     @JvmName("hashMapOrNullTyped")
-    fun <K, V> hashMapOrNull(): ReadOnlyProperty<Any?, HashMap<K, V>?> =
-        sequential().hashMapOrNull()
+    fun <K, V> hashMapOrNull(): ReadOnlyProperty<Any?, HashMap<K, V>?> = sequential().hashMapOrNull()
 
     fun at(index: Int): Accessor = Accessor(raw) { index }
 
@@ -78,34 +57,26 @@ class ArgsDelegate(source: List<Any?>) {
 
     private fun captureIndex(): Int = cursor.also { cursor++ }
 
-    /** Lightweight builder for capturing an index for the delegate. */
-    class Accessor(
-        private val src: List<Any?>,
-        private val indexProvider: () -> Int,
-    ) {
+    class Accessor(private val src: List<Any?>, private val indexProvider: () -> Int) {
         fun string(default: String? = null): ReadOnlyProperty<Any?, String> =
             prop(src, indexProvider(), default, "String") { it as? String }
 
-        fun stringOrNull(): ReadOnlyProperty<Any?, String?> =
-            propNullable(src, indexProvider()) { it as? String }
+        fun stringOrNull(): ReadOnlyProperty<Any?, String?> = propNullable(src, indexProvider()) { it as? String }
 
         fun int(default: Int? = null): ReadOnlyProperty<Any?, Int> =
             prop(src, indexProvider(), default, "Int", ::coerceInt)
 
-        fun intOrNull(): ReadOnlyProperty<Any?, Int?> =
-            propNullable(src, indexProvider(), ::coerceInt)
+        fun intOrNull(): ReadOnlyProperty<Any?, Int?> = propNullable(src, indexProvider(), ::coerceInt)
 
         fun double(default: Double? = null): ReadOnlyProperty<Any?, Double> =
             prop(src, indexProvider(), default, "Double") { it as? Double }
 
-        fun doubleOrNull(): ReadOnlyProperty<Any?, Double?> =
-            propNullable(src, indexProvider()) { it as? Double }
+        fun doubleOrNull(): ReadOnlyProperty<Any?, Double?> = propNullable(src, indexProvider()) { it as? Double }
 
         fun boolean(default: Boolean? = null): ReadOnlyProperty<Any?, Boolean> =
             prop(src, indexProvider(), default, "Boolean") { it as? Boolean }
 
-        fun booleanOrNull(): ReadOnlyProperty<Any?, Boolean?> =
-            propNullable(src, indexProvider()) { it as? Boolean }
+        fun booleanOrNull(): ReadOnlyProperty<Any?, Boolean?> = propNullable(src, indexProvider()) { it as? Boolean }
 
         fun <T> arrayList(default: ArrayList<T>? = null): ReadOnlyProperty<Any?, ArrayList<T>> =
             @Suppress("UNCHECKED_CAST")
@@ -151,13 +122,10 @@ private fun <T> prop(
     value
 }
 
-private fun <T> propNullable(
-    src: List<Any?>,
-    index: Int,
-    convert: (Any?) -> T?,
-): ReadOnlyProperty<Any?, T?> = ReadOnlyProperty { _, _ ->
-    convert(src.getOrNull(index))
-}
+private fun <T> propNullable(src: List<Any?>, index: Int, convert: (Any?) -> T?): ReadOnlyProperty<Any?, T?> =
+    ReadOnlyProperty { _, _ ->
+        convert(src.getOrNull(index))
+    }
 
 private class ArgParseException(
     val propertyName: String,
@@ -171,7 +139,7 @@ private class ArgParseException(
 private fun coerceInt(v: Any?): Int? = when (v) {
     null -> null
     is Int -> v
-    is Number -> v.toInt() // RN typically passes Double
+    is Number -> v.toInt()
     is String -> v.toIntOrNull()
     else -> null
 }

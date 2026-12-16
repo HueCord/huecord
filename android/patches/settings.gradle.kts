@@ -12,7 +12,6 @@ pluginManagement {
 }
 
 plugins {
-    // Reseam engine version, keep in sync with HueCord/huecord-manager gradle/libs.versions.toml.
     id("app.reseam.workspace") version "0.30.0"
 }
 

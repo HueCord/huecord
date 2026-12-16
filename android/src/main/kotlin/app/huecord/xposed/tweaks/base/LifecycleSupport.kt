@@ -18,22 +18,13 @@ private var contextRef = WeakReference<Context>(null)
 @Volatile
 private var activityRef = WeakReference<Activity>(null)
 
-/** Guards both subscriber lists so a concurrent subscribe can't be lost mid-drain. */
 private val subscriberLock = Any()
 private val contextSubscribers = mutableListOf<(Context) -> Unit>()
 private val activitySubscribers = mutableListOf<(Activity) -> Unit>()
 
 private val activityHooked = AtomicBoolean(false)
 
-/**
- * Captures [Context] (from the host Application's `attachBaseContext`) and [Activity] (from the launcher activity's
- * `onCreate`), so other tweaks can use [withAppContext]/[withAppActivity] to await them.
- *
- * The launcher activity is resolved from the package manager, since its class name isn't stable across Discord versions.
- */
 val lifecycleSupport by tweak {
-    // Since we updated LSPatch, dexopt now compiles the host's code, inlining ContextWrapper.attachBaseContext into its super calls, so the hook never fires.
-    // We need to hook the host's own override, since the framework reaches it through a virtual call, so it won't be inlined.
     val appClass = appInfo.className?.let { classLoader.loadClass(it) } ?: Application::class.java
     val attachBaseContext = generateSequence(appClass) { it.superclass }
         .firstNotNullOf { runCatching { it.method("attachBaseContext", Context::class.java) }.getOrNull() }
@@ -66,7 +57,6 @@ private fun Tweak.hookLauncherActivity(ctx: Context) {
         return
     }
 
-    // The nearest declaration may belong to a superclass, so filter by the exact class.
     var cls: Class<*>? = classLoader.loadClass(name)
     var onCreate: Method? = null
     while (cls != null && onCreate == null) {
@@ -99,7 +89,6 @@ private fun Tweak.hookLauncherActivity(ctx: Context) {
     }
 }
 
-/** Returns the class name of the activity that the launcher intent resolves to, following activity aliases. */
 private fun launcherActivityName(ctx: Context): String {
     val pm = ctx.packageManager
     val intent = pm.getLaunchIntentForPackage(ctx.packageName)
@@ -109,7 +98,6 @@ private fun launcherActivityName(ctx: Context): String {
     return info.targetActivity ?: info.name
 }
 
-// Subscribers are removed before they run, so one throwing must not skip the rest.
 private fun Tweak.drainContextSubscribers(ctx: Context) {
     val pending = synchronized(subscriberLock) {
         val copy = contextSubscribers.toList()
@@ -140,7 +128,6 @@ private fun Tweak.drainActivitySubscribers(act: Activity) {
     }
 }
 
-/** Tweak or plugin code should use [app.huecord.xposed.api.HostScope.withAppContext] instead. */
 fun withAppContext(block: (Context) -> Unit) {
     val ctx = synchronized(subscriberLock) {
         contextRef.get() ?: run {
@@ -151,7 +138,6 @@ fun withAppContext(block: (Context) -> Unit) {
     block(ctx)
 }
 
-/** Tweak or plugin code should use [app.huecord.xposed.api.HostScope.withAppActivity] instead. */
 fun withAppActivity(block: (Activity) -> Unit) {
     val act = synchronized(subscriberLock) {
         activityRef.get() ?: run {

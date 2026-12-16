@@ -1,10 +1,5 @@
 import type { If } from '@huecord/utils/types'
 
-/**
- * Metro is a bundler for React Native.
- *
- * @see {@link https://github.com/facebook/metro/blob/main/packages/metro-runtime/src/polyfills/require.js}
- */
 export namespace Metro {
     export type DependencyMap = Array<ModuleID>
 
@@ -27,27 +22,12 @@ export namespace Metro {
     export type ModuleID = number
 
     export interface ModuleDefinition<Initialized = boolean> {
-        /**
-         * Dependencies of this module (set to `undefined` once the module is initialized)
-         */
         dependencyMap: If<Initialized, undefined, DependencyMap>
-        /**
-         * Error that occurred during initialization
-         */
         error?: any
-        /**
-         * Factory function that initializes the module
-         */
         factory: If<Initialized, undefined, FactoryFn>
-        /**
-         * Whether an error occurred during initialization
-         */
         hasError: boolean
         importedAll: ModuleExports
         importedDefault: ModuleExports
-        /**
-         * Whether factory has been successfully called
-         * */
         isInitialized: boolean
         publicModule: Module
     }
@@ -94,8 +74,4 @@ export namespace HueCordMetro {
     export type ModuleList = Map<Metro.ModuleID, ModuleDefinition>
 }
 
-// TODO: Remove this along with returnNamespace
-/**
- * Maybe the default export matched instead of the namespace, because you're using `options.returnNamespace`.
- */
 export type MaybeDefaultExportMatched<T> = T | { default: T }

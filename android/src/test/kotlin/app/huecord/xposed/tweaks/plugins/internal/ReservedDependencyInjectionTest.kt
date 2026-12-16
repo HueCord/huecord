@@ -5,19 +5,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * Every internal plugin gains `huecord.api` and `discord` at the ANY range. The providers themselves are exempt.
- */
 class ReservedDependencyInjectionTest {
     init {
-        // Assigned at runtime by DiscordVersionRetriever, so tests have to provide a value themselves.
         DISCORD_VERSION = Version.parse("0")
     }
 
-    private fun manifest(
-        id: String,
-        dependencies: Map<String, PluginDependency> = emptyMap(),
-    ) = PluginManifest(
+    private fun manifest(id: String, dependencies: Map<String, PluginDependency> = emptyMap()) = PluginManifest(
         id = id,
         name = "Test",
         description = "",

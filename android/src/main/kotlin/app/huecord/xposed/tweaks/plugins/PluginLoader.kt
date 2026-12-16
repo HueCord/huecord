@@ -14,10 +14,8 @@ import java.io.File
 val pluginLoader by tweak {
     val errors = mutableListOf<String>()
 
-    // Load states before anything reads or writes a slot.
     PluginStatesStore.ensureLoaded(pluginPaths(appInfo.dataDir))
 
-    // Register default provenances.
     val sources = SourcesStore.ensureLoaded(pluginPaths(appInfo.dataDir)).toMutableMap()
     for ((id, source) in defaultSourcesToSeed(allInternalPlugins, sources)) {
         runCatching { SourcesStore.set(id, source) }
@@ -25,7 +23,6 @@ val pluginLoader by tweak {
             .onFailure { pluginLog.e("Failed to record stub source for $id", it) }
     }
 
-    // Installed copies of internals with provenance win, and load as external plugins.
     val distRoot = externalPluginsRoot(appInfo.dataDir)
     val shadowed = shadowedInternalIds(allInternalPlugins, sources) { id ->
         File(File(distRoot, id), MANIFEST_FILE).isFile
@@ -39,10 +36,7 @@ val pluginLoader by tweak {
 
     pluginRegistry.recordDiscoveryFailures(discovery.failures)
 
-    // Some discovery errors aren't hard errors (unsatisfied deps), but won't allow the plugins to run in this session.
-    // They can run once the issues are resolved (e.g. loader/plugin/Discord update).
     for ((id, failure) in discovery.failures) {
-        // Prefer the validated manifest's ID, since [id] could be a directory name instead.
         if (failure.isPluginFault) clearBootSlotFlags(failure.manifest?.id ?: id)
     }
 
@@ -59,8 +53,8 @@ val pluginLoader by tweak {
                 val enabledByDefault = InternalPluginFlags.ENABLED_BY_DEFAULT in factory.internalFlags
 
                 val shouldLoad = slot.isPluginEnabled(manifest.id) ||
-                        essential ||
-                        (enabledByDefault && !slot.hasPlugin(manifest.id))
+                    essential ||
+                    (enabledByDefault && !slot.hasPlugin(manifest.id))
 
                 if (!shouldLoad) {
                     pluginLog.i("Skipping disabled plugin: ${manifest.id}")

@@ -39,19 +39,6 @@ export default function PluginsFailedToStartAlert({
                         variant="primary"
                         text="View failed plugins"
                         onPress={() => {
-                            /**
-                             * Discord's navigator hierarchy:
-                             *
-                             * main (Stack)
-                             * - tabs (BottomTab)
-                             *   - guilds
-                             *   - notifications
-                             *   - you
-                             * - settings (Stack)
-                             *   - ...
-                             *   - (our screens)
-                             */
-
                             const params = {
                                 filter: ['Has Errors'],
                             }
@@ -61,7 +48,6 @@ export default function PluginsFailedToStartAlert({
                                 RouteNames.HueCordPlugins
                             )
                                 navigation.setParams(params)
-                            // React Navigation will bubble our requests to the main navigator if we're already in settings
                             else
                                 navigation.navigate('settings', {
                                     screen: RouteNames.HueCordPlugins,

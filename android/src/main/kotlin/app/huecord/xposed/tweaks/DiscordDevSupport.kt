@@ -4,16 +4,7 @@ import app.huecord.reloadApp
 import app.huecord.xposed.*
 import app.huecord.xposed.tweaks.plugins.internal.showRecoveryAlert
 
-/**
- * Enables LogBox and makes the shake gesture alert show our recovery options.
- */
 val discordDevSupport by tweak {
-    /**
-     * Enabling DevSupport also exposes the user to potentially harmful entrypoints,
-     * such as being able to run arbitrary scripts by exposing a "Metro server".
-     *
-     * It's not worth it just for LogBox and shake-to-recovery gesture.
-     */
     if (!BuildConfig.DEBUG) {
         log.i("Skipped DevSupport patches as not running a debug build")
         return@tweak
@@ -38,13 +29,13 @@ val discordDevSupport by tweak {
         "com.facebook.react.devsupport.BridgelessDevSupportManager",
     ).mapNotNull { classLoader.loadClassOrNull(it) }
 
-    // Since 352.2, R8 removes everything but the no-op ReleaseDevSupportManager.
     if (devSupportManagers.isEmpty()) {
-        log.w("This Discord build doesn't include React Native's dev support, so LogBox and shake to recover are unavailable")
+        log.w(
+            "This Discord build doesn't include React Native's dev support, so LogBox and shake to recover are unavailable",
+        )
         return@tweak
     }
 
-    // Wire `showDevOptionsDialog` (shake gesture) to the HueCord recovery dialog instead of RN's default dev menu
     withAppContext { ctx ->
         devSupportManagers.forEach { cls ->
             runCatching {
@@ -64,7 +55,6 @@ val discordDevSupport by tweak {
                 }
             }
 
-            // Reload app instead of reloading from Metro server
             runCatching {
                 cls.method("handleReloadJS").hook {
                     before {

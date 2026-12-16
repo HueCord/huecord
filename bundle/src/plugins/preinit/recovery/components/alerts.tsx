@@ -18,7 +18,6 @@ export function RecoveryModal() {
                         variant="primary"
                         text="View plugins"
                         onPress={() => {
-                            // React Navigation will bubble our requests to the main navigator if we're already in settings
                             navigation.navigate('settings', {
                                 screen: RouteNames.HueCordPlugins,
                             })

@@ -1,9 +1,5 @@
 export const Setting = {
-    // MAIN SETTINGS
-
     HueCord: 'HueCord',
-
-    // SUBSETTINGS
 
     HueCordDiscord: 'HueCordDiscord',
     HueCordSourceRepository: 'HueCordSourceRepository',

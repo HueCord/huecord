@@ -17,7 +17,6 @@ onModuleFirstRequired(IndexModuleId, function onIndexRequired() {
         if (__DEV__)
             nativeLoggingHook(`\u001b[31m--- PREINIT STAGE ---\u001b[0m`, 1)
 
-        // Initialize preinit libraries
         // @as-require
         import('@huecord/react/preinit')
         // @as-require
@@ -37,11 +36,9 @@ onModuleFirstRequired(IndexModuleId, function onIndexRequired() {
             }
         })
 
-        // Register internal plugin manifests before dependency resolution
         // @as-require
         import('~/plugins/manifests')
 
-        // Run all preinit plugins
         // @as-require
         import('~/plugins/preinit')
         // @as-require

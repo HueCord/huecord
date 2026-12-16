@@ -16,13 +16,9 @@ import type { View } from 'react-native'
 const { useTooltip } = Design
 
 export const PluginTooltip = {
-    /** Shown when an action requires the plugin to be started first. */
     Start: 'start',
-    /** Shown when an action is blocked because the plugin is essential. */
     Essential: 'essential',
-    /** Shown when an action is blocked because the plugin has a pending update. */
     PendingUpdate: 'pendingUpdate',
-    /** Shown when an action is blocked because the plugin is in a state that prevents it. */
     ControlBlocked: 'controlBlocked',
 } as const
 
@@ -30,8 +26,7 @@ export type PluginTooltip = (typeof PluginTooltip)[keyof typeof PluginTooltip]
 
 const Labels: Record<PluginTooltip, string> = {
     [PluginTooltip.Start]: 'Plugin must be started first',
-    [PluginTooltip.Essential]:
-        'Plugin needed for HueCord to function properly',
+    [PluginTooltip.Essential]: 'Plugin needed for HueCord to function properly',
     [PluginTooltip.PendingUpdate]:
         'Plugin has a pending update, reload to apply it',
     [PluginTooltip.ControlBlocked]:
@@ -54,7 +49,6 @@ export default function PluginTooltipsProvider({
 }) {
     const [visible, setVisible] = useState<PluginTooltip | null>(null)
 
-    // Targets are assigned by `show`, right before the tooltip becomes visible
     const enableTarget = useRef<View | null>(null)
     const essentialTarget = useRef<View | null>(null)
     const pendingUpdateTarget = useRef<View | null>(null)
@@ -110,12 +104,6 @@ export default function PluginTooltipsProvider({
     )
 }
 
-/**
- * Binds an element to a plugin tooltip.
- *
- * @param tooltip The tooltip to show for the element.
- * @returns The ref to attach to the element, and a callback showing the tooltip on it.
- */
 export function usePluginTooltip(tooltip: PluginTooltip) {
     const context = useContext(PluginTooltipsContext)
     if (!context)
@@ -125,12 +113,9 @@ export function usePluginTooltip(tooltip: PluginTooltip) {
 
     const { show, hide } = context
 
-    // Tapping anywhere else dismisses the tooltip
     const ref = useClickOutside<View>(hide)
 
     const showTooltip = useCallback(() => {
-        // Tapping the element itself also counts as a tap outside of it (the
-        // press target wraps the ref), so showing waits for the next frame
         requestAnimationFrame(() => {
             show(tooltip, ref.current)
         })
@@ -139,7 +124,6 @@ export function usePluginTooltip(tooltip: PluginTooltip) {
     return [ref, showTooltip] as const
 }
 
-/** Hides the visible plugin tooltip, if any.. */
 export function useHidePluginTooltips() {
     const context = useContext(PluginTooltipsContext)
 

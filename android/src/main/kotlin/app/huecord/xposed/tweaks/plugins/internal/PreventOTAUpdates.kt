@@ -29,11 +29,20 @@ internal val preventOtaUpdatesPlugin =
                                 Only use this if you have a plugin that can't run with OTA updates.
                                 
                                 This won't clear downloaded OTA updates, but only prevent them from running.
-                            """.trimIndent()
+                                """.trimIndent(),
                             )
-                            .setPositiveButton("Enable anyway") { d, _ -> d.dismiss(); requireReload() }
-                            .setNegativeButton("Cancel") { d, _ -> d.dismiss(); disable() }
-                            .setOnCancelListener { d -> d.dismiss(); disable() }
+                            .setPositiveButton("Enable anyway") { d, _ ->
+                                d.dismiss()
+                                requireReload()
+                            }
+                            .setNegativeButton("Cancel") { d, _ ->
+                                d.dismiss()
+                                disable()
+                            }
+                            .setOnCancelListener { d ->
+                                d.dismiss()
+                                disable()
+                            }
                             .show()
                     }
                 }
@@ -49,7 +58,9 @@ internal val preventOtaUpdatesPlugin =
                     result = null
                 }
             }
-                ?: errors.tryEmit(ClassNotFoundException("Unable to find Discord's OTA update check, so updates will still download"))
+                ?: errors.tryEmit(
+                    ClassNotFoundException("Unable to find Discord's OTA update check, so updates will still download"),
+                )
 
             updater.getBundle?.hook {
                 after {
@@ -57,7 +68,9 @@ internal val preventOtaUpdatesPlugin =
                     result = null
                 }
             }
-                ?: errors.tryEmit(NoSuchFieldException("Unable to find Discord's OTA bundle getter, so OTA updates will still run"))
+                ?: errors.tryEmit(
+                    NoSuchFieldException("Unable to find Discord's OTA bundle getter, so OTA updates will still run"),
+                )
         }
 
         stop {

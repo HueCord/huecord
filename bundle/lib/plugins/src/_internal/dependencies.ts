@@ -7,12 +7,6 @@ import {
 } from './state'
 import type { AnyPlugin } from './types'
 
-/**
- * Resolves dependencies ordered before plugin.
- * Optional dependencies are included only when enabled and satisfied.
- *
- * @param throwOnMissing Throws when required dependency is unregistered.
- */
 export function getPluginDependencies(
     plugin: AnyPlugin,
     throwOnMissing = true,
@@ -41,7 +35,6 @@ export function getPluginDependencies(
     return deps
 }
 
-/** Required dependency IDs that aren't registered preventing plugin activation. */
 export function getMissingPluginDependencies(plugin: AnyPlugin): string[] {
     const { dependencies } = plugin.manifest
     if (!dependencies) return []
@@ -53,13 +46,6 @@ export function getMissingPluginDependencies(plugin: AnyPlugin): string[] {
     return missing
 }
 
-/**
- * Derives dependent plugins from manifest dependencies and native satisfaction state.
- *
- * If you're looking for the runtime state, use {@link getLinkedDependents} instead.
- *
- * @param includeOptionals Includes optional dependents that could be linked.
- */
 export function getPluginDependents(
     plugin: AnyPlugin,
     includeOptionals = false,
@@ -84,10 +70,6 @@ export function getPluginDependents(
     return dependents
 }
 
-/**
- * {@link getPluginDependents} but for the currently linked dependents of a running plugin.
- * Linked optional dependents are always included.
- */
 export function getLinkedDependents(plugin: AnyPlugin): AnyPlugin[] {
     const { id } = plugin.manifest
     const dependents: AnyPlugin[] = []
@@ -107,7 +89,6 @@ export function getLinkedDependents(plugin: AnyPlugin): AnyPlugin[] {
     return dependents
 }
 
-/** Optional dependents of this plugin that are running and linked to it. */
 export function getLinkedOptionalDependents(plugin: AnyPlugin): AnyPlugin[] {
     const { id } = plugin.manifest
     return getLinkedDependents(plugin).filter(
@@ -115,7 +96,6 @@ export function getLinkedOptionalDependents(plugin: AnyPlugin): AnyPlugin[] {
     )
 }
 
-/** Dependencies of this plugin that cannot be linked right now: not registered, or version unsatisfied. */
 export function getUnsatisfiedPluginDependencies(plugin: AnyPlugin): string[] {
     const { unsatisfiedOptionalDependencies } = getInternalPluginMeta(plugin)
 
@@ -125,11 +105,6 @@ export function getUnsatisfiedPluginDependencies(plugin: AnyPlugin): string[] {
     )
 }
 
-/**
- * Enabled dependencies left without enabled dependents once plugin is disabled, transitively.
- * Skips dependencies required by user or enabled by default.
- * Ordered dependents first, so disabling in order never cascades.
- */
 export function getUnusedPluginDependencies(plugin: AnyPlugin): AnyPlugin[] {
     const removed = new Set([plugin])
     const unused: AnyPlugin[] = []
@@ -143,7 +118,6 @@ export function getUnusedPluginDependencies(plugin: AnyPlugin): AnyPlugin[] {
             p => removed.has(p) || !isPluginEnabledInActiveSlot(p),
         )
 
-    // Dependency shared by two removed plugins only qualifies after both are visited
     let changed = true
     while (changed) {
         changed = false
@@ -159,7 +133,6 @@ export function getUnusedPluginDependencies(plugin: AnyPlugin): AnyPlugin[] {
     return unused
 }
 
-/** Running dependents that declare this plugin as an optional dependency but didn't link it. */
 export function getRelinkableDependents(plugin: AnyPlugin): AnyPlugin[] {
     const { id } = plugin.manifest
     const dependents: AnyPlugin[] = []

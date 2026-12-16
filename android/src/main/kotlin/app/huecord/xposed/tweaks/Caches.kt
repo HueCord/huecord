@@ -10,9 +10,6 @@ import app.huecord.xposed.tweak
 import app.huecord.xposed.versionCode
 import java.io.*
 
-/**
- * Module-finds + asset-mapping caches, keyed by host app versionCode so they're auto-invalidated on app update.
- */
 val caches by tweak {
     val log: Logger = this.log
 
@@ -43,7 +40,9 @@ val caches by tweak {
             val blacklist by argv.arrayList<Double>()
             val finds by argv.hashMap<String, HashMap<String, Double>?>()
             modulesCache = ModulesCache(blacklist, finds).also { it.saveToFile(modulesCacheFile) }
-            log.i("Modules cache saved: ${modulesCacheFile.absolutePath} (blacklisted: ${blacklist.size}, finds: ${finds.size})")
+            log.i(
+                "Modules cache saved: ${modulesCacheFile.absolutePath} (blacklisted: ${blacklist.size}, finds: ${finds.size})",
+            )
             null
         }
 
@@ -65,10 +64,7 @@ val caches by tweak {
 private class CacheVersionMismatchException(expected: Int, actual: Int) :
     Throwable("Expected cache version: $expected, but got version: $actual")
 
-internal data class ModulesCache(
-    val blacklist: List<Double>,
-    val finds: Map<String, Map<String, Double>?>,
-) {
+internal data class ModulesCache(val blacklist: List<Double>, val finds: Map<String, Map<String, Double>?>) {
     fun saveToFile(file: File) {
         val atomic = AtomicFile(file)
         var fos: FileOutputStream? = null
@@ -154,9 +150,7 @@ internal data class ModulesCache(
     }
 }
 
-internal data class AssetsCache(
-    val data: Map<String, Map<String, Double>>,
-) {
+internal data class AssetsCache(val data: Map<String, Map<String, Double>>) {
     fun saveToFile(file: File) {
         val atomic = AtomicFile(file)
         var fos: FileOutputStream? = null

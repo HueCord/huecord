@@ -3,28 +3,24 @@ package app.huecord.plugins.repos
 import app.huecord.plugins.Version
 import app.huecord.plugins.VersionRange
 import app.huecord.plugins.external.ExternalDependency
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import kotlinx.serialization.json.jsonPrimitive
 
 private const val REPO_A = "https://a.example/plugins"
 private const val REPO_B = "https://b.example/plugins"
 private val DUMMY_SHA = "a".repeat(64)
 
-private fun version(
-    url: String = "https://a.example/artifact.zip",
-    vararg deps: Pair<String, ExternalDependency>,
-) = RepoVersion(url = url, sha256 = DUMMY_SHA, size = 1, dependencies = deps.toMap())
+private fun version(url: String = "https://a.example/artifact.zip", vararg deps: Pair<String, ExternalDependency>) =
+    RepoVersion(url = url, sha256 = DUMMY_SHA, size = 1, dependencies = deps.toMap())
 
 private fun dep(range: String? = null, optional: Boolean = false) =
     ExternalDependency(version = range, optional = optional)
 
-private fun plugin(
-    channels: Map<String, String> = emptyMap(),
-    versions: Map<String, RepoVersion>,
-) = RepoPlugin(name = "Test", channels = channels, versions = versions)
+private fun plugin(channels: Map<String, String> = emptyMap(), versions: Map<String, RepoVersion>) =
+    RepoPlugin(name = "Test", channels = channels, versions = versions)
 
 private fun index(vararg plugins: Pair<String, RepoPlugin>) =
     RepoIndex(format = REPO_INDEX_FORMAT, name = "Test Repo", plugins = plugins.toMap())
@@ -84,7 +80,9 @@ class ResolverTest {
     private fun targetRepos() = listOf(
         REPO_A to index(
             "com.example.a" to plugin(
-                versions = mapOf("1.0.0" to version(deps = arrayOf("com.example.opt" to dep(">=1.0 <2", optional = true)))),
+                versions = mapOf(
+                    "1.0.0" to version(deps = arrayOf("com.example.opt" to dep(">=1.0 <2", optional = true))),
+                ),
             ),
             "com.example.req" to plugin(versions = mapOf("1.0.0" to version(), "2.0.0" to version())),
             "com.example.opt" to plugin(
@@ -159,7 +157,6 @@ class ResolverTest {
 
         assertEquals(setOf("1.0.0", "1.2.0"), opt.candidates.getValue(REPO_A).keys)
         assertEquals(setOf("1.1.0"), opt.candidates.getValue(REPO_B).keys)
-        // The root has no planned dependents, every version is a candidate
         assertEquals(setOf("1.0.0"), plan.actions.single { it.id == "com.example.a" }.candidates.getValue(REPO_A).keys)
     }
 
@@ -170,7 +167,9 @@ class ResolverTest {
             targetRepos(),
             API,
             emptyMap(),
-            installedDependencies = mapOf("com.example.user" to mapOf("com.example.req" to VersionRange.parse(">=1.0 <2"))),
+            installedDependencies = mapOf(
+                "com.example.user" to mapOf("com.example.req" to VersionRange.parse(">=1.0 <2")),
+            ),
         )
 
         val candidates = plan.actions.single().candidates.getValue(REPO_A)
@@ -298,8 +297,8 @@ class ResolverTest {
                     versions = mapOf(
                         "2.0.0" to version(
                             url = "https://a.example/a2.zip",
-                            "com.example.lib" to dep(">=2.0.0")
-                        )
+                            "com.example.lib" to dep(">=2.0.0"),
+                        ),
                     ),
                 ),
                 "com.example.lib" to plugin(versions = mapOf("2.0.0" to version(url = "https://a.example/lib2.zip"))),
@@ -343,14 +342,17 @@ class ResolverTest {
         assertTrue(plan.warnings.any { "com.example.missing" in it.message })
     }
 
-    /** `a` optionally needs `lib`, whose newest versions require a `discord` older than installed. */
     private fun nestedRepos(vararg libVersions: Pair<String, String>) = listOf(
         REPO_A to index(
             "com.example.a" to plugin(
-                versions = mapOf("1.0.0" to version(deps = arrayOf("com.example.lib" to dep(">=1 <3", optional = true)))),
+                versions = mapOf(
+                    "1.0.0" to version(deps = arrayOf("com.example.lib" to dep(">=1 <3", optional = true))),
+                ),
             ),
             "com.example.lib" to plugin(
-                versions = libVersions.associate { (v, discord) -> v to version(deps = arrayOf("discord" to dep(discord))) },
+                versions = libVersions.associate { (v, discord) ->
+                    v to version(deps = arrayOf("discord" to dep(discord)))
+                },
             ),
         ),
     )
@@ -384,7 +386,6 @@ class ResolverTest {
         assertTrue(skipped.optional)
     }
 
-    /** `a`'s `latest` points to a version requiring a `discord` older than installed. */
     private fun incompatibleLatestRepos() = listOf(
         REPO_A to index(
             "com.example.a" to plugin(
@@ -554,14 +555,17 @@ class ResolverTest {
             resolveInstall(request, repos, installed, mapOf("com.example.a" to from))
 
         assertTrue(plan(ResolveRequest("com.example.a")).actions.isEmpty())
-        // Unknown hash counts as the same artifact
         assertTrue(plan(ResolveRequest("com.example.a"), source.copy(hash = null)).actions.isEmpty())
 
-        val moved = plan(ResolveRequest("com.example.a", mapOf("com.example.a" to PlanTarget(repo = REPO_B)))).actions.single()
+        val moved =
+            plan(ResolveRequest("com.example.a", mapOf("com.example.a" to PlanTarget(repo = REPO_B)))).actions.single()
         assertEquals(REPO_B, moved.repo)
         assertEquals(Version.parse("1.0.0"), moved.replaces)
 
-        assertEquals(1, plan(ResolveRequest("com.example.a", mapOf("com.example.a" to PlanTarget(channel = "beta")))).actions.size)
+        assertEquals(
+            1,
+            plan(ResolveRequest("com.example.a", mapOf("com.example.a" to PlanTarget(channel = "beta")))).actions.size,
+        )
         assertEquals(1, plan(ResolveRequest("com.example.a"), source.copy(hash = "b".repeat(64))).actions.size)
     }
 
@@ -740,8 +744,8 @@ class ResolverTest {
                         ),
                     ),
                 ),
-                // Satisfied by the installed c@1 when planned, before a plans c@2
-                "com.example.b" to plugin(versions = mapOf("1.0.0" to version(deps = arrayOf("com.example.c" to dep("<2"))))),
+                "com.example.b" to
+                    plugin(versions = mapOf("1.0.0" to version(deps = arrayOf("com.example.c" to dep("<2"))))),
                 "com.example.c" to plugin(versions = mapOf("1.0.0" to version(), "2.0.0" to version())),
             ),
         )

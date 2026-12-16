@@ -47,7 +47,6 @@ function filter<T>(key = 'test', match = (_: unknown) => true) {
     }>
 }
 
-/** Initializes a module, running waiters like `executeInitializeSubscriptions`. */
 function init(exports: unknown) {
     initialized.push(exports)
     for (const waiter of Array.from(waiters)) waiter(exports)

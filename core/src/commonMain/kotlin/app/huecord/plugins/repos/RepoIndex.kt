@@ -1,7 +1,7 @@
 package app.huecord.plugins.repos
 
-import app.huecord.core.Logger
 import app.huecord.core.HueCordJson
+import app.huecord.core.Logger
 import app.huecord.plugins.Version
 import app.huecord.plugins.VersionRange
 import app.huecord.plugins.external.ExternalDependency
@@ -9,19 +9,14 @@ import app.huecord.plugins.external.requireValidPluginId
 import app.huecord.plugins.external.validatedPluginIcon
 import kotlinx.serialization.Serializable
 
-/** The supported repository index format version. */
 const val REPO_INDEX_FORMAT = 1
 
-// The URL is its identity.
 @Serializable
 data class RepoIndex(
-    /** Only [REPO_INDEX_FORMAT] is accepted. */
     val format: Int,
     val name: String,
     val description: String = "",
-    /** A Discord asset name or a `data:` URL. */
     val icon: String? = null,
-    /** Plugins keyed by plugin ID. */
     val plugins: Map<String, RepoPlugin> = emptyMap(),
 )
 
@@ -31,53 +26,25 @@ data class RepoPlugin(
     val description: String = "",
     val author: String = "",
     val contributors: List<String> = emptyList(),
-    /** A Discord asset name or a `data:` URL. */
     val icon: String? = null,
-    /**
-     * Channel pointers (e.g. `latest`, `testing`), each naming a key of [versions].
-     *
-     * `latest` is the default install/update channel.
-     */
     val channels: Map<String, String> = emptyMap(),
-    /** Published versions keyed by their exact version string. */
     val versions: Map<String, RepoVersion> = emptyMap(),
 )
 
-/** A published plugin version. */
 @Serializable
 data class RepoVersion(
-    /** Absolute URL of the plugin ZIP artifact. */
     val url: String,
-    /** Lowercase hex SHA-256 digest of the artifact. */
     val sha256: String,
-    /** Artifact size in bytes. */
     val size: Long,
-    /**
-     * The version's dependencies as they appear in its manifest.
-     *
-     * Used for client-side resolution before download.
-     * Any mismatch between the index and the artifact's manifest aborts the install.
-     */
     val dependencies: Map<String, ExternalDependency> = emptyMap(),
 )
 
-/** The default channel used for installs and update checks. */
 const val REPO_CHANNEL_LATEST = "latest"
 
 private val SHA256_HEX_REGEX = Regex("^[0-9a-f]{64}$")
 
 private fun isAbsoluteHttpUrl(url: String) = url.startsWith("https://") || url.startsWith("http://")
 
-/**
- * Parses and sanitizes a repository index document.
- *
- * Throws on unparseable JSON, an unsupported [RepoIndex.format], with these extra rules:
- * - Icons that aren't asset names or data URLs are stripped (see [validatedPluginIcon]).
- * - Structurally invalid versions (bad version format, non-absolute [RepoVersion.url], malformed [RepoVersion.sha256],
- *   non-positive size, invalid dependency IDs/ranges) are dropped with a warning.
- * - Channel pointers naming a missing/dropped version are dropped with a warning.
- * - Plugins with an invalid ID or no remaining versions are dropped with a warning.
- */
 fun parseRepoIndex(json: String, repoUrl: String, log: Logger): RepoIndex {
     val raw = HueCordJson.decodeFromString<RepoIndex>(json)
     require(raw.format == REPO_INDEX_FORMAT) {
@@ -122,7 +89,7 @@ fun parseRepoIndex(json: String, repoUrl: String, log: Logger): RepoIndex {
 
             put(
                 id,
-                plugin.copy(icon = plugin.icon?.let(::validatedPluginIcon), channels = channels, versions = versions)
+                plugin.copy(icon = plugin.icon?.let(::validatedPluginIcon), channels = channels, versions = versions),
             )
         }
     }
@@ -130,7 +97,6 @@ fun parseRepoIndex(json: String, repoUrl: String, log: Logger): RepoIndex {
     return raw.copy(icon = raw.icon?.let(::validatedPluginIcon), plugins = plugins)
 }
 
-/** Returns a human-readable problem description, or `null` if the version entry is valid. */
 private fun validateRepoVersion(versionKey: String, version: RepoVersion): String? {
     try {
         Version.parse(versionKey)

@@ -16,29 +16,19 @@ import app.huecord.xposed.api.HostScope
 import app.huecord.xposed.api.callJSMethod
 import app.huecord.xposed.runSuspendCatching
 import app.huecord.xposed.tweaks.plugins.internal.InternalPluginFlags
-import java.io.File
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.io.File
 
 private inline val loaded get() = pluginRegistry.loaded
 
-internal class LoadedPlugin(
-    val plugin: Plugin,
-    val scope: PluginScopeImpl,
-    /** Collector persisting flag changes + broadcasting them to JS. Canceled on stop. */
-    val persistJob: Job,
-    /** Collector syncing native errors + broadcasting them to JS. Canceled on stop. */
-    val errorSyncJob: Job,
-)
+internal class LoadedPlugin(val plugin: Plugin, val scope: PluginScopeImpl, val persistJob: Job, val errorSyncJob: Job)
 
-internal class PluginScopeImpl(
-    tweakScope: HostScope,
-    plugin: Plugin,
-    /** Lifecycle flags. */
-    val flags: MutableStateFlow<Set<PluginFlags>>,
-) : PluginScope, HostScope by tweakScope {
+internal class PluginScopeImpl(tweakScope: HostScope, plugin: Plugin, val flags: MutableStateFlow<Set<PluginFlags>>) :
+    PluginScope,
+    HostScope by tweakScope {
     override val log: Logger = logger("plugin:${plugin.manifest.id}")
     override val manifest = plugin.manifest
 
@@ -51,14 +41,15 @@ internal class PluginScopeImpl(
     override val storageDir: File by lazy {
         pluginStorageRoot(appInfo.dataDir).resolve(manifest.id).apply {
             mkdirs()
-            if (!isDirectory || !canWrite()) throw PluginSystemError(
-                PluginErrorCodes.STORAGE_FAILED,
-                "Plugin storage directory is not writable: $this",
-            )
+            if (!isDirectory || !canWrite()) {
+                throw PluginSystemError(
+                    PluginErrorCodes.STORAGE_FAILED,
+                    "Plugin storage directory is not writable: $this",
+                )
+            }
         }
     }
 
-    // Arbitrary limit of 1000 errors, should be enough in most cases
     override val errors = MutableSharedFlow<Throwable>(replay = 1000)
 
     override val enabled get() = PluginFlags.ENABLED in flags.value
@@ -68,7 +59,6 @@ internal class PluginScopeImpl(
         flags.value += PluginFlags.PENDING_RELOAD
     }
 
-    // Fire-and-forget. No plugin code should run after it asks to be stopped.
     override fun stop() {
         pluginJobScope.launch { stopPlugin(manifest.id) }
     }
@@ -78,39 +68,30 @@ internal class PluginScopeImpl(
     }
 }
 
-/**
- * Builds and starts a plugin. Throws if the plugin can't be built or started.
- *
- * Exceptions thrown by the plugin's own `start()` are captured into its scope's errors instead.
- */
 context(host: HostScope)
-internal fun loadPlugin(
-    factory: PluginFactory,
-    /** Loading mid-session (user enable) instead of at boot. */
-    late: Boolean = false,
-): LoadedPlugin {
+internal fun loadPlugin(factory: PluginFactory, late: Boolean = false): LoadedPlugin {
     val manifest = factory.manifest
     val graph = pluginRegistry.dependencies
 
     val chain = dependencyChainOf(manifest.id)
 
-    // *Should* be unreachable, since disabling a plugin cascades to its required dependents.
-    // Regardless, the check is required for safety so the plugin won't immediately blow up on missing dependencies.
     val missing = graph.requiredDependencies(manifest.id) - chain
-    if (missing.isNotEmpty()) throw PluginSystemError(
-        PluginErrorCodes.DEPENDENCY_MISSING,
-        "Plugin '${manifest.id}' cannot start, required dependencies are not running: ${missing.joinToString()}",
-    )
+    if (missing.isNotEmpty()) {
+        throw PluginSystemError(
+            PluginErrorCodes.DEPENDENCY_MISSING,
+            "Plugin '${manifest.id}' cannot start, required dependencies are not running: ${missing.joinToString()}",
+        )
+    }
 
     val plugin = factory.build(chain)
-    // Use the boot flags as it's what's currently running this session.
     val flags = PluginStatesStore.boot.flagsOf(manifest.id)
 
-    // Turn on plugins that are essential or on by default, unless the slot already says so.
     if (
         PluginFlags.ENABLED !in flags.value &&
-        (InternalPluginFlags.ESSENTIAL in factory.internalFlags ||
-                InternalPluginFlags.ENABLED_BY_DEFAULT in factory.internalFlags)
+        (
+            InternalPluginFlags.ESSENTIAL in factory.internalFlags ||
+                InternalPluginFlags.ENABLED_BY_DEFAULT in factory.internalFlags
+            )
     ) {
         flags.value += PluginFlags.ENABLED
     }
@@ -120,8 +101,6 @@ internal fun loadPlugin(
     val scope = PluginScopeImpl(host, plugin, flags)
     val bootSlot = PluginStatesStore.boot
 
-    // `drop(1)` to skip the initial load so we don't re-persist the values we just loaded.
-    // [restartPlugin] sends STARTED_LATE itself.
     val persistJob = flags.drop(1).onEach { newFlags ->
         writeSlotFlags(bootSlot, manifest.id, newFlags)
     }.launchIn(pluginJobScope)
@@ -132,7 +111,6 @@ internal fun loadPlugin(
         }
     }.launchIn(pluginJobScope)
 
-    // The plugin's own code runs here, so anything it throws belongs to the plugin, not the loader.
     try {
         plugin.start(scope)
     } catch (e: Throwable) {
@@ -147,18 +125,11 @@ internal fun loadPlugin(
     return entry
 }
 
-/**
- * Stops a running plugin, cascading to any running dependents that chained it.
- *
- * JS is asked to stop first, so it can stop its own half and clean up any state before native tears down the plugin.
- * If JS refuses to stop after a timeout, native will still stop the plugin regardless.
- */
 context(host: HostScope)
 internal suspend fun stopPlugin(pluginId: String) {
     if (pluginId !in loaded) return
 
     if (!letJSStopPluginFirst(pluginId)) {
-        // JS couldn't stop in time, so take down everything manually.
         for (dependentId in chainedDependentsOf(pluginId)) {
             pluginLog.i("Stopping $dependentId: it chained $pluginId, which is stopping")
             stopNativePlugin(dependentId)
@@ -168,11 +139,9 @@ internal suspend fun stopPlugin(pluginId: String) {
     stopNativePlugin(pluginId)
 }
 
-/** Running satisfied dependencies of [pluginId] that it can link against. */
 private fun dependencyChainOf(pluginId: String): Set<String> =
     pluginRegistry.dependencies.satisfiedDependencies(pluginId).filterTo(mutableSetOf()) { it in loaded }
 
-/** Running plugins whose class loader chains [pluginId] transitively. */
 private fun chainedDependentsOf(pluginId: String): Set<String> {
     val found = mutableSetOf(pluginId)
 
@@ -191,7 +160,6 @@ private fun chainedDependentsOf(pluginId: String): Set<String> {
     return found - pluginId
 }
 
-/** Tears down the plugin's native half. */
 context(host: HostScope)
 internal suspend fun stopNativePlugin(pluginId: String) {
     val entry = loaded.remove(pluginId) ?: return
@@ -202,43 +170,32 @@ internal suspend fun stopNativePlugin(pluginId: String) {
         pluginLog.e("Plugin $pluginId threw in stop()", e)
     }
 
-    // Wait for persistence to finish.
     entry.persistJob.cancelAndJoin()
     entry.errorSyncJob.cancel()
 
-    // Clear unrelated flags. Read them now, since stop() may call requireReload.
     val latestFlags = entry.scope.flags.value.filter { it.persistAfterDisable || it.bit != 0 }.toSet()
     writeSlotFlags(PluginStatesStore.boot, pluginId, latestFlags)
 }
 
-/**
- * Starts a plugin's native half, stopping it first if it is already running.
- *
- * [loadPlugin] recomputes the class loader chain, so a restart also relinks when the dependency set changes.
- * Relinking replaces the plugin's class loader, so running dependents are stopped first.
- * Plugin restarts will be managed by JS.
- *
- * Unknown IDs are ignored because it may be a JS-only plugin.
- *
- * @throws PluginSystemError with [PluginErrorCodes.RELOAD_REQUIRED] when the stop asks for a reload.
- * A plugin which couldn't undo itself must not be resumed.
- */
 context(host: HostScope)
 internal suspend fun restartPlugin(pluginId: String) {
     val factory = pluginRegistry.factories[pluginId] ?: return
 
-    if (factory.wouldRelink(dependencyChainOf(pluginId)))
+    if (factory.wouldRelink(dependencyChainOf(pluginId))) {
         for (dependentId in chainedDependentsOf(pluginId)) {
             pluginLog.i("Stopping $dependentId: $pluginId is relinking, which replaces the classes it chained")
             stopPlugin(dependentId)
         }
+    }
 
     stopNativePlugin(pluginId)
 
-    if (PluginFlags.PENDING_RELOAD in PluginStatesStore.boot.flagsOf(pluginId).value) throw PluginSystemError(
-        PluginErrorCodes.RELOAD_REQUIRED,
-        "Plugin '$pluginId' could not stop cleanly and cannot start again before a reload",
-    )
+    if (PluginFlags.PENDING_RELOAD in PluginStatesStore.boot.flagsOf(pluginId).value) {
+        throw PluginSystemError(
+            PluginErrorCodes.RELOAD_REQUIRED,
+            "Plugin '$pluginId' could not stop cleanly and cannot start again before a reload",
+        )
+    }
 
     val entry = try {
         loadPlugin(factory, late = true)
@@ -251,54 +208,42 @@ internal suspend fun restartPlugin(pluginId: String) {
     }
     pluginRegistry.bootErrors.remove(pluginId)
 
-    // JS runs lifecycles once this resolves, so send STARTED_LATE first.
     writeSlotFlags(PluginStatesStore.boot, pluginId, entry.scope.flags.value)
 }
 
-/**
- * Disables and stops a plugin.
- *
- * Required dependents transitively lose their enabled state in the active slot too.
- * Optional dependents handled by JS.
- *
- * Running dependents are stopped by [stopPlugin].
- *
- * Throws when the plugin is essential.
- */
 context(host: HostScope)
 internal suspend fun disablePlugin(pluginId: String) {
-    if (isEssential(pluginId)) throw PluginSystemError(
-        PluginErrorCodes.NOT_ALLOWED,
-        "Plugin $pluginId is essential and cannot be disabled",
-    )
+    if (isEssential(pluginId)) {
+        throw PluginSystemError(
+            PluginErrorCodes.NOT_ALLOWED,
+            "Plugin $pluginId is essential and cannot be disabled",
+        )
+    }
 
-    // The known graph, not the loaded one: a plugin that never ran must still lose its enabled flag.
     val dependents = pluginRegistry.knownDependencies.requiredDependents(pluginId)
     for (dependentId in dependents) {
-        if (isEssential(dependentId)) throw PluginSystemError(
-            PluginErrorCodes.NOT_ALLOWED,
-            "Plugin '$pluginId' is depended by '$dependentId' which is essential, so it cannot be disabled",
-        )
+        if (isEssential(dependentId)) {
+            throw PluginSystemError(
+                PluginErrorCodes.NOT_ALLOWED,
+                "Plugin '$pluginId' is depended by '$dependentId' which is essential, so it cannot be disabled",
+            )
+        }
     }
 
     val toDisable = dependents + pluginId
 
     val written = PluginStatesStore.batchSave {
         toDisable.associateWith { id ->
-            // JS plugins stop before disabling, so loaded[id] will be null
-            // JS stop()s can record requireReload, so we need to also read from the slot as well.
             val currentFlags = loaded[id]?.scope?.flags?.value
                 ?: PluginStatesStore.boot.entryFlags(id).orEmpty()
             val newFlags = currentFlags.filter { it.persistAfterDisable }.toSet()
             PluginStatesStore.active.write(id, newFlags)
 
-            // Sync running instances for the boot slot as well.
             loaded[id]?.let { it.scope.flags.value = newFlags }
             newFlags
         }
     }
 
-    // batchSave can't suspend, so tell JS afterwards.
     for ((id, flags) in written) sendStateToJS(PluginStatesStore.active.id, id, flags)
 
     stopPlugin(pluginId)
@@ -311,8 +256,6 @@ internal fun pluginEnablementFlags(requiredByUser: Boolean) = buildSet {
 
 context(host: HostScope)
 internal suspend fun enablePlugin(pluginId: String, requiredByUser: Boolean) {
-    // On a normal boot the active slot *is* the running session, so replacing the entry outright would strip
-    // session-only flags (the ones with no bit, which never reach disk) off a plugin that is already running.
     val sessionOnly = PluginStatesStore.active.entryFlags(pluginId).orEmpty().filter { it.bit == 0 }
     writeActiveSlotFlags(pluginId, sessionOnly + pluginEnablementFlags(requiredByUser))
 }
@@ -326,17 +269,17 @@ private fun isPluginEnabled(pluginId: String, factory: PluginFactory?): Boolean 
     if (active.isPluginEnabled(pluginId)) return true
     if (factory == null) return false
     return InternalPluginFlags.ESSENTIAL in factory.internalFlags ||
-            (InternalPluginFlags.ENABLED_BY_DEFAULT in factory.internalFlags &&
-                    !active.hasPlugin(pluginId))
+        (
+            InternalPluginFlags.ENABLED_BY_DEFAULT in factory.internalFlags &&
+                !active.hasPlugin(pluginId)
+            )
 }
 
-/** Writes the slot the user chose, which is what applies on the next boot, and tells JS. */
 context(host: HostScope)
 internal suspend fun writeActiveSlotFlags(pluginId: String, flags: Iterable<PluginFlags>) {
     writeSlotFlags(PluginStatesStore.active, pluginId, flags.toSet())
 }
 
-/** Drops the plugin's entry from the slot this boot runs on. */
 internal fun clearBootSlotFlags(pluginId: String) = PluginStatesStore.boot.remove(pluginId)
 
 internal fun unsatisfiedDependenciesMessage(pluginId: String, problems: List<DependencyProblemPayload>): String {
@@ -347,7 +290,6 @@ internal fun unsatisfiedDependenciesMessage(pluginId: String, problems: List<Dep
     return "Cannot enable plugin \"$pluginId\": unsatisfied dependencies: $details"
 }
 
-/** Required dependencies of [pluginId] that would prevent it from starting right now, as a JS payload. */
 internal fun PluginFactory.dependencyProblemsToJSPayload(
     factories: Map<String, PluginFactory>,
 ): List<DependencyProblemPayload> {

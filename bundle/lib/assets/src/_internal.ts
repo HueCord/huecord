@@ -22,7 +22,6 @@ export function executeAssetSubscriptions(asset: Asset) {
             } catch {}
 }
 
-/** Resolves an override, keeping the original dimensions when the override has none. */
 export function resolveAssetOverride(asset: Asset) {
     const override = aOverrides.get(asset) ?? aNameOverrides.get(asset.name)
     if (!override) return

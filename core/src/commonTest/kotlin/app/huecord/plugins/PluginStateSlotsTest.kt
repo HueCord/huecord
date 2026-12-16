@@ -1,5 +1,7 @@
 package app.huecord.plugins
 
+import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -8,12 +10,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
-import okio.Path.Companion.toPath
-import okio.fakefilesystem.FakeFileSystem
 
-/**
- * Slot model: the boot slot is what runs, the active slot is what the user edits.
- */
 class PluginStateSlotsTest {
     private val paths = PluginPaths(FakeFileSystem(), "/data".toPath())
 
@@ -38,7 +35,6 @@ class PluginStateSlotsTest {
         assertEquals(PluginStatesStore.PRIMARY_SLOT, PluginStatesStore.activeSlotId)
         assertEquals(PluginStatesStore.PRIMARY_SLOT, PluginStatesStore.bootSlotId)
         assertFalse(PluginStatesStore.isDefaultsBoot)
-        // Same object, so a session write is a saved write with no branch anywhere
         assertSame(PluginStatesStore.active, PluginStatesStore.boot)
     }
 
@@ -142,11 +138,9 @@ class PluginStateSlotsTest {
         assertEquals(PluginStatesStore.PRIMARY_SLOT, PluginStatesStore.activeSlotId)
         assertEquals(PluginStatesStore.DEFAULTS_SLOT, PluginStatesStore.bootSlotId)
 
-        // The session starts from nothing, so every plugin falls back to its defaults
         assertFalse(PluginStatesStore.boot.hasPlugin("com.example.plugin"))
         assertFalse(PluginStatesStore.boot.isPluginEnabled("com.example.plugin"))
 
-        // The user's setup is intact and still editable
         assertTrue(PluginStatesStore.active.isPluginEnabled("com.example.plugin"))
     }
 
@@ -192,7 +186,6 @@ class PluginStateSlotsTest {
         assertEquals(PluginStatesStore.DEFAULTS_SLOT, PluginStatesStore.bootSlotId)
         assertFalse(paths.fs.exists(paths.nextSlotFile), "deleted before any plugin loads")
 
-        // Next boot is normal again, so a crash loop cannot trap the user
         PluginStatesStore.resetForTests()
         load()
         assertEquals(PluginStatesStore.PRIMARY_SLOT, PluginStatesStore.bootSlotId)
@@ -240,7 +233,6 @@ class PluginStateSlotsTest {
     fun `getSlots skips the scratch files a write leaves behind`() {
         load()
         paths.fs.createDirectories(paths.slots)
-        // A crashed write and a quarantined corrupt read both sit beside the slot they belong to.
         for (name in listOf("work.tmp", "work.bak", "work.corrupt")) {
             paths.fs.write(paths.slots / name) { writeUtf8("x") }
         }
@@ -258,7 +250,6 @@ class PluginStateSlotsTest {
         PluginStatesStore.active.write("com.example.plugin", setOf(PluginFlags.ENABLED))
         PluginStatesStore.resetForTests()
 
-        // A second setup the user isn't in, so nothing loads it this boot.
         PluginStatesStore.setActiveSlot(paths, "work", oneShot = false)
         load()
         PluginStatesStore.active.write("com.example.plugin", setOf(PluginFlags.ENABLED))

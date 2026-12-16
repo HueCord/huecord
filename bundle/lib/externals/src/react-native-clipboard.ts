@@ -8,17 +8,6 @@ const { relative } = withDependencies
 let ClipboardModule: typeof import('@react-native-clipboard/clipboard') =
     proxify(
         () => {
-            // ID: 4790
-
-            // r6 = 4790;
-            // r5 = [4791, 4792];
-
-            // r6 = 4791;
-            // r5 = [175, 4792];
-
-            // r6 = 4792;
-            // r5 = [27, 4793];
-
             const [module] = lookupModule(
                 withProps<typeof ClipboardModule>('useClipboard').and(
                     withDependencies([

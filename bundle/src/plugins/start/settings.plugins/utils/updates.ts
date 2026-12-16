@@ -18,11 +18,8 @@ import type {
 } from '@huecord/plugins/_/repositories'
 
 export interface UpdatesState {
-    /** Listed updates, `null` until first listed. */
     updates: PluginUpdate[] | null
-    /** Repository names keyed by URL. */
     repoNames: Record<string, string | null>
-    /** IDs of updates to install. */
     selected: ReadonlySet<string>
     checking: boolean
     installing: boolean
@@ -36,11 +33,6 @@ export const updatesStore = createStore<UpdatesState>(() => ({
     installing: false,
 }))
 
-/**
- * Lists updates into {@link updatesStore}, selecting safe updates. If {@link refresh} is true, refreshes repositories first.
- *
- * Resolves `false` when some failed to refresh.
- */
 export async function loadUpdates(refresh: boolean): Promise<boolean> {
     updatesStore.setState({ checking: true })
     try {
@@ -80,7 +72,6 @@ export function toggleUpdate(id: string) {
     updatesStore.setState({ selected })
 }
 
-/** Installs selected updates, then lists updates again. */
 export async function installSelectedUpdates() {
     updatesStore.setState({ installing: true })
     try {
@@ -95,10 +86,8 @@ export async function installSelectedUpdates() {
     }
 }
 
-/** Name of installed plugin {@link id}, or the ID itself. */
 export const nameOf = (id: string) => pList.get(id)?.manifest.name ?? id
 
-/** Describes {@link issue} for users, naming installed plugins by name. */
 export function describeIssue(issue: ResolveIssue): string {
     switch (issue.type) {
         case 'breaks':
@@ -130,7 +119,6 @@ export function describeIssue(issue: ResolveIssue): string {
     }
 }
 
-/** Lists notes about {@link update} under the currently {@link selected}, most severe first. */
 export function updateNotesOf(
     update: PluginUpdate,
     selected: ReadonlySet<string>,
@@ -144,7 +132,6 @@ export function updateNotesOf(
 
     const notes = breakingIssuesOf(update, selected).map(warn)
 
-    // Breaks fixed by selected updates stay quiet
     for (const issue of update.warnings)
         if (issue.type !== 'breaks' && issue.type !== 'conflict')
             notes.push(warn(issue))
@@ -168,10 +155,8 @@ export function updateNotesOf(
 
 export interface UpdateNote {
     text: string
-    /** {@link ResolveIssue}. */
     warning: boolean
 }
 
-/** Download size of {@link update} with its included actions. */
 export const updateSizeOf = (update: PluginUpdate) =>
     update.includes.reduce((total, action) => total + action.size, update.size)

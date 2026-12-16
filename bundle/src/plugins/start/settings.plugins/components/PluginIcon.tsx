@@ -15,8 +15,6 @@ export function PluginIcon({
     style,
 }: PluginIconProps) {
     const styles = usePluginIconStyles()
-    // Icons are either a packaged asset name or an inline data: URL, never fetched.
-    // Asset icons are monochrome and get tinted, data: URLs render as-is.
     const dataUrl = icon?.startsWith('data:')
 
     return (

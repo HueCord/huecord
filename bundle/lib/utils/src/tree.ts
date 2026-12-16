@@ -4,19 +4,8 @@ export type SearchTree = Record<string, any>
 export type SearchFilter = (tree: SearchTree) => boolean
 
 export interface FindInTreeOptions {
-    /**
-     * A set of keys to search for in the tree.
-     */
     walkable?: Set<string>
-    /**
-     * A set of keys to ignore when searching the tree.
-     */
     ignore?: Set<string>
-    /**
-     * The maximum depth to search in the tree.
-     *
-     * @default 100
-     */
     maxDepth?: number
 }
 

@@ -1,6 +1,4 @@
-/** Error payload shared by native method failures, boot errors, and install events. */
 export interface PluginSystemErrorPayload {
-    /** Error code identifier from {@link PluginErrorCodes} or arbitrary string. */
     code: string
     message: string
     stack?: string | null
@@ -8,7 +6,6 @@ export interface PluginSystemErrorPayload {
 }
 
 export const PluginErrorCodes = {
-    // Boot discovery
     ManifestInvalid: 'MANIFEST_INVALID',
     DependencyMissing: 'DEPENDENCY_MISSING',
     DependencyUnsatisfied: 'DEPENDENCY_UNSATISFIED',
@@ -16,7 +13,6 @@ export const PluginErrorCodes = {
     DependencyCycle: 'DEPENDENCY_CYCLE',
     LoadFailed: 'LOAD_FAILED',
 
-    /* Plugin threw */
     PluginError: 'PLUGIN_ERROR',
 
     InstallInvalidZip: 'INSTALL_INVALID_ZIP',
@@ -24,7 +20,6 @@ export const PluginErrorCodes = {
     InstallMismatch: 'INSTALL_MISMATCH',
     InstallFailed: 'INSTALL_FAILED',
 
-    // Method call fails
     InvalidArgument: 'INVALID_ARGUMENT',
     NotFound: 'NOT_FOUND',
     NotAllowed: 'NOT_ALLOWED',
@@ -63,7 +58,6 @@ export function formatPluginSystemErrorPayload(e: unknown): string {
     return `[${err.code}] ${err.message}${err.stack ? `\n${err.stack}` : ''}`
 }
 
-/** Throwable carrying error code alongside message. */
 export class PluginError extends Error implements PluginSystemErrorPayload {
     code: string
     details?: Record<string, unknown>
@@ -77,7 +71,6 @@ export class PluginError extends Error implements PluginSystemErrorPayload {
     }
 }
 
-/** Plugin system native method failure. Thrown by `callPluginSystemMethod`. */
 export class PluginSystemError extends PluginError {
     constructor(error: PluginSystemErrorPayload) {
         super(error)

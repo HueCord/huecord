@@ -15,10 +15,6 @@ lateinit var crashCountFile: File
 var crashCount by Delegates.notNull<Int>()
 var crashRecoveryTriggered = false
 
-/**
- * Companion tweak for [app.huecord.xposed.tweaks.plugins.internal.recoveryPlugin].
- * Starts before any plugins to track crashes before plugins run, entering defaults-only boot once 3 crashes are detected.
- */
 val recoveryCompanion by tweak {
     crashCountFile = File(appInfo.dataDir, "files/huecord/recovery_crash_count").apply {
         mkdirs()
@@ -36,24 +32,23 @@ val recoveryCompanion by tweak {
 
     if (crashCount >= 3) {
         crashRecoveryTriggered = true
-        // Don't need to reload app since this applies before pluginStates ever gets loaded.
         PluginStatesStore.setActiveSlot(pluginPaths(appInfo.dataDir), PluginStatesStore.DEFAULTS_SLOT, true)
         resetCrashCount()
         return@tweak
     }
 
-    // Starts without an Activity (eg. notifications) never reset the crash count.
-    // Reset the count if the previous process didn't actually crash.
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) withAppContext { ctx ->
-        val lastExit = runCatching {
-            ctx.getSystemService(ActivityManager::class.java)
-                .getHistoricalProcessExitReasons(appInfo.packageName, 0, 0)
-                .firstOrNull { it.processName == appInfo.packageName }
-        }.onFailure { log.e(it) { "Failed to get last exit reason" } }.getOrNull() ?: return@withAppContext
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        withAppContext { ctx ->
+            val lastExit = runCatching {
+                ctx.getSystemService(ActivityManager::class.java)
+                    .getHistoricalProcessExitReasons(appInfo.packageName, 0, 0)
+                    .firstOrNull { it.processName == appInfo.packageName }
+            }.onFailure { log.e(it) { "Failed to get last exit reason" } }.getOrNull() ?: return@withAppContext
 
-        if (lastExit.reason !in CRASH_EXIT_REASONS) {
-            log.i("Last exit was not a crash (reason ${lastExit.reason}), resetting")
-            setCrashCountAndIncrementInFile(0)
+            if (lastExit.reason !in CRASH_EXIT_REASONS) {
+                log.i("Last exit was not a crash (reason ${lastExit.reason}), resetting")
+                setCrashCountAndIncrementInFile(0)
+            }
         }
     }
 }

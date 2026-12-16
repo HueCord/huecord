@@ -15,14 +15,7 @@ object HueCordConstants {
     val USER_AGENT
         get() = "HueCordAndroid/$LOADER_VERSION"
 
-    /**
-     * Hermes bundle shipped inside this APK's `assets/` directory, built by the `:bundle` project.
-     * Loaded by [app.huecord.xposed.tweaks.huecordScriptLoader].
-     */
     const val BUNDLE_ASSET = "assets://huecord.bundle"
 }
 
-/**
- * Hermes bytecode assets shipped inside the Xposed module APK.
- */
 val scriptAssets = emptyList<String>()

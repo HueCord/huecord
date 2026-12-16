@@ -9,7 +9,6 @@ private const val REPO_URL = "https://example.test/plugins"
 
 private const val SHA = "0000000000000000000000000000000000000000000000000000000000000000"
 
-/** An index with a single plugin `a.b` whose only version `1.0.0` is built from [version]. */
 private fun index(version: String, icon: String? = null) = """
     {
       "format": $REPO_INDEX_FORMAT,
@@ -50,7 +49,7 @@ class RepoIndexTest {
             "file:///etc/passwd",
             "ftp://example.test/a.zip",
             "/a.zip",
-            "a.zip"
+            "a.zip",
         )) {
             val parsed = parseRepoIndex(index(version(url)), REPO_URL, log)
 

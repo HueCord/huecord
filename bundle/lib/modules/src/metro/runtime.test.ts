@@ -82,7 +82,6 @@ describe('metroImportDefault', () => {
     })
 })
 
-// metro-runtime's importAll, for comparing namespace shapes
 function metroReference(exports: any) {
     if (exports?.__esModule) return exports
     const namespace: any = {}

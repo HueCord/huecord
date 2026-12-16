@@ -13,9 +13,9 @@ import app.huecord.plugins.toJSPayload
 import app.huecord.xposed.tweak
 import app.huecord.xposed.tweaks.plugins.internal.InternalPluginFlags
 import app.huecord.xposed.tweaks.plugins.internal.internalPluginOf
-import java.io.File
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.encodeToJsonElement
+import java.io.File
 
 val pluginMethods by tweak {
     pluginSystemMethod("huecord.plugins.getConstants") {
@@ -35,17 +35,11 @@ val pluginMethods by tweak {
                 sources[factory.manifest.id],
             )
         } + pluginRegistry.discoveryFailures.mapNotNull { (id, failure) ->
-            // Only failures with validated manifests
             val manifest = failure.manifest ?: return@mapNotNull null
             failure.toJSPayload(manifest, sources[id])
         }
     }
 
-    /**
-     * `huecord.plugins.stop(id)`
-     *
-     * JS has already stopped its half down and cascaded. This stops the native half.
-     */
     pluginSystemAsyncMethod("huecord.plugins.stop") { args ->
         val argv = args.asDelegate()
         val pluginId by argv.string()
@@ -54,11 +48,6 @@ val pluginMethods by tweak {
         null
     }
 
-    /**
-     * `huecord.plugins.restart(id)`
-     *
-     * See [restartPlugin].
-     */
     pluginSystemAsyncMethod("huecord.plugins.restart") { args ->
         val argv = args.asDelegate()
         val pluginId by argv.string()
@@ -72,20 +61,18 @@ val pluginMethods by tweak {
         val pluginId by argv.string()
 
         val factory = pluginRegistry.factories[pluginId]
-        if (factory != null && InternalPluginFlags.INTERNAL in factory.internalFlags)
+        if (factory != null && InternalPluginFlags.INTERNAL in factory.internalFlags) {
             throw PluginSystemError(
                 PluginErrorCodes.NOT_ALLOWED,
                 "Plugin $pluginId is internal and cannot be uninstalled",
             )
+        }
 
-        // Disable first (cascading to linked dependents), then remove.
-        // Disabling also stops the native side and cancels the flag persistence job, so it can't re-persist.
         disablePlugin(pluginId)
         pluginRegistry.forget(pluginId)
 
         requireValidPluginId(pluginId)
 
-        // Delete data from all slots.
         File(externalPluginsRoot(appInfo.dataDir), pluginId).deleteRecursively()
         for (dir in pluginStorageDirsOfAllSlots(appInfo.dataDir, pluginId)) dir.deleteRecursively()
         PluginStatesStore.removePluginFromAllSlots(pluginPaths(appInfo.dataDir), pluginId)
@@ -94,7 +81,6 @@ val pluginMethods by tweak {
 
         pluginLog.i("Uninstalled plugin: $pluginId")
 
-        // Uninstalling updates restores the internal plugin, registered like a fresh install.
         val restored = internalPluginOf(pluginId)?.let { stub ->
             pluginRegistry.add(stub)
             stub.defaultSource?.let { source ->
@@ -120,34 +106,25 @@ val pluginMethods by tweak {
         val entry = pluginRegistry.loaded[pluginId]
 
         if (enabled) {
-            // Required deps must be installed, satisfied and enabled first. JS must handle the resolution UX.
             val problems = factory?.dependencyProblemsToJSPayload(pluginRegistry.factories).orEmpty()
-            if (problems.isNotEmpty()) throw PluginSystemError(
-                PluginErrorCodes.DEPENDENCIES_UNSATISFIED,
-                unsatisfiedDependenciesMessage(pluginId, problems),
-                details = buildJsonObject { put("problems", HueCordJson.encodeToJsonElement(problems)) },
-            )
+            if (problems.isNotEmpty()) {
+                throw PluginSystemError(
+                    PluginErrorCodes.DEPENDENCIES_UNSATISFIED,
+                    unsatisfiedDependenciesMessage(pluginId, problems),
+                    details = buildJsonObject { put("problems", HueCordJson.encodeToJsonElement(problems)) },
+                )
+            }
 
             val requiredByUser = requiredByUser == true
 
-            // In a defaults boot this only enables the plugin for the session, since the boot slot is ephemeral.
-            // enablePlugin writes the slot the user chose.
             entry?.let { it.scope.flags.value += pluginEnablementFlags(requiredByUser) }
             enablePlugin(pluginId, requiredByUser)
         } else {
-            // Note that essential plugins will be rejected by disablePlugin itself.
-            // Required dependents get automatically disabled with it, linked optionals just stop.
             disablePlugin(pluginId)
         }
         null
     }
 
-    /**
-     * `huecord.plugins.setHeld(id, held) -> Source`
-     *
-     * Holds a plugin at its installed version, or resumes following its channel.
-     * A hold skips update checks and stops the resolver from moving the plugin to satisfy something else.
-     */
     pluginSystemAsyncMethod("huecord.plugins.setHeld") { args ->
         val pluginId = args.getOrNull(0) as? String
             ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected a plugin ID")
@@ -158,12 +135,12 @@ val pluginMethods by tweak {
 
         val factory = pluginRegistry.factories[pluginId]
             ?: throw PluginSystemError(PluginErrorCodes.NOT_FOUND, "Unknown plugin: '$pluginId'")
-        // Internals with provenance (stubs) update through their repository.
-        if (InternalPluginFlags.INTERNAL in factory.internalFlags && SourcesStore[pluginId] == null)
+        if (InternalPluginFlags.INTERNAL in factory.internalFlags && SourcesStore[pluginId] == null) {
             throw PluginSystemError(
                 PluginErrorCodes.NOT_ALLOWED,
                 "Plugin $pluginId is internal and updates with HueCord itself",
             )
+        }
 
         SourcesStore.setHeld(pluginId, held).toJSPayload()
     }

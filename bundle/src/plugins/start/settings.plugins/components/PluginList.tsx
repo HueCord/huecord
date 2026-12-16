@@ -20,7 +20,6 @@ const { Stack, Text } = Design
 
 const gutterCompensation = { margin: -PLUGIN_CARD_HALF_GUTTER }
 
-// TODO: https://github.com/Shopify/flash-list/issues/2050
 const MaintainVisibleContentPosition = { disabled: true }
 
 export interface PluginCardData extends PluginInfoData {
@@ -34,7 +33,6 @@ export const pluginCardDataOf = ({ manifest }: AnyPlugin): PluginCardData => ({
     icon: manifest.icon,
 })
 
-/** Overrides for a {@link PluginCard}. */
 export type PluginCardExtras = Omit<PluginCardProps, 'info'>
 
 export function PluginFlashList({
@@ -87,7 +85,6 @@ export function InstalledPluginMasonryFlashList({
             maintainVisibleContentPosition={MaintainVisibleContentPosition}
             masonry
             style={gutterCompensation}
-            // FAB is 56px tall, plus 16px spacing on top and bottom, above the navigation bar
             contentContainerStyle={{ paddingBottom: 56 + 2 * 16 + bottom }}
             data={plugins}
             onScrollBeginDrag={hideTooltips}
@@ -117,17 +114,12 @@ function useNumColumns() {
     return Math.floor(actualWidth / 448) || 1
 }
 
-/**
- * One plugin on the Browse screen, shown from the highest priority repository serving it.
- */
 export interface BrowseEntry {
-    /** Plugin ID. */
     key: string
     listing: RepoPluginListing
     repoUrl: string
     repoName: string | null
     version: string
-    /** The channel the displayed version comes from. */
     channel: string
     size: number
     installed?: readonly [AnyPlugin, InternalPluginMeta]
@@ -140,7 +132,6 @@ export function BrowsePluginMasonryFlashList({
 }: {
     entries: BrowseEntry[]
     onInstall: (id: string, repo: string, ref: PluginRef) => Promise<unknown>
-    /** Shown when there are no entries. */
     empty?: string
 }) {
     const numColumns = useNumColumns()

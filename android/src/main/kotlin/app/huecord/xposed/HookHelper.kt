@@ -53,18 +53,7 @@ class MethodHookBuilder internal constructor() {
     }
 }
 
-/**
- * Scope object passed to before/after hook blocks.
- *
- * Provides:
- * - Access to the [param] object
- * - Accessors for `thisObject`, `args`, `result`, and `throwable`
- *
- * @property param The [XC_MethodHook.MethodHookParam] for the current hook.
- */
-class HookScope internal constructor(
-    val param: XC_MethodHook.MethodHookParam
-) {
+class HookScope internal constructor(val param: XC_MethodHook.MethodHookParam) {
     val thisObject: Any? get() = param.thisObject
 
     val args: Array<Any?> get() = param.args

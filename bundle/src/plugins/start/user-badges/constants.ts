@@ -1,9 +1,7 @@
 import HueCordIcon from '~assets/HueCordIcon'
-// TODO(PalmDevs): switch to external fetches
 import Data from './data.json'
 import type { ImageSourcePropType } from 'react-native'
 
-// TODO(PalmDevs): possibly fetch from external source?
 export const Badges = {
     huecord_team: {
         label: 'HueCord Team',
@@ -20,10 +18,6 @@ export type Badge = {
     label: string
     icon: ImageSourcePropType
     description: string
-    /**
-     * Black and white icon
-     * @default false
-     */
     bnw?: boolean
     showDialog?: boolean
 }

@@ -13,25 +13,15 @@ import app.huecord.xposed.requireInside
 import app.huecord.xposed.tweaks.plugins.PluginFactory
 import java.io.File
 
-/** Parses and validates a `<id>/manifest.json`. */
 internal fun parseExternalPluginDir(dir: File): ParsedExternalPlugin = ParsedExternalPlugin(
     dir,
     HueCordJson.decodeFromString(ExternalManifest.serializer(), File(dir, MANIFEST_FILE).readText())
         .also { it.validate() },
 )
 
-/**
- * Creates [PluginFactory] from `<id>/` directory.
- *
- * Throws on malformed manifest, missing required dependencies/unsatisfied version range.
- * Unavailable optional dependencies are dropped with a warning.
- *
- * @param knownManifests Every plugin installed, used to resolve this plugin's dependencies.
- */
 internal fun readExternalPluginDir(dir: File, knownManifests: Map<String, PluginManifest>): PluginFactory =
     readParsedPlugin(parseExternalPluginDir(dir), knownManifests)
 
-/** [readExternalPluginDir] for a directory that is already parsed. */
 internal fun readParsedPlugin(
     parsed: ParsedExternalPlugin,
     knownManifests: Map<String, PluginManifest>,
@@ -75,9 +65,9 @@ internal fun buildExternalFactory(parsed: ParsedExternalPlugin): PluginFactory {
     pluginLog.i("Discovered external plugin: ${pluginManifest.id} ${pluginManifest.version}")
 
     return PluginFactory(pluginManifest, scriptPath = scriptPath) { chain ->
-        // JS-only plugin, no native body.
-        if (android == null) plugin {}
-        else {
+        if (android == null) {
+            plugin {}
+        } else {
             val dexCache = File(dir.parentFile, DEX_CACHE_DIR).apply { mkdirs() }
             loadNativeBuilder(dir, dexCache, android, manifest.id, chain.mapNotNull { nativePluginLoaders[it] })
         }

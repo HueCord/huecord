@@ -2,24 +2,13 @@ import { asap } from '@huecord/utils/callback'
 import { getCurrentStack } from './error'
 import type { AnyObject } from './types'
 
-/**
- * Simple check if to see if value is an object.
- *
- * @param val The value to check.
- */
 export function isObject(val: any): val is AnyObject {
     return typeof val === 'object' && val !== null && !Array.isArray(val)
 }
 
-/**
- * Clone an object deeply.
- *
- * @param source The source object to clone.
- */
 export function cloneDeep<T>(source: T, cache = new WeakMap()): T {
     if (source === null || typeof source !== 'object') return source
 
-    // Circular reference (use existing cloned object)
     if (cache.has(source)) return cache.get(source)
 
     const isArray = Array.isArray(source)
@@ -45,14 +34,6 @@ export function cloneDeep<T>(source: T, cache = new WeakMap()): T {
     return clone
 }
 
-/**
- * Deep merge two objects.
- *
- * @param target The object to merge into.
- * @param source The object to merge from.
- *
- * @returns The merged target.
- */
 export function mergeDeep(target: AnyObject, source: AnyObject) {
     if (isObject(target) && isObject(source))
         for (const [key, value] of Object.entries(source))
@@ -64,14 +45,6 @@ export function mergeDeep(target: AnyObject, source: AnyObject) {
     return target
 }
 
-/**
- * Define a lazy property on an object that will be loaded when accessed.
- *
- * @param target The target object to define the property on.
- * @param property The property key to define.
- * @param loader The function that will be called to load the property value when accessed.
- * @return The target object with the lazy property defined.
- */
 export function defineLazyProperty<T extends object, K extends keyof T>(
     target: T,
     property: K,
@@ -84,13 +57,6 @@ export function defineLazyProperty<T extends object, K extends keyof T>(
     )
 }
 
-/**
- * Define multiple lazy properties on an object that will be loaded when accessed.
- *
- * @param target The target object to define the properties on.
- * @param loaders An object where each key is a property name and the value is a function that returns the property value when accessed.
- * @returns The target object with the lazy properties defined.
- */
 export function defineLazyProperties<T extends object>(
     target: T,
     loaders: Partial<Record<keyof T, () => T[keyof T]>>,
@@ -105,7 +71,6 @@ export function defineLazyProperties<T extends object>(
     return Object.defineProperties(target, descs)
 }
 
-// Fake symbol to represent uninitialized values in lazy properties.
 const UninitializedSymbol = {}
 
 function lazyPropDesc<T extends object, K extends keyof T>(

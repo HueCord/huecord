@@ -1,22 +1,13 @@
 package app.huecord.core
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import okio.Buffer
 import okio.ByteString.Companion.decodeHex
 import okio.IOException
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class ModifiedUtf8Test {
-    /**
-     * Produced by the pre-port writer:
-     * ```java
-     * out.writeInt(1); out.writeInt(3);
-     * out.writeUTF("plain.id");            out.writeInt(3);
-     * out.writeUTF("emoji\uD83D\uDE00.id"); out.writeInt(1);
-     * out.writeUTF("nul\u0000.\u00e9\u20ac.id"); out.writeInt(0);
-     * ```
-     */
     private val fixture =
         (
             "0000000100000003" +
@@ -68,9 +59,7 @@ class ModifiedUtf8Test {
 
     @Test
     fun `rejects malformed sequences`() {
-        // Declares one byte, but 0xE2 leads a three byte sequence.
         assertFailsWith<IOException> { Buffer().write("0001e2".decodeHex()).readModifiedUtf8() }
-        // Third byte is not a continuation byte.
         assertFailsWith<IOException> { Buffer().write("0003e28100".decodeHex()).readModifiedUtf8() }
     }
 

@@ -194,7 +194,6 @@ function UserRepoRow({
 
 export default function HueCordPluginsAdvancedSettingScreen() {
     const navigation = useNavigation<NavigationProp<any>>()
-    // Internal repositories are native-managed and not part of the config.
     const [repos, setReposState] = useState<Repo[]>([])
     const [url, setUrl] = useState('')
     const [error, setError] = useState<string | null>(null)
@@ -268,7 +267,6 @@ export default function HueCordPluginsAdvancedSettingScreen() {
         setUrl('')
 
         try {
-            // Refresh the new repository right away so its plugins show up
             await refreshRepo(added)
         } catch (e) {
             showErrorToast(messageOf(e), 'REFRESH_ERROR')
@@ -280,7 +278,6 @@ export default function HueCordPluginsAdvancedSettingScreen() {
         async (repo: Repo) => {
             await commit(toConfig(userRepos.filter(r => r.url !== repo.url)))
 
-            // Plugins installed from the removed repository turn Sideloaded
             resyncPluginSources().catch(noop)
         },
         [commit, userRepos],
@@ -423,21 +420,25 @@ export default function HueCordPluginsAdvancedSettingScreen() {
                         ) : null}
                     </TableRowGroup>
                     <TableRowGroup hasIcons title="Advanced">
-                        {Platform.OS !== "ios" ? <TableRow
-                            icon={<TableRowAssetIcon name="DownloadIcon" />}
-                            label="Install from file"
-                            onPress={() =>
-                                callPluginSystemMethod(
-                                    'huecord.plugins.installFile',
-                                    [],
-                                ).catch(e =>
-                                    showErrorToast(
-                                        messageOf(e),
-                                        'INSTALL_FILE_ERROR',
-                                    ),
-                                )
-                            }
-                        /> : <></>}
+                        {Platform.OS !== 'ios' ? (
+                            <TableRow
+                                icon={<TableRowAssetIcon name="DownloadIcon" />}
+                                label="Install from file"
+                                onPress={() =>
+                                    callPluginSystemMethod(
+                                        'huecord.plugins.installFile',
+                                        [],
+                                    ).catch(e =>
+                                        showErrorToast(
+                                            messageOf(e),
+                                            'INSTALL_FILE_ERROR',
+                                        ),
+                                    )
+                                }
+                            />
+                        ) : (
+                            <></>
+                        )}
                         <TableRow
                             icon={<TableRowAssetIcon name="GlobeEarthIcon" />}
                             label="Restore default repository"

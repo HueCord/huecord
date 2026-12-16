@@ -10,7 +10,6 @@ import type { PluginCardData, PluginCardExtras } from './PluginList'
 
 const { AlertModal, AlertActionButton } = Design
 
-/** Asks what should happen to the plugins affected by an action. */
 export default function PluginDependentsChoiceAlert({
     title,
     content,
@@ -28,13 +27,9 @@ export default function PluginDependentsChoiceAlert({
     confirmText: string
     cancelText?: string
     confirmVariant?: 'destructive' | 'primary'
-    /** Rendered next to each selectable plugin, eg. "Keep running". */
     toggleLabel: string
-    /** Plugins that cannot be modified. */
     locked: AnyPlugin[]
-    /** Plugins that can be modified. */
     selectable: AnyPlugin[]
-    /** Default selection value for {@link selectable}s. */
     defaultSelected?: boolean
     action: (selected: Set<string>) => Promise<void>
 }) {

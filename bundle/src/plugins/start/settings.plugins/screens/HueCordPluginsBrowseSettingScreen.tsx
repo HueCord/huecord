@@ -34,10 +34,6 @@ export default function HueCordPluginsBrowseSettingScreen() {
     return <BrowsePage />
 }
 
-/**
- * The Browse page. Without {@link match}, lists every listing no other plugin claimed.
- * Dependents receive it with {@link match} as `pluginSettings.BrowsePage`.
- */
 export function BrowsePage(props: Partial<BrowsePageProps>) {
     return (
         <LayerScope>
@@ -50,7 +46,6 @@ export function BrowsePage(props: Partial<BrowsePageProps>) {
     )
 }
 
-/** Extracts filterable metadata from {@link listing} using its default channel version. */
 function matchInfoOfListing(listing: RepoPluginListing): PluginMatchInfo {
     const version = versionOfChannel(listing, pickChannel(listing))
     const dependencies: PluginMatchInfo['dependencies'] = {}
@@ -63,14 +58,12 @@ function matchInfoOfListing(listing: RepoPluginListing): PluginMatchInfo {
     return { id, name, description, author, dependencies }
 }
 
-/** One plugin and every repository serving it, by priority. */
 interface BrowseGroup {
     id: string
     offers: RepoOffer[]
     installed?: readonly [AnyPlugin, InternalPluginMeta]
 }
 
-/** Displays `offer`, showing what its default channel points to. */
 function toEntry(group: BrowseGroup, offer: RepoOffer): BrowseEntry {
     const { listing } = offer
     const channel = pickChannel(listing)
@@ -103,10 +96,8 @@ const Sorts: Record<BrowseSortKey, (a: BrowseEntry, b: BrowseEntry) => number> =
 function Screen({ match, empty }: Partial<BrowsePageProps>) {
     const [groups, setGroups] = useState<BrowseGroup[]>([])
 
-    // Re-evaluates plugins when claims change
     const claimsVersion = usePluginClaimsVersion()
 
-    // Plugins installed prior to opening the page remain hidden; fresh installs stay visible until exit
     const [preinstalled] = useState(() => new Set(pList.keys()))
 
     const [search, setSearch] = useState('')
@@ -115,7 +106,6 @@ function Screen({ match, empty }: Partial<BrowsePageProps>) {
         [],
     )
 
-    // Unchecked repository URLs, so repos that appear later default to checked
     const [excluded, setExcluded] = useState<string[]>([])
     const [sort, setSort] = useState<BrowseSortKey>('name')
     const [reverse, setReverse] = useState(false)
@@ -132,13 +122,9 @@ function Screen({ match, empty }: Partial<BrowsePageProps>) {
         )
 
         const listings = await Promise.all(
-            repos.map(repo =>
-                // No cached index yet is normal, ignore
-                listRepoPlugins(repo.url).catch(() => []),
-            ),
+            repos.map(repo => listRepoPlugins(repo.url).catch(() => [])),
         )
 
-        // List offers by priority
         const byId = new Map<string, BrowseGroup>()
         repos.forEach((repo, i) => {
             for (const listing of listings[i]!) {
@@ -169,12 +155,10 @@ function Screen({ match, empty }: Partial<BrowsePageProps>) {
     }, [preinstalled, match, claimsVersion])
 
     useEffect(() => {
-        // Show cached indexes right away, then refresh everything
         load()
         refreshAllRepos().then(load, noop)
     }, [load])
 
-    // Fresh installs register live, re-mark entries as installed when they do
     useEffect(() => {
         const handleUpdate = () => load()
 
@@ -195,7 +179,6 @@ function Screen({ match, empty }: Partial<BrowsePageProps>) {
         [load],
     )
 
-    // Repositories that currently have entries, for the filter sheet
     const repos = useMemo(() => {
         const seen = new Map<string, string | null>()
         for (const group of groups)
@@ -209,7 +192,6 @@ function Screen({ match, empty }: Partial<BrowsePageProps>) {
         const query = search.toLowerCase()
 
         const result = groups.flatMap(group => {
-            // The highest priority repository passing the filter
             const offer = group.offers.find(o => !excluded.includes(o.url))
             if (!offer) return []
 

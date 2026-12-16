@@ -1,7 +1,4 @@
-import {
-    callNativeMethod,
-    callNativeMethodSync,
-} from '@huecord/modules/native'
+import { callNativeMethod, callNativeMethodSync } from '@huecord/modules/native'
 import { debounce } from '@huecord/utils/callback'
 import type { Metro } from '@huecord/modules/types'
 import type { Asset } from './types'
@@ -13,7 +10,6 @@ export const Uncached: Cache = {
     version: ExpectedCacheVersion,
 }
 
-// In-memory cache
 export let cache: Cache =
     callNativeMethodSync('huecord.caches.assets.read', []) ?? Uncached
 
@@ -29,7 +25,6 @@ export interface Cache {
         }
     }
     version: number
-    /** Indicates if the loader cache on an outdated format */
     outdated?: boolean
 }
 
@@ -37,10 +32,6 @@ const save = debounce(() => {
     callNativeMethod('huecord.caches.assets.write', [cache.data])
 }, 1000)
 
-/**
- * Whether the cache has every packager asset. Saving before complete would save a partial cache,
- * used by subsequent loads causing issues like assets not being found.
- */
 let complete = cache !== Uncached
 
 export function markCacheComplete() {

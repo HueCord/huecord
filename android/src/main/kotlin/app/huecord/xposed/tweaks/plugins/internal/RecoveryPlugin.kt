@@ -35,7 +35,6 @@ private val manifest = PluginManifest(
 internal val recoveryPlugin =
     internalPlugin(manifest, setOf(InternalPluginFlags.INTERNAL, InternalPluginFlags.ESSENTIAL)) {
         start {
-            // User stuck in Recovery mode. It is only ever intended to be one-shot.
             if (PluginStatesStore.activeSlotId == PluginStatesStore.DEFAULTS_SLOT) {
                 PluginStatesStore.setActiveSlot(pluginPaths(appInfo.dataDir), PluginStatesStore.PRIMARY_SLOT, false)
             }
@@ -45,9 +44,6 @@ internal val recoveryPlugin =
         }
     }
 
-/**
- * For the actual shake-gesture hook, you should be looking at [app.huecord.xposed.tweaks.discordDevSupport].
- */
 fun showRecoveryAlert(context: Context) {
     val options = listOf<Pair<String, () -> Unit>>(
         "Reload" to ::reloadApp,
@@ -88,9 +84,9 @@ fun PluginScope.addBridgeMethods() {
                         HueCord: $version
                         Discord: ${act.versionName()} (${act.versionCode()})
                         Device: ${Build.MANUFACTURER} ${Build.MODEL}
-                        
-                        
-                    """.trimIndent() + errorString
+
+
+                    """.trimIndent() + errorString,
                 )
                 .setPositiveButton(android.R.string.ok) { dialog, _ -> dialog.dismiss() }
                 .setNeutralButton(android.R.string.copy) { dialog, _ ->
@@ -131,13 +127,12 @@ fun recoveryHook() {
 
                 if (event.pointerCount == 2) {
                     when (event.actionMasked) {
-                        // 3s hold timer when 2nd finger touches screen
                         MotionEvent.ACTION_POINTER_DOWN -> {
                             handler.postDelayed({
                                 Toast.makeText(
                                     activity,
                                     "Keep holding to trigger Recovery Options...",
-                                    Toast.LENGTH_SHORT
+                                    Toast.LENGTH_SHORT,
                                 )
                                     .show()
                             }, 1500)
@@ -146,7 +141,6 @@ fun recoveryHook() {
                             handler.postDelayed(holdRunnable, 3000)
                         }
 
-                        // Lifted finger early
                         MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
                             holdRunnable?.let { handler.removeCallbacks(it) }
                         }
@@ -155,17 +149,14 @@ fun recoveryHook() {
             }
         }
 
-        // Stop listening after 3s
         handler.postDelayed({
             hook.unhook()
 
-            // Give users up to 2 extra seconds (5 - 3) to press the dialog options
             handler.postDelayed({
                 resetCrashCount()
             }, 5000)
         }, 3000)
 
-        // Intentional exit, so we clear the crash count
         Activity::class.java.method("onDestroy").hook {
             before {
                 val activity = param.thisObject as Activity

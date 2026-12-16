@@ -18,7 +18,6 @@ internal val httpClient by lazy {
 }
 
 internal fun HttpResponse.refusedHttpsDowngradeTarget(): Url? {
-    // Same as HttpRedirect's (private) isRedirect()
     if (status.value !in setOf(301, 302, 303, 307, 308)) return null
     val location = headers[HttpHeaders.Location] ?: return null
     val target = URLBuilder(request.url).takeFrom(location).build()
@@ -26,18 +25,12 @@ internal fun HttpResponse.refusedHttpsDowngradeTarget(): Url? {
 }
 
 internal sealed class ETagFetchResult {
-    /** A fresh body was fetched. */
     class Fetched(val bytes: ByteArray, val etag: String?) : ETagFetchResult()
 
-    /** The server responded `304 Not Modified`. The cached copy is up-to-date. */
     object NotModified : ETagFetchResult()
 }
 
-internal suspend fun HttpClient.getWithETag(
-    url: String,
-    etag: String?,
-    timeoutMillis: Long? = null,
-): ETagFetchResult {
+internal suspend fun HttpClient.getWithETag(url: String, etag: String?, timeoutMillis: Long? = null): ETagFetchResult {
     val response = get(url) {
         etag?.let { headers.append(HttpHeaders.IfNoneMatch, it) }
         timeoutMillis?.let { timeout { requestTimeoutMillis = it } }

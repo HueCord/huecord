@@ -4,24 +4,16 @@ import app.huecord.plugins.PluginError
 import app.huecord.plugins.PluginErrorCodes
 import app.huecord.plugins.PluginSystemError
 import app.huecord.plugins.toJSPayload
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.putJsonArray
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class PluginMethodResultTest {
-    // @TODO: Fix this test
-    // @Test
-    // fun `success wraps the value under result`() {
-    //     val payload = listOf("a", "b").toJSPayload()
-
-    //     assertEquals(listOf("a", "b"), payload["result"])
-    //     assertTrue("error" !in payload)
-    // }
 
     @Test
     fun `null is a valid result, not an error`() {
@@ -41,7 +33,6 @@ class PluginMethodResultTest {
         val error = payload["error"] as Map<String, Any?>
         assertEquals(PluginErrorCodes.NOT_FOUND, error["code"])
         assertEquals("Unknown plugin 'a.b'", error["message"])
-        // The stack is carried separately so `message` stays showable on its own.
         assertTrue((error["stack"] as String).contains("Unknown plugin"))
         assertTrue("result" !in payload)
     }

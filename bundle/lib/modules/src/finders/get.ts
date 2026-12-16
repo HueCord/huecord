@@ -10,15 +10,9 @@ import type { Filter, FilterResult } from './filters'
 import type { LookupModulesOptions } from './lookup'
 import type { WaitForModulesOptions, WaitForModulesResult } from './wait'
 
-// TODO: Remove this along with returnNamespace
 export type GetModulesOptions<ReturnNamespace extends boolean = boolean> =
     WaitForModulesOptions<ReturnNamespace> &
         LookupModulesOptions<ReturnNamespace, true> & {
-            /**
-             * The maximum number of modules to get.
-             *
-             * @default Number.POSITIVE_INFINITY
-             */
             max?: number
         }
 
@@ -31,32 +25,6 @@ export type GetModulesCallback<T> = (exports: T, id: Metro.ModuleID) => any
 
 export type GetModulesUnsubscribeFunction = () => void
 
-/**
- * Get modules matching the filter.
- * If the matching modules are already initialized, the callback will be called after an event loop to ensure the unsubscribe function is returned first.
- * Otherwise, it will be called synchronously when the matching modules are initialized.
- *
- * @param filter The filter to use to find the module.
- * @param options The options to use for the find.
- * @returns A function to unsubscribe.
- *
- * @example
- * ```ts
- * getModules(withProps<typeof import('react-native')>('AppRegistry'), React => {
- *   // Called after an event loop because React Native is always initialized when plugins are loaded
- *   // Already initialized modules will call the callback after an event loop, so that the unsubscribe function can be returned first.
- * })
- *
- * getModules(withProps<typeof import('@shopify/flash-list')>('FlashList'), FlashList => {
- *   // Called when the module is initialized
- * })
- *
- * // Get multiple modules matching the filter
- * getModules(withProps<ReactNative.AssetsRegistry>('registerAsset'), AssetsRegistry => {
- *   // Called maximum 2 times, once for each module that matches the filter
- * }, { max: 2 })
- * ```
- */
 export function getModules<F extends Filter>(
     filter: F,
     callback: GetModulesCallback<FilterResult<F>>,
@@ -77,7 +45,6 @@ export function getModules(
 
     filter = migrateSkipDefaultOption(filter, options)
 
-    // Only lookup modules that are already initialized
     const lookupFilter = filter.scope(FilterScopes.Initialized)
 
     let canceled = false
@@ -87,15 +54,11 @@ export function getModules(
         id: Metro.ModuleID,
     ) {
         if (isModuleInitialized(id)) {
-            // Run callback at the end of the event loop. This ensures that the `cancel` is returned first.
-            // Module is already initialized, there is likely no harm calling the callback late.
             asap(() => {
                 if (canceled) return
                 callback(exports, id)
             })
         } else {
-            // Module is not initialized, wait for it to be initialized before calling the callback.
-            // This happens when `{ initialize: false }` is passed to `options`
             onModuleInitialized(id, (_, exports) => {
                 if (canceled) return
                 callback(exports, id)
@@ -120,7 +83,6 @@ export function getModules(
             if (!--max) return cancel
         }
 
-    // Needs to be lexically accessible
     var unsub = waitForModules(
         filter,
         (exports, id) => {

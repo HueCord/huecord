@@ -10,12 +10,6 @@ import org.luckypray.dexkit.query.FindMethod
 import java.io.File
 import app.huecord.xposed.api.DexFinder as DexFinderApi
 
-/**
- * [DexFinderApi], shared by tweaks and plugins.
- *
- * Results are cached as strings (descriptors for members) per host APK and module build, so later launches skip the scan.
- * Misses are cached too, since a member missing from one APK stays missing until the APK changes.
- */
 object DexFinder : DexFinderApi {
     private val log = logger("dexFinder")
 
@@ -44,13 +38,6 @@ object DexFinder : DexFinderApi {
             ?: Cache(key)
     }
 
-    /**
-     * Finds a value by [query], or returns `null` if nothing matched.
-     *
-     * The value is cached as the string [encode] returns, and [decode] turns that string back into the result.
-     *
-     * @param key A unique, stable name for the lookup, used as the cache key.
-     */
     @Synchronized
     override fun <R : Any, T> findValue(
         key: String,
@@ -59,7 +46,6 @@ object DexFinder : DexFinderApi {
         query: DexKitBridge.() -> R?,
     ): T? = find(key, decode) { query()?.let(encode) }
 
-    /** Closes the DexKit bridge opened during startup. Lookups after this open and close their own bridge. */
     @Synchronized
     fun release() {
         released = true
@@ -125,7 +111,6 @@ object DexFinder : DexFinderApi {
     }
 }
 
-/** Prefixes named [DexFinder] lookup keys with [prefix] to not collide with other plugins or the host. */
 class ScopedDexFinder(private val prefix: String) : DexFinderApi {
     override val classLoader get() = DexFinder.classLoader
 

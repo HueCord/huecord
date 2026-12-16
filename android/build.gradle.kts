@@ -27,7 +27,6 @@ android {
         }
     }
 
-    // Release signing is provided by CI through the environment. Without it, release builds are unsigned.
     val keystoreFile = providers.environmentVariable("KEYSTORE_FILE").orNull?.takeIf { it.isNotBlank() }
     if (keystoreFile != null) {
         signingConfigs {
@@ -65,7 +64,6 @@ android {
     }
 
     testOptions {
-        // Logger wraps android.util.Log; return default values so unit tests can run.
         unitTests.isReturnDefaultValues = true
     }
 }
@@ -84,14 +82,12 @@ dependencies {
     testImplementation(libs.kotlin.test)
 }
 
-/** The JS bundle and its manifest from `:bundle`, per build type. Debug builds ship the development bundle. */
 val bundles = listOf("debug", "release").associateWith { buildType ->
     val scope = configurations.dependencyScope("${buildType}Bundle")
     dependencies.add(scope.name, dependencies.project(":bundle", "${buildType}Bundle"))
     configurations.resolvable("${buildType}BundleFiles") { extendsFrom(scope.get()) }
 }
 
-/** Copies the bundle and its manifest into the APK's assets. */
 abstract class BundleAssets @Inject constructor(private val fs: FileSystemOperations) : DefaultTask() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NAME_ONLY)

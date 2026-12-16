@@ -52,15 +52,10 @@ export interface PluginInfoData {
     name: string
     description: string
     icon?: string | null
-    /** Only for plugins about to be installed, installed ones are kept up to date. */
     version?: string
-    /** Download size, shown on the title row along with {@link version}. */
     size?: string
-    /** Repository it comes from, shown under the author. */
     repository?: string
-    /** Turns {@link version} and {@link size} into a pill that changes the version. */
     onPressVersion?: () => void
-    /** Turns {@link repository} into a pill that changes the repository. */
     onPressRepository?: () => void
 }
 
@@ -69,7 +64,6 @@ export interface PluginInfoProps {
     author?: ReactNode
     extraInfo?: ReactNode
     actions?: ReactNode
-    /** Shown under the description. */
     footer?: ReactNode
     aligned?: boolean
 }
@@ -221,7 +215,6 @@ export const PluginAuthor = memo(function PluginAuthor({
             contributorNames = newNames
             namesShown++
         } else {
-            // If the last name is short enough, add it to the list so we don't have a trailing comma and ", X contributors" without any names.
             if (
                 namesShown === contributors.length - 1 &&
                 newNames.length <= PluginAuthorMaxContributorNamesLength
@@ -408,7 +401,6 @@ export const InstalledPluginCard = memo(function InstalledPluginCard({
         manifest: { name, description, icon },
     } = plugin
 
-    // So the memoized card skips re-rendering when only the slots change
     const info = useMemo(
         () => ({ name, description, icon }),
         [name, description, icon],
@@ -448,8 +440,6 @@ export const InstalledPluginCard = memo(function InstalledPluginCard({
                             }}
                         >
                             <IconButton
-                                // Remount since Discord's IconButton doesn't seem to set its appearance reliably
-                                // Sometimes it appears disabled even though it's clickable
                                 key={started ? 'started' : 'stopped'}
                                 ref={settingsRef}
                                 size="sm"
@@ -480,7 +470,6 @@ export const InstalledPluginCard = memo(function InstalledPluginCard({
     )
 })
 
-/** The switch answers for the slot the user chose, since that is what toggling it writes. */
 export const InstalledPluginSwitch = memo(function InstalledPluginSwitch({
     plugin,
     enabled,
@@ -505,10 +494,6 @@ export const InstalledPluginSwitch = memo(function InstalledPluginSwitch({
     )
 })
 
-/**
- * Card for a plugin that isn't installed yet, shown on the Browse screen.
- * No switch or settings button, just a more menu and a small Install button.
- */
 export const BrowsePluginCard = memo(function BrowsePluginCard({
     entry,
     onInstall,
@@ -562,7 +547,6 @@ const usePluginCardStyles = createStyles({
     card: {
         padding: 0,
         margin: PLUGIN_CARD_HALF_GUTTER,
-        // Clips the ripple
         overflow: 'hidden',
     },
     cardContent: {

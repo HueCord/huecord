@@ -4,7 +4,6 @@ import { View } from 'react-native'
 import type { DiscordModules } from '@huecord/discord/types'
 import type { ViewProps } from 'react-native'
 
-// Makes sure no props would conflict (if it did, we should define a behavior for it)
 type __TypeConflictCheck =
     Extract<
         keyof DiscordModules.Components.CheckboxProps,
@@ -17,9 +16,6 @@ true satisfies __TypeConflictCheck
 
 const { Checkbox: DiscordCheckbox } = Design
 
-/**
- * A checkbox component with disabled state support, wrapping Discord's component.
- */
 export default function Checkbox({
     disabled,
     ...rest

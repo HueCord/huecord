@@ -9,11 +9,6 @@ import {
     TypesPackagePeerDependencies,
 } from './shared'
 
-/**
- * Builds package.json manifest for generated types package.
- *
- * @param assets JSON files shipped alongside the declarations.
- */
 export function typesPackageManifest(assets: string[]) {
     return {
         name: TypesPackageName,
@@ -47,7 +42,6 @@ export function typesPackageManifest(assets: string[]) {
     }
 }
 
-/** Reads declared dependency versions from workspace manifest. */
 function versionsOf(names: string[]): Record<string, string> {
     const versions: Record<string, string> = {
         ...pkg.dependencies,

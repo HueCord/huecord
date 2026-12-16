@@ -5,22 +5,16 @@ import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
-/** Wire shape of a version: `{ nums, label }`. JS never parses version strings. */
 @Serializable
-data class VersionPayload(
-    val nums: List<Int>,
-    val label: String?,
-)
+data class VersionPayload(val nums: List<Int>, val label: String?)
 
 @Serializable
-data class DependencyPayload(
-    val version: String,
-    val optional: Boolean,
-)
+data class DependencyPayload(val version: String, val optional: Boolean)
 
 @Serializable
-data class ManifestPayload @OptIn(ExperimentalSerializationApi::class) constructor(
-    /** Anything that reaches runtime already passed format validation. */
+data class ManifestPayload
+@OptIn(ExperimentalSerializationApi::class)
+constructor(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) val format: Int = MANIFEST_FORMAT,
     val id: String,
     val name: String,
@@ -32,32 +26,23 @@ data class ManifestPayload @OptIn(ExperimentalSerializationApi::class) construct
     val version: VersionPayload,
 )
 
-/** Install provenance: which repository a plugin came from and whether updates are paused. */
 @Serializable
-data class SourcePayload(
-    val repo: String?,
-    val channel: String,
-    val held: Boolean,
-)
+data class SourcePayload(val repo: String?, val channel: String, val held: Boolean)
 
-/** One entry of `huecord.plugins.list`. */
 @Serializable
-data class PluginPayload @OptIn(ExperimentalSerializationApi::class) constructor(
+data class PluginPayload
+@OptIn(ExperimentalSerializationApi::class)
+constructor(
     val manifest: ManifestPayload,
-    /** The plugin's JS bundle source, read lazily from disk. */
     val script: String?,
     val internal: Boolean,
     val essential: Boolean,
     val enabledByDefault: Boolean,
     val api: Boolean,
-    /** `null` = sideloaded. */
     val source: SourcePayload?,
     val hasStub: Boolean,
-    /** Installed optional dependencies that are unsatisfied, so this plugin loaded without linking them. */
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) val unsatisfiedOptionalDependencies: List<String> = emptyList(),
-    /** Errors the native side has already hit (for example at boot, before JS was up). */
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) val errors: List<PluginError> = emptyList(),
-    /** Discovery failures: the plugin is known but skipped this session. Absent from the payload when false. */
     val failed: Boolean = false,
 )
 

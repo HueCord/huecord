@@ -7,7 +7,6 @@ import type {
     LibraryModule,
 } from './shared'
 
-/** Splits modules into public and hidden sets in emission order. */
 export function partitionModules(
     modules: LibraryModule[],
 ): [publicModules: LibraryModule[], hiddenModules: LibraryModule[]] {
@@ -19,12 +18,10 @@ export function partitionModules(
     ]
 }
 
-/** Lists module names of a tier, including type-only modules. */
 export function moduleNamesOf(modules: LibraryModule[]): string[] {
     return modules.map(({ name }) => name)
 }
 
-/** Collects module tier into import map and guards against duplicate global bindings. */
 export function importMapOf(
     file: string,
     root: ApiRoot,
@@ -34,7 +31,6 @@ export function importMapOf(
     const claimed = new Map<string, string>()
 
     for (const { specifier, global, interop } of tier) {
-        // Skip type-only or rootless modules
         if (!global) continue
 
         const owner = claimed.get(global)
@@ -50,7 +46,6 @@ export function importMapOf(
     return { file, root, modules }
 }
 
-/** Serializes import map to JSON record. */
 export function serializeImportMap({
     root,
     modules,

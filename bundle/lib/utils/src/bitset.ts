@@ -22,7 +22,6 @@ export const bitSetGrow = (
     oldBs: Uint32Array,
     requiredSizeInBits: number,
 ): BitSet => {
-    // Double the size or grow enough to fit the required index
     const newLength = Math.max(
         Math.ceil(requiredSizeInBits / 32) + 1,
         oldBs.length * 2,

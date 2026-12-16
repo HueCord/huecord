@@ -3,9 +3,6 @@ package app.huecord.xposed
 import android.app.Activity
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import de.robv.android.xposed.IXposedHookLoadPackage
-import de.robv.android.xposed.IXposedHookZygoteInit
-import de.robv.android.xposed.callbacks.XC_LoadPackage
 import app.huecord.bridge.HueCordBridge
 import app.huecord.xposed.api.HostScope
 import app.huecord.xposed.tweaks.*
@@ -19,34 +16,34 @@ import app.huecord.xposed.tweaks.plugins.pluginLoader
 import app.huecord.xposed.tweaks.plugins.pluginMethods
 import app.huecord.xposed.tweaks.plugins.pluginStates
 import app.huecord.xposed.tweaks.plugins.repos.pluginRepos
+import de.robv.android.xposed.IXposedHookLoadPackage
+import de.robv.android.xposed.IXposedHookZygoteInit
+import de.robv.android.xposed.callbacks.XC_LoadPackage
 
 private lateinit var modulePath: String
 
 @Suppress("UNUSED")
-class Main : IXposedHookLoadPackage, IXposedHookZygoteInit {
+class Main :
+    IXposedHookLoadPackage,
+    IXposedHookZygoteInit {
     @Volatile
     private var hooked = false
 
     private val tweaks: List<TweakSpec> = listOf(
-        // Framework
         lifecycleSupport,
         huecordBridgeSupport,
         scriptLoader,
         discordVersionRetriever,
 
-        // Static patches
         fixResources,
 
-        // Persistence
         caches,
         pluginStates,
         pluginRepos,
 
-        // Async updater
         devLoader,
         huecordBundleManifest,
 
-        // Consumers
         recoveryCompanion,
         discordDevSupport,
         additionalBridgeMethods,
@@ -61,8 +58,6 @@ class Main : IXposedHookLoadPackage, IXposedHookZygoteInit {
     }
 
     override fun handleLoadPackage(param: XC_LoadPackage.LoadPackageParam) {
-        // Only hook the main process.
-        // Discord uses ProcessPhoenix to spawn a ":phoenix" process to restart the app. It will cause concurrency issues.
         if (param.processName != param.packageName) return
 
         if (hooked) return
@@ -87,6 +82,5 @@ private class HostScopeImpl(
     override val bridge: HueCordBridge get() = HueCordBridgeRegistry
     override val dexFinder: DexFinder get() = DexFinder
     override fun withAppContext(block: (Context) -> Unit) = app.huecord.xposed.tweaks.base.withAppContext(block)
-    override fun withAppActivity(block: (Activity) -> Unit) =
-        app.huecord.xposed.tweaks.base.withAppActivity(block)
+    override fun withAppActivity(block: (Activity) -> Unit) = app.huecord.xposed.tweaks.base.withAppActivity(block)
 }

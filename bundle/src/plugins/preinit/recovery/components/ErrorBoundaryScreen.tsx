@@ -227,13 +227,11 @@ function parseStackTrace(stackTrace: string): StackFrame[] {
             let col: number | null = null
 
             if (match[3] && match[4]) {
-                // Case where line and column numbers are present
                 at = match[1]!
                 path = match[2]!
                 ln = Number(match[3])
                 col = Number(match[4])
             } else {
-                // Case where line and column numbers are missing (native functions or just file path)
                 at = match[5]!
                 path = match[6]!
             }
@@ -254,7 +252,6 @@ function parseStackTrace(stackTrace: string): StackFrame[] {
                 column: col,
             })
         } else {
-            // For lines that don't match the expected format
             frames.push({
                 at: 'UNABLE TO PARSE LINE',
                 file: line,

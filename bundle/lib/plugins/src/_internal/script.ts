@@ -14,7 +14,6 @@ function assertIsFunction(
         throw new Error(`${name} must be a function, got ${typeof value}`)
 }
 
-/** Creates options factory from external plugin script. */
 export function createOptionsFactory(
     id: string,
     script?: string,
@@ -26,11 +25,7 @@ export function createOptionsFactory(
             'huecord',
             'plugin',
             `return ${script}\n//# sourceURL=HueCord:Plugin:${id}`,
-        )(
-            pUnscopedApi,
-            // See types.consumers.ts
-            (opts: PluginOptions) => opts,
-        )?.default
+        )(pUnscopedApi, (opts: PluginOptions) => opts)?.default
 
         if (typeof opts !== 'object' || opts === null)
             throw new Error('Plugin options must be an object')

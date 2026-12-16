@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 const { logs, mDeps, mExports } = vi.hoisted(() => {
     const logs: string[] = []
 
-    // dynamic.ts reads __DEV__ at import time to pick the validating wrapper
     Object.assign(globalThis, {
         __DEV__: true,
         nativeLoggingHook: (message: string) => logs.push(message),
@@ -23,11 +22,9 @@ const metroUtils = {
     isModuleExportBad: (exp: unknown) => exp == null,
 }
 
-// dynamic.ts imports the relative path, utils.ts imports the package specifier
 vi.mock('../../metro/utils', () => metroUtils)
 vi.mock('@huecord/modules/metro/utils', () => metroUtils)
 
-// Filter entries are deprecated, and resolved to a module ID when the filter is built
 const mLookups = new Map<string, number>()
 const lookupCalls: string[] = []
 
@@ -46,7 +43,6 @@ const { withDependencies } = await import('./dynamic')
 const { atLeast, atMost, last, ordered, partial, relative, skip, unordered } =
     withDependencies
 
-// Well-known IDs, matching the constants the real filters use
 const React = 19
 const ReactNative = 27
 const JSXRuntime = 21
@@ -127,7 +123,6 @@ describe('withDependencies', () => {
             define(5, [4, 8, 2])
             expect(withDependencies(ordered([4, null, 2]))(5)).toBe(true)
 
-            // No dependency left for the dynamic entry to consume
             define(6, [4, 2])
             expect(withDependencies(ordered([4, null, 2]))(6)).toBe(false)
         })
@@ -146,14 +141,12 @@ describe('withDependencies', () => {
         })
 
         test('greedy matching agrees with an exhaustive search', () => {
-            // Earliest-match is optimal for subsequences, so no input may disagree
             let seed = 1
             const rand = (n: number) => {
                 seed = (seed * 1103515245 + 12345) % 2147483648
                 return seed % n
             }
 
-            // Entries may be assigned to any dependency, in increasing order
             const search = (
                 pattern: Array<number | null>,
                 text: number[],
@@ -175,8 +168,6 @@ describe('withDependencies', () => {
             for (let round = 0; round < 500; round++) {
                 mDeps.clear()
 
-                // Repeated IDs make an entry assignable to several positions,
-                // which is the case backtracking would exist for
                 const text = Array.from({ length: rand(7) }, () => rand(4) + 1)
                 const pattern = Array.from({ length: rand(4) + 1 }, () =>
                     rand(4) ? rand(4) + 1 : null,
@@ -249,7 +240,6 @@ describe('withDependencies', () => {
     })
 
     describe('recorded layouts', () => {
-        // modules/action_sheet/native/ActionSheetActionCreators.tsx
         const actionSheet = withDependencies(
             ordered([
                 React,
@@ -262,7 +252,6 @@ describe('withDependencies', () => {
         )
 
         test('one ordered set matches both ActionSheetActionCreators layouts', () => {
-            // <= 344.1
             define(4411, [
                 109,
                 React,
@@ -275,7 +264,6 @@ describe('withDependencies', () => {
             ])
             expect(actionSheet(4411)).toBe(true)
 
-            // 344.2, one dependency inserted at index 2
             mDeps.clear()
             define(4411, [
                 109,
@@ -291,7 +279,6 @@ describe('withDependencies', () => {
             expect(actionSheet(4411)).toBe(true)
         })
 
-        // actions/native/AlertActionCreators.tsx
         const alert = withDependencies([
             null,
             null,
@@ -302,12 +289,10 @@ describe('withDependencies', () => {
         ])
 
         test('one range matches both AlertActionCreators layouts', () => {
-            // Pre-344201, the pin sat at +2
             define(4746, [32, 644, 705, 4747, 4748, 2])
             define(705, [ReactNative, ImportTracker])
             expect(alert(4746)).toBe(true)
 
-            // 344201, the pin moved to +3
             mDeps.clear()
             define(4746, [32, 644, 705, 4747, 4749, 2])
             define(705, [ReactNative, ImportTracker])

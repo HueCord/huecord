@@ -1,7 +1,5 @@
 package app.huecord.xposed.tweaks.bridge
 
-import de.robv.android.xposed.XposedBridge.hookAllConstructors
-import de.robv.android.xposed.XposedHelpers.getStaticObjectField
 import app.huecord.Logger
 import app.huecord.bridge.HueCordBridge
 import app.huecord.logger
@@ -9,6 +7,8 @@ import app.huecord.xposed.*
 import app.huecord.xposed.tweaks.bridge.HueCordBridgeRegistry.dispatchScope
 import app.huecord.xposed.tweaks.bridge.HueCordBridgeRegistry.jsCallableLock
 import app.huecord.xposed.tweaks.bridge.HueCordBridgeRegistry.toNativeObject
+import de.robv.android.xposed.XposedBridge.hookAllConstructors
+import de.robv.android.xposed.XposedHelpers.getStaticObjectField
 import kotlinx.coroutines.*
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
@@ -20,15 +20,12 @@ typealias AsyncMethodCallback = suspend (args: List<Any?>) -> Any?
 object HueCordBridgeRegistry : HueCordBridge {
     internal val log: Logger = logger("huecordBridge")
 
-    // Registered from the main thread, read from the React threads.
     private val methods: MutableMap<String, MethodCallback> = ConcurrentHashMap()
     private val asyncMethods: MutableMap<String, AsyncMethodCallback> = ConcurrentHashMap()
 
-    /** Pending [callJSMethod] replies. Positional: guarded by [jsCallableLock]. */
     private val jsCallableReturnQueue = ArrayDeque<CompletableDeferred<Any?>>()
     private val jsCallableLock = Any()
 
-    /** Executes async method handlers off the React native-modules thread. */
     private val dispatchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
@@ -41,7 +38,6 @@ object HueCordBridgeRegistry : HueCordBridge {
     private var argumentsMakeNativeObject: Method? = null
 
     @Volatile
-    // @TODO: Can be null on <341202, once that passes stable, we can non-null assert at callsites
     private var argumentsInstance: Any? = null
 
     @Volatile
@@ -56,14 +52,16 @@ object HueCordBridgeRegistry : HueCordBridge {
         get() = reactInstanceCallFunctionOnModule != null && reactInstance?.get() != null
 
     override fun registerMethod(name: String, handler: MethodCallback) {
-        if (methods.containsKey(name) || asyncMethods.containsKey(name))
+        if (methods.containsKey(name) || asyncMethods.containsKey(name)) {
             log.w("Bridge method already exists and will be overridden: $name")
+        }
         methods[name] = handler
     }
 
     override fun registerAsyncMethod(name: String, handler: AsyncMethodCallback) {
-        if (methods.containsKey(name) || asyncMethods.containsKey(name))
+        if (methods.containsKey(name) || asyncMethods.containsKey(name)) {
             log.w("Bridge method already exists and will be overridden: $name")
+        }
         asyncMethods[name] = handler
     }
 
@@ -75,14 +73,9 @@ object HueCordBridgeRegistry : HueCordBridge {
 
         val deferred = CompletableDeferred<Any?>()
 
-        // Enqueue + invoke atomically.
-        // Replies are matched positionally, so the JS-side call order must equal the queue order,
-        // and a failed invoke must not leave an orphan deferred behind (that would cross-complete every later reply).
         synchronized(jsCallableLock) {
             jsCallableReturnQueue.addLast(deferred)
             try {
-                // JS-side errors surface asynchronously on the CPP thread and are uncatchable here.
-                // [args.toNativeObject()] can throw however, so we catch it and remove the deferred.
                 callFn.invoke(instance, JS_CALLABLE_MODULE_NAME, name, args.toNativeObject())
             } catch (e: Throwable) {
                 jsCallableReturnQueue.remove(deferred)
@@ -113,10 +106,6 @@ object HueCordBridgeRegistry : HueCordBridge {
         readableMapToHashMap = toHashMap
     }
 
-    /**
-     * Returns the wrapped `{result | error}` payload if [rawCallData] was for HueCord bridge,
-     * or `null` if it wasn't ours (should let the original method run).
-     */
     @Suppress("UNCHECKED_CAST")
     internal fun tryDispatchNative(rawCallData: Any): Map<String, Any?>? {
         val hm = readableMapToHashMap?.invoke(rawCallData) as? HashMap<String, Any?> ?: return null
@@ -126,8 +115,11 @@ object HueCordBridgeRegistry : HueCordBridge {
             val name = callData[NATIVE_METHOD_NAME_KEY] as? String
                 ?: throw Error("Invalid native bridge call data")
             val handler = methods[name] ?: throw Error(
-                if (name in asyncMethods) "Native bridge method is async-only: $name"
-                else "Native bridge method not registered: $name"
+                if (name in asyncMethods) {
+                    "Native bridge method is async-only: $name"
+                } else {
+                    "Native bridge method not registered: $name"
+                },
             )
             val args = callData[NATIVE_METHOD_ARGS_KEY] as? List<Any?>
                 ?: throw Error("Invalid native bridge args (expected List)")
@@ -139,13 +131,6 @@ object HueCordBridgeRegistry : HueCordBridge {
         }
     }
 
-    /**
-     * Async-capable dispatch for the promise-based bridge path.
-     *
-     * Returns `false` if [rawCallData] wasn't ours (should let the original method run).
-     * Returns `true` when handled. [complete] receives the `{result | error}` payload synchronously
-     * for [registerMethod] handlers (preserving their threading), or later from [dispatchScope] for [registerAsyncMethod] handlers.
-     */
     @Suppress("UNCHECKED_CAST")
     internal fun tryDispatchNativeAsync(rawCallData: Any, complete: (Map<String, Any?>) -> Unit): Boolean {
         val hm = readableMapToHashMap?.invoke(rawCallData) as? HashMap<String, Any?> ?: return false
@@ -181,29 +166,21 @@ object HueCordBridgeRegistry : HueCordBridge {
         return true
     }
 
-    /**
-     * Completes the next pending [CompletableDeferred] in the JS-callable return queue.
-     * Used by the built-in `huecord.__callableReturn` bridge method registered in [huecordBridgeSupport].
-     */
     internal fun completeNextJSCallable(result: Any?, error: Any?) {
         val deferred = synchronized(jsCallableLock) { jsCallableReturnQueue.removeFirstOrNull() } ?: return
-        if (error != null) deferred.completeExceptionally(Error("JS returned error: $error"))
-        else deferred.complete(result)
+        if (error != null) {
+            deferred.completeExceptionally(Error("JS returned error: $error"))
+        } else {
+            deferred.complete(result)
+        }
     }
 
-    /**
-     * Converts a value to React's native object graph.
-     *
-     * Without the host bridge there is nothing to convert to, so the value passes through. That only
-     * happens off-device, since a bridge call cannot arrive before [setReflectiveMethods].
-     */
     internal fun Any?.toNativeObject(): Any? {
         val value = if (this == Unit) null else this
         val makeNativeObject = argumentsMakeNativeObject ?: return value
         return makeNativeObject.invoke(argumentsInstance, value)
     }
 }
-
 
 val huecordBridgeSupport by tweak {
     HueCordBridgeRegistry.clearMethods()
@@ -231,7 +208,6 @@ val huecordBridgeSupport by tweak {
         toHashMap,
     )
 
-    // JS -> native (sync)
     runCatching {
         classLoader.loadClass("com.horcrux.svg.RNSVGRenderableManager")
             .method("getBBox", Double::class.javaObjectType, readableMap)
@@ -244,7 +220,6 @@ val huecordBridgeSupport by tweak {
             }
     }.onFailure { log.w("RNSVGRenderableManager not available; getBBox bridge path disabled.") }
 
-    // JS -> native (async)
     classLoader.loadClass("com.facebook.react.modules.blob.FileReaderModule")
         .method("readAsDataURL", readableMap, promise)
         .hook {
@@ -258,8 +233,6 @@ val huecordBridgeSupport by tweak {
             }
         }
 
-    // Native -> JS
-    // Hook every constructor, since R8 renames or drops some of the parameter types.
     hookAllConstructors(
         reactInstanceClass,
         methodHook {
@@ -270,7 +243,6 @@ val huecordBridgeSupport by tweak {
         }.build(),
     )
 
-    // Native -> JS return (async, `huecord.__callableReturn`)
     HueCordBridgeRegistry.registerMethod("huecord.__callableReturn") { args ->
         @Suppress("UNCHECKED_CAST")
         val data = args.firstOrNull() as? Map<String, Any?> ?: emptyMap()

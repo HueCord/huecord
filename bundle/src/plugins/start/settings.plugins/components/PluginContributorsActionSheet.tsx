@@ -19,10 +19,8 @@ const {
     useSegmentedControlState,
 } = Design
 
-/** Most Discord IDs and links shown per contributor. */
 const MaxShownEntries = 5
 
-/** Most tabs splitting the bar width evenly before it scrolls instead. */
 const MaxGrowingTabs = 3
 
 export interface PluginContributorsActionSheetProps {
@@ -171,7 +169,6 @@ function ContributorEntryRows({
     )
 }
 
-/** Strips the scheme and trailing slash for display. */
 const formatLink = (link: string) =>
     link.replace(/^(?:https?:\/\/|mailto:)/i, '').replace(/\/$/, '')
 

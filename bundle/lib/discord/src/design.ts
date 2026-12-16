@@ -17,28 +17,16 @@ import type { DiscordModules } from './types'
 
 const { atLeast, last, partial, relative, ordered } = withDependencies
 
-/**
- * The lowest amount of dependencies `design/native.tsx` is expected to have.
- *
- * It's a barrel module exporting the whole design system,
- * so it always has a lot of dependencies (~140 as of 341202).
- *
- * This is only used as a filter, and is checked before anything else for performance reasons.
- */
 const DesignMinimumDependencies = 128
 
-// design/native.tsx
 export let Design: Design = proxify(
     () => {
-        // ID: 13171
-        // [3909, 4608, 5182, 13172, 2, ...] (141 dependencies)
         const [module] = lookupModule(
             withProps('TableRow', 'Button')
                 .and(
                     withDependencies<Design>(
                         atLeast(DesignMinimumDependencies, [
                             [ImportTrackerModuleId],
-                            // [ReactNative, ImportTracker] as of 353011
                             last([ImportTrackerModuleId]),
                             last([ImportTrackerModuleId]),
                             [ImportTrackerModuleId],
@@ -56,7 +44,6 @@ export let Design: Design = proxify(
     },
 )!
 
-// design/components/Forms/native/FormSwitch.native.tsx
 export let FormSwitch: DiscordModules.Components.FormSwitch = proxify(() => {
     const [module] = lookupModule(
         withSingleProp('FormSwitch')

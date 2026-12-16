@@ -16,14 +16,10 @@ data class BundleManifest(
     @Serializable
     data class Plugin(
         val id: String,
-        /** Cannot be turned off. Implies [enabledByDefault]. */
         val essential: Boolean = false,
-        /** On until the user says otherwise. */
         val enabledByDefault: Boolean = false,
         val dependencies: Map<String, Dependency> = emptyMap(),
-        /** Overrides the bundle version. Stubs ([defaultSource]) only. */
         val version: String? = null,
-        // Metadata for stubs only.
         val name: String? = null,
         val description: String? = null,
         val author: String? = null,
@@ -33,10 +29,7 @@ data class BundleManifest(
     )
 
     @Serializable
-    data class Dependency(
-        val version: String? = null,
-        val optional: Boolean = false,
-    )
+    data class Dependency(val version: String? = null, val optional: Boolean = false)
 
     fun pluginManifests(): List<Pair<Plugin, PluginManifest>> {
         val bundleVersion = Version.parse(version)
@@ -49,10 +42,9 @@ data class BundleManifest(
     }
 }
 
-fun parseBundleManifest(json: String) =
-    runCatching { HueCordJson.decodeFromString<BundleManifest>(json) }
-        .onFailure { pluginLog.e("Unable to parse bundle manifest", it) }
-        .getOrNull()
+fun parseBundleManifest(json: String) = runCatching { HueCordJson.decodeFromString<BundleManifest>(json) }
+    .onFailure { pluginLog.e("Unable to parse bundle manifest", it) }
+    .getOrNull()
 
 private fun BundleManifest.Plugin.toPluginManifest(bundleVersion: Version): PluginManifest {
     requireValidPluginId(id)

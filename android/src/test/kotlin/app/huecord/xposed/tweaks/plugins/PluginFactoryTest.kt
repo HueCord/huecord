@@ -9,17 +9,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/**
- * A plugin's code must not load until it is built.
- * It must also not reload while its class loader chain is unchanged, or the same names end up with two [Class] objects.
- */
 class PluginFactoryTest {
     private val manifest = PluginManifest("com.example.test", "Test", "", "", version = Version.parse("1.0.0"))
 
     @AfterTest
     fun tearDown() = nativePluginLoaders.clear()
 
-    /** Counts how many times the plugin's code was loaded. */
     private fun countingFactory(loads: () -> Unit) = PluginFactory(manifest) {
         loads()
         plugin {}
@@ -67,7 +62,6 @@ class PluginFactoryTest {
         nativePluginLoaders["com.example.dep"] = object : ClassLoader() {}
         factory.build(chain)
 
-        // New class loader. Rebuilding should relink.
         nativePluginLoaders["com.example.dep"] = object : ClassLoader() {}
         factory.build(chain)
 

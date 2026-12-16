@@ -1,12 +1,5 @@
 import type { RolldownPlugin } from 'rolldown'
 
-/**
- * Transforms `// @as-require` comments above supported import statements into `require` calls.
- *
- * Supported statements:
- * - Static side-effect imports: `import 'module'`
- * - Dynamic side-effect imports: `import('module')` and `await import('module')`
- */
 export default function asRequire() {
     const name = 'as-require'
 
@@ -22,7 +15,6 @@ export default function asRequire() {
             const newCode = code.replace(asRequireRegex, (match, statement) => {
                 const trimmedStatement = statement.trim()
 
-                // import './mod' -> require('./mod')
                 const staticSideEffectRegex = /^import\s+(['"])(.+?)\1;?$/
                 const staticMatch = trimmedStatement.match(
                     staticSideEffectRegex,
@@ -33,8 +25,6 @@ export default function asRequire() {
                     return `\nrequire(${modulePath});`
                 }
 
-                // import('./mod') -> require('./mod')
-                // await import('./mod') -> require('./mod')
                 const dynamicSideEffectRegex =
                     /^(?:await\s+)?import\((['"])(.+?)\1\);?$/
                 const dynamicMatch = trimmedStatement.match(
@@ -57,7 +47,7 @@ export default function asRequire() {
             if (hasChanged)
                 return {
                     code: newCode,
-                    map: null, // Sourcemaps are broken by this transform
+                    map: null,
                 }
 
             return null

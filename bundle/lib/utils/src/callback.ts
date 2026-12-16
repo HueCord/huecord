@@ -18,10 +18,6 @@ const now = (cb: () => any) => {
     cb()
 }
 
-/**
- * A non-blocking function that runs the callback as soon as possible.
- * @param cb The callback to run.
- */
 export const asap = (cb: AnyFunction) => {
     // @ts-expect-error
     ;(HermesInternal.useEngineQueue()

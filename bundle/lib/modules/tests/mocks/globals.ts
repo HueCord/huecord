@@ -1,4 +1,3 @@
-// Globals from Hermes, React Native and the build. Modules read some at import time.
 export const logs: string[] = []
 
 Object.assign(globalThis, {

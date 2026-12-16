@@ -105,20 +105,10 @@ export namespace DiscordModules {
                     payload: DispatcherPayload,
                 ) => undefined | boolean,
             ): void
-            /**
-             * Subscribes to an action type
-             * @param actionType The action type to subscribe to
-             * @param callback The callback to call when the action is dispatched
-             */
             subscribe(
                 actionType: string,
                 callback: (payload: DispatcherPayload) => void,
             ): void
-            /**
-             * Unsubscribes from an action type
-             * @param actionType The action type to unsubscribe from
-             * @param callback The callback to remove
-             */
             unsubscribe(
                 actionType: string,
                 callback: (payload: DispatcherPayload) => void,
@@ -141,11 +131,6 @@ export namespace DiscordModules {
         [K: string]: string | number | boolean | null | AnyFunction | Constants
     }
 
-    /**
-     * Discord's `Logger` class.
-     *
-     * Logs will be shown in the **Debug Logs** section in settings.
-     */
     export declare class Logger {
         constructor(tag: string)
 
@@ -170,7 +155,6 @@ export namespace DiscordModules {
             ): void
             dismissAlert(key: string): void
             dismissAlerts(): void
-            // TODO
             useAlertStore(): unknown
         }
 
@@ -196,30 +180,19 @@ export namespace DiscordModules {
                               src: string | null
                               type: 'guild'
                           }
-                    /** Discord semantic color token. */
                     iconColor?: any
-                    /** Discord semantic color token. */
                     secondaryIconColor?: any
                     variant?: 'default' | 'success' | 'critical'
                     duration?: number
                 },
             ): void
-            // TODO: Remove on 350204+
-            /** @deprecated Use the other overload on 350204+ */
             open(options: {
                 key: string
                 content?: string
                 icon?: number | FC
                 IconComponent?: Components.BaseIconImage
-                /**
-                 * The icon's color, same string format as `<Text>`'s color prop
-                 */
                 iconColor?: string
                 containerStyle?: ViewStyle
-                /**
-                 * How long the toast should be shown.
-                 * @deprecated This will no longer work after Mana toast components.
-                 */
                 toastDurationMs?: number
             }): void
             close(): void
@@ -236,7 +209,6 @@ export namespace DiscordModules {
                     disableHapticOnOpen?: boolean
                     appEntryKey?: string
                 } & ComponentProps<T>,
-                // See ActionSheetStore reducer
                 stackingBehavior?: 'replaceTopSheet' | 'replaceAll' | 'stack',
             ): void
             hideActionSheet(key?: string): void
@@ -244,26 +216,6 @@ export namespace DiscordModules {
             setActionSheetZIndex(zIndex: number): void
             resetActionSheetsForAppEntryKey(appEntryKey: string): void
         }
-
-        // export namespace ActionSheetActionCreators {
-        //     interface SimpleActionSheetOption {
-        //         icon?: number
-        //         label: string
-        //         isDestructive?: boolean
-        //         disabled?: boolean
-        //         onPress?(): void
-        //     }
-
-        //     function showSimpleActionSheet(options: {
-        //         key: string
-        //         header: {
-        //             title: string
-        //             icon?: ReactNode
-        //             onClose?(): void
-        //         }
-        //         options: SimpleActionSheetOption[]
-        //     }): void
-        // }
     }
 
     export namespace Components {
@@ -347,7 +299,6 @@ export namespace DiscordModules {
             text: string
         }
 
-        // Buttons
         export type ButtonSize = 'sm' | 'md' | 'lg'
         export type Button = FC<ButtonProps>
 
@@ -394,7 +345,6 @@ export namespace DiscordModules {
 
         export type Card = FC<CardProps>
 
-        // Inputs
         export interface TextFieldProps {
             onChange?: (value: string) => void
             onBlur?: () => void
@@ -461,9 +411,6 @@ export namespace DiscordModules {
 
         export type FormRadio = FC<FormRadioProps>
 
-        // TODO
-        // export type FormCheckbox = FC
-
         export interface CheckboxProps {
             checked: boolean
             description?: string
@@ -477,7 +424,6 @@ export namespace DiscordModules {
         export interface ActionSheetProps {
             scrollable?: boolean
             startExpanded?: boolean
-            /** Whether the bottom sheet handle is disabled. */
             handleDisabled?: boolean
             showGradient?: boolean
 
@@ -511,7 +457,6 @@ export namespace DiscordModules {
 
         export type ActionSheet = ForwardRefExoticComponent<
             ActionSheetProps &
-                // See useBottomSheetImperativeHandle
                 RefAttributes<{
                     expandActionSheet(): void
                     closeActionSheet(force?: boolean): void
@@ -520,7 +465,6 @@ export namespace DiscordModules {
                 }>
         >
 
-        /** {@link ActionSheet} without the horizontal padding around its content. */
         export type BottomSheet = ActionSheet
 
         export interface ActionSheetCloseButtonProps
@@ -532,9 +476,6 @@ export namespace DiscordModules {
         export type ActionSheetRowIcon = TableRowIcon
         export type ActionSheetRowGroup = TableRowGroup
         export type ActionSheetSwitchRow = TableSwitchRow
-        // TODO
-        // export type ActionSheetIconHeader = FC
-        // export type ActionSheetHeaderBar = FC
         export interface BottomSheetTitleHeaderProps {
             leading?: ReactNode
             title: string
@@ -735,77 +676,34 @@ export namespace DiscordModules {
         export interface SegmentedControlItem {
             id: string
             label: string
-            /**
-             * The page to render.
-             *
-             * Only rendered by {@link SegmentedControlPages}.
-             */
             page?: ReactNode
-            /**
-             * The count to render after the label, formatted by {@link TabsProps.formatCount}.
-             *
-             * Only rendered by {@link Tabs}.
-             */
             count?: number
-            /**
-             * The icon to render above the label.
-             *
-             * Only rendered by {@link SegmentedControl} when its variant is `experimental_Large`.
-             */
             icon?: ReactNode
         }
 
         export interface UseSegmentedControlStateFunctionProps {
             items: SegmentedControlItem[]
-            /** The width of a single page. {@link SegmentedControlPages} renders nothing when this is `0`. */
             pageWidth: number
-            /** @default 0 */
             defaultIndex?: number
-            /**
-             * The gap between items.
-             *
-             * @default tokens.space.PX_24
-             */
             itemSpacing?: number
-            /** Called once a page has fully scrolled into view. */
             onPageChange?: (index: number) => void
-            /**
-             * Called before {@link SegmentedControlState.setActiveIndex} changes the index.
-             * The change only happens once `commit` is called.
-             */
             onPageChangeStart?: (index: number, commit: () => void) => void
-            /** Called when {@link SegmentedControlState.setActiveIndex} changes the index. */
             onSetActiveIndex?: (index: number) => void
         }
 
         export interface SegmentedControlState {
-            /** The active index. Fractional while the pager is being dragged. */
             activeIndex: SharedValue<number>
-            /** The range of page indices that are currently mounted and unfrozen. */
             visiblePageRange: SharedValue<[start: number, end: number]>
-            /** Ref to {@link SegmentedControlPages}' scroll view. */
             pagerRef: AnimatedRef<ScrollView>
-            /** The scroll offset the pager is animating to, or `-1` when it is not animating. */
             scrollTarget: SharedValue<number>
-            /** How far the pager is overscrolled past its bounds. Used to squish the indicator. */
             scrollOverflow: SharedValue<number>
-            /** The horizontal scroll offset of the {@link Tabs} bar. */
             scrollOffset: SharedValue<number>
             items: SegmentedControlItem[]
-            /** The measured layout of every item, keyed by index. */
             itemDimensions: SharedValue<LayoutRectangle[]>
             itemSpacing: number
             pageWidth: number
-            /** The index of the item currently being pressed, or `-1`. */
             pressedIndex: SharedValue<number>
             onPageChangeRef: RefObject<((index: number) => void) | undefined>
-            /**
-             * Scrolls to, and activates, the given index.
-             *
-             * @param index The index to activate.
-             * @param hapticFeedback Whether to trigger haptic feedback. Defaults to `true`.
-             * @param immediate Whether to skip the scroll animation. Defaults to `false`.
-             */
             setActiveIndex(
                 index: number,
                 hapticFeedback?: boolean,
@@ -821,30 +719,11 @@ export namespace DiscordModules {
 
         export interface TabsProps {
             state: SegmentedControlState
-            /**
-             * Whether items should grow to fill the available width.
-             *
-             * @default true
-             */
             grow?: boolean
-            /**
-             * Formats {@link SegmentedControlItem.count}.
-             *
-             * @default count => count.toLocaleString(locale)
-             */
             formatCount?: (count: number) => string
-            /**
-             * A gesture the tab bar may be scrolled simultaneously with.
-             *
-             * Usually {@link SegmentedControlPagesProps.nativeGesture}, so dragging the
-             * pager does not cancel the tab bar's own scroll gesture.
-             */
             simultaneousHandlers?: NativeGesture
-            /** Worklet called with the horizontal scroll offset of the tab bar. */
             onScrollWorklet?: (offsetX: number) => void
-            /** Worklet called once the user stops dragging the tab bar. */
             onEndDrag?: () => void
-            /** Use `gradient-background` to color the indicator and labels for non-flat backgrounds. */
             variant?: 'gradient-background'
         }
 
@@ -854,17 +733,9 @@ export namespace DiscordModules {
             state: SegmentedControlState
             style?: StyleProp<ViewStyle>
             bounces?: boolean
-            /**
-             * A gesture the pager may be scrolled simultaneously with.
-             *
-             * The pager is wrapped in a `GestureDetector` for this gesture.
-             */
             nativeGesture?: NativeGesture
-            /** Worklet called whenever the pager scrolls. */
             onScrollWorklet?: (event: NativeScrollEvent) => void
-            /** Worklet called once the user starts dragging the pager. */
             onBeginDragWorklet?: (event: NativeScrollEvent) => void
-            /** Worklet called once the user stops dragging the pager. */
             onEndDragWorklet?: (event: NativeScrollEvent) => void
         }
 
@@ -872,26 +743,14 @@ export namespace DiscordModules {
 
         export interface SegmentedControlProps {
             state: SegmentedControlState
-            /**
-             * `experimental_Large` additionally renders {@link SegmentedControlItem.icon}s,
-             * doubles the spacing around the indicator, scales labels up, and lets the
-             * indicator be dragged between segments.
-             *
-             * `experimental_Small` only shrinks the vertical padding of the segments.
-             *
-             * @default 'default'
-             */
             variant?: 'default' | 'experimental_Small' | 'experimental_Large'
-            /** Forwarded to the underlying horizontal `ScrollView`. */
             keyboardShouldPersistTaps?: ScrollViewProps['keyboardShouldPersistTaps']
         }
 
         export type SegmentedControl = FC<SegmentedControlProps>
 
         export interface BaseIconImageProps extends ImageProps {
-            /** @default 'md' */
             size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg'
-            /** Color value or Discord's color token. */
             color?: ColorValue | any
         }
 
@@ -924,7 +783,6 @@ export namespace DiscordModules {
                 FC<SettingsListProps>
             >
 
-            // TODO: Type props properly
             export type SearchableSettingsList = MemoExoticComponent<
                 FC<SettingsListProps>
             >

@@ -1,6 +1,5 @@
 import { isModuleInitialized } from '@huecord/modules/metro/utils'
 import { getErrorStack } from '@huecord/utils/error'
-import { withProps } from '.'
 import { allOf, anyOf } from './composite'
 import { FilterScopes } from './constants'
 import type { Metro } from '@huecord/modules/types'
@@ -25,7 +24,6 @@ export interface FilterBase<Info extends FilterInfo = DefaultFilterInfo> {
     ): boolean
     key: string
     scopes: FilterScopeValue
-    /** @internal */
     readonly [FilterInfoBrand]?: Info
 }
 
@@ -43,42 +41,17 @@ export type UnionFilterInfo<I1 extends FilterInfo, I2 extends FilterInfo> = {
 }
 
 export interface FilterHelpers<Info extends FilterInfo = DefaultFilterInfo> {
-    /**
-     * Manually the key for this filter.
-     *
-     * **Don't use this unless you know what you're doing.** Only API exports should be using this.
-     *
-     * @param key The key to set for this filter.
-     */
     keyAs<T extends FilterBase<any>>(this: T, key: string): T
-    /**
-     * Combines this filter with another filter, returning a new filter that matches if **both** filters match.
-     *
-     * @param filter The filter to combine with.
-     */
     and<T extends FilterBase<any>, F extends FilterBase<any>>(
         this: T,
         filter: F,
     ): Filter<MergeFilterInfo<Info, FilterInfoOf<F>>>
-    /**
-     * Combines this filter with another filter, returning a new filter that matches if **either** filter matches.
-     *
-     * @param filter The filter to combine with.
-     */
     or<T extends Filter<Info>, F extends FilterBase<any>>(
         this: T,
         filter: F,
     ): Filter<UnionFilterInfo<Info, FilterInfoOf<F>>>
-    /**
-     * Creates a new instance of this filter.
-     */
     // biome-ignore format: Preserve special property name syntax for 'new' keyword
     'new'(this: Filter<Info>): Filter<Info>
-    /**
-     * Scopes this filter to match specific modules.
-     *
-     * @param scopes The scopes of modules to match.
-     */
     scope<T extends Filter<Info>, const S extends FilterScope[]>(
         this: T,
         ...scopes: S
@@ -125,28 +98,6 @@ const Helpers: FilterHelpers = Object.setPrototypeOf(
     Function.prototype,
 )
 
-/**
- * Create a filter generator.
- *
- * @param filter The function that filters the modules.
- * @param keyFor The function that generates the key for the filter.
- * @param defaultScopesFor The function that generates the default scopes for the filter, or static scopes. Defaults to {@link FilterScopes.Initialized}.
- * @returns A function that generates a filter with the specified arguments.
- *
- * @example
- * ```ts
- * const custom = createFilterGenerator<[arg1: number, arg2: string]>(
- *   ([arg1, arg2], id, exports, initialized) => {
- *     // WARNING: exports can be a Proxy, nullish, or a primitive, so be careful when using it
- *     // filter logic
- *     return true
- *   },
- *   ([arg1, arg2]) => `custom(${arg1}, ${arg2})`
- * )
- * ```
- *
- * @see {@link withProps} for an example on custom-typed filters.
- */
 export function createFilterGenerator<A extends any[]>(
     filter: (
         args: A,

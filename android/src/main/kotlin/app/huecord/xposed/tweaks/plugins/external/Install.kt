@@ -15,14 +15,13 @@ import app.huecord.plugins.pluginLog
 import app.huecord.xposed.*
 import app.huecord.xposed.api.HostScope
 import app.huecord.xposed.tweaks.plugins.*
-import java.util.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import okio.source
+import java.util.*
 
 private const val PICK_ZIP_REQUEST_CODE = 0x5256
 
-/** Prefix of the temp directory holding a staged install until the user answers. */
 private const val CONFIRM_TMP_PREFIX = ".confirm-"
 
 @Volatile
@@ -31,34 +30,19 @@ private var pickZipHooked = false
 @Volatile
 private var pendingPick: ((Activity, android.net.Uri) -> Unit)? = null
 
-internal class InstallPrompt(
-    val token: String,
-    val manifest: ExternalManifest,
-    /** The installed version this would replace. */
-    val replaces: Version?,
-)
+internal class InstallPrompt(val token: String, val manifest: ExternalManifest, val replaces: Version?)
 
 internal sealed class InstallResult {
-    /** A new plugin can load right away. */
     class New(val factory: PluginFactory) : InstallResult()
 
-    /** An update, files are on disk. The new code loads next session. */
     class Updated(val manifest: ExternalManifest, val version: Version) : InstallResult()
 }
 
-/** Staged sideload installs, keyed by single-use token. At most one at a time. */
 private val pendingInstalls = mutableMapOf<String, StagedPlugin>()
 
-/**
- * Opens the document picker for a plugin ZIP, extracts and validates it, then runs [onReady].
- *
- * The callback sends the confirmation event to JS, which calls [confirmPluginInstall] to apply or discard.
- * A new pick discards the previous staged install if there is one.
- */
 context(host: HostScope)
 internal fun promptInstallPlugin(
     installedVersion: (String) -> Version?,
-    /** Throws when the staged plugin must not be installed. */
     requireInstallable: (String) -> Unit,
     onReady: (Result<InstallPrompt>) -> Unit,
 ) {
@@ -126,12 +110,6 @@ internal fun promptInstallPlugin(
     }
 }
 
-/**
- * Applies or discards a staged sideload install.
- * Unknown/stale token, or a decline discards the staged files.
- *
- * @return The applied [InstallResult], or `null` when nothing was applied.
- */
 internal fun confirmPluginInstall(
     token: String,
     accepted: Boolean,

@@ -1,17 +1,16 @@
 package app.huecord.plugins.repos
 
-import app.huecord.core.Lock
 import app.huecord.core.HueCordJson
+import app.huecord.core.Lock
 import app.huecord.core.atomicWriteUtf8
 import app.huecord.core.readUtf8OrNull
 import app.huecord.plugins.PluginErrorCodes
 import app.huecord.plugins.PluginPaths
 import app.huecord.plugins.PluginSystemError
-import kotlin.concurrent.Volatile
 import kotlinx.serialization.Serializable
 import okio.Path
+import kotlin.concurrent.Volatile
 
-/** sources.json. */
 @Serializable
 private data class SourcesConfig(
     val format: Int = SOURCES_CONFIG_FORMAT,
@@ -20,7 +19,6 @@ private data class SourcesConfig(
 
 private const val SOURCES_CONFIG_FORMAT = 1
 
-/** Persistence for plugin provenance keyed by plugin ID, `files/huecord/plugins/repos/sources.json`. */
 object SourcesStore {
     private const val SOURCES_FILE = "sources.json"
 
@@ -53,11 +51,6 @@ object SourcesStore {
         persist(all() + (pluginId to source))
     }
 
-    /**
-     * Records where [pluginId] was just installed from, keeping every other configuration intact.
-     *
-     * [held] = `null` keeps the current value.
-     */
     fun record(pluginId: String, repo: String?, channel: String, hash: String?, held: Boolean? = null) = lock.withLock {
         val existing = all()[pluginId] ?: PluginSource()
         set(
@@ -66,7 +59,6 @@ object SourcesStore {
         )
     }
 
-    /** Holds [pluginId] at its installed version, or resumes following its channel. Returns the new record. */
     fun setHeld(pluginId: String, held: Boolean): PluginSource = lock.withLock {
         val updated = (all()[pluginId] ?: PluginSource()).copy(held = held)
         set(pluginId, updated)
@@ -78,7 +70,6 @@ object SourcesStore {
         if (pluginId in current) persist(current - pluginId)
     }
 
-    /** Removes provenance and clears the repo field for every plugin pinned to one of [repoUrls]. */
     fun forgetRepos(repoUrls: Collection<String>) = lock.withLock {
         if (repoUrls.isNotEmpty()) {
             val current = all()
@@ -89,7 +80,6 @@ object SourcesStore {
         }
     }
 
-    /** Test: drops the loaded config so [ensureLoaded] reads from disk again. */
     fun resetForTests() = lock.withLock {
         paths = null
         sources = null

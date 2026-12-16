@@ -2,20 +2,10 @@ import MagicString from 'magic-string'
 import { parseAst } from 'rolldown/parseAst'
 import type { RolldownPlugin } from 'rolldown'
 
-/**
- * Support for `import defer` statements by transforming them to `require()`.
- *
- * `import defer` statements are transformed to provide on-demand/lazy loading.
- *
- * This is achieved by creating a scoped closure to cache the module.
- * - The deferred namespace import is converted to a function that triggers the `require()` when called.
- * - Usages like `ns.foo` are rewritten to `ns().foo` to execute the loader.
- */
 export default function importDefer() {
     return {
         name: 'import-defer',
         transform(code, id) {
-            // Cheap guard, so the whole module graph isn't parsed twice.
             if (!code.includes('import defer')) return null
 
             let program: Node
@@ -24,7 +14,6 @@ export default function importDefer() {
                     lang: langOf(id),
                 }) as unknown as Node
             } catch {
-                // Let rolldown report the syntax error itself.
                 return null
             }
 
@@ -55,9 +44,6 @@ export default function importDefer() {
 
             walk(program, null, null, (node, parent, key) => {
                 if (node.type === 'JSXIdentifier') {
-                    // `<ns.Foo />` can't become `<ns().Foo />`, JSX element
-                    // names don't allow calls. This plugin has to run after
-                    // JSX has been compiled to `jsx(ns.Foo, ...)` calls.
                     if (deferred.has(node.name as string))
                         throw new Error(
                             `[import-defer] ${node.name} is a deferred import used directly in JSX (${id}). ` +
@@ -73,7 +59,6 @@ export default function importDefer() {
                 if (!deferred.has(name)) return
                 if (!isReference(parent, key)) return
 
-                // Shorthand property: `{ ns }` has to keep its key.
                 if (parent?.type === 'Property' && parent.shorthand)
                     s.appendLeft(node.end, `: ${name}()`)
                 else s.appendLeft(node.end, '()')
@@ -91,7 +76,6 @@ interface Node {
     type: string
     start: number
     end: number
-    /** Loosely typed, this only ever reads a handful of well-known keys. */
     [key: string]: any
 }
 
@@ -100,7 +84,6 @@ interface DeferredImport {
     source: string
 }
 
-/** TypeScript nodes that wrap a real expression, rather than being a type. */
 const TsExpressionWrappers = new Set([
     'TSAsExpression',
     'TSInstantiationExpression',
@@ -109,7 +92,6 @@ const TsExpressionWrappers = new Set([
     'TSTypeAssertion',
 ])
 
-/** Properties that only ever hold types. */
 const TypeKeys = new Set([
     'implements',
     'returnType',
@@ -129,7 +111,6 @@ function walk(
 ) {
     visit(node, parent, key)
 
-    // A type, not code. `TSAsExpression` and similar still wrap an expression.
     if (node.type.startsWith('TS')) {
         if (!TsExpressionWrappers.has(node.type)) return
 
@@ -137,7 +118,6 @@ function walk(
         return
     }
 
-    // Already replaced wholesale.
     if (node.type === 'ImportDeclaration') return
 
     for (const childKey in node) {
@@ -162,21 +142,15 @@ function isNode(value: unknown): value is Node {
     )
 }
 
-/**
- * Whether this identifier actually reads the binding, as opposed to naming a
- * property, declaring something, or shadowing it.
- */
 function isReference(parent: Node | null, key: string | null) {
     if (!parent) return true
 
     switch (parent.type) {
-        // `foo.ns` is a property, `foo[ns]` is a read.
         case 'MemberExpression':
         case 'JSXMemberExpression':
             return key !== 'property' || Boolean(parent.computed)
 
         case 'Property':
-            // `{ ns }` visits the same node as both key and value.
             if (parent.shorthand) return key === 'value'
             return key !== 'key' || Boolean(parent.computed)
 
@@ -184,7 +158,6 @@ function isReference(parent: Node | null, key: string | null) {
         case 'PropertyDefinition':
             return key !== 'key' || Boolean(parent.computed)
 
-        // Declarations shadow the import rather than reading it.
         case 'VariableDeclarator':
             return key !== 'id'
 

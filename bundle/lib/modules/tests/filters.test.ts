@@ -18,7 +18,6 @@ const { mInitialized } = await import('../src/metro/patches')
 
 beforeEach(reset)
 
-/** Filter recording each call, matching uninitialized modules only when `match` says so. */
 function spy(key: string, scopes: number, match: (id: number) => boolean) {
     const calls: [id: number, initialized: boolean][] = []
     const filter = createFilterGenerator<[]>(

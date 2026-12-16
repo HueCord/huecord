@@ -4,16 +4,10 @@ import type { ReactNode } from 'react'
 
 export interface SheetHeaderProps {
     title: string
-    /** Shown on the other side of the title, such as a button. */
     action?: ReactNode
-    /**
-     * Which side the title is on.
-     * @default 'left'
-     */
     aligned?: 'left' | 'right'
 }
 
-/** Sheet title with an optional action, an alternative to `Design.BottomSheetTitleHeader`. */
 export default function SheetHeader({
     title,
     action,

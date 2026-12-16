@@ -24,13 +24,6 @@ type ElementTypeProps<E extends ElementType> =
           ? JSX.IntrinsicElements[E]
           : never
 
-/**
- * Registers a hook to be called after a JSX element with the specified type is created.
- *
- * @param type The type of the element.
- * @param patch The hook.
- * @returns A function to unpatch.
- */
 export function afterJSX<E extends ElementType>(
     type: E,
     patch: AfterJSXCallback<E>,
@@ -48,13 +41,6 @@ export function afterJSX<E extends ElementType>(
     }
 }
 
-/**
- * Registers a hook to be called before a JSX element with the specified type is created.
- *
- * @param type The type of the element.
- * @param patch The hook.
- * @returns A function to unpatch.
- */
 export function beforeJSX<E extends ElementType>(
     type: E,
     patch: BeforeJSXCallback<E>,
@@ -72,13 +58,6 @@ export function beforeJSX<E extends ElementType>(
     }
 }
 
-/**
- * Registers a callback to run instead when a JSX element with the specified type is created.
- *
- * @param type The type of the element.
- * @param patch The hook.
- * @returns A function to unpatch.
- */
 export function insteadJSX<E extends ElementType>(
     type: E,
     patch: InsteadJSXCallback<E>,

@@ -20,9 +20,7 @@ const patch = (
 
     let el: ReactElement | null | undefined
 
-    // If there are instead patches, el will always be set by the instead patches
     if (instead) for (const cb of instead) el = cb(args, jsx)
-    // If there aren't any instead patches, we compute el normally, and it will be set
     else el = Reflect.apply(orig, ReactJSXRuntime, args)
 
     if (after) for (const cb of after) el = cb(el!)

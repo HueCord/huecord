@@ -7,17 +7,6 @@ export type ModuleInitializedCallback = (
     exports: Metro.ModuleExports,
 ) => void
 
-/**
- * Registers a callback to be called when any module is initialized.
- *
- * This runs after the module factory has been executed, but before the module is considered initialized by Metro.
- * However, HueCord APIs will consider the module initialized at this point.
- *
- * @see {@link initializedModuleHasBadExports} to avoid bad module exports.
- *
- * @param callback The callback to be called.
- * @returns A function that unregisters the callback.
- */
 export function onAnyModuleInitialized(callback: ModuleInitializedCallback) {
     sInitializeAny.add(callback)
     return () => {
@@ -25,18 +14,6 @@ export function onAnyModuleInitialized(callback: ModuleInitializedCallback) {
     }
 }
 
-/**
- * Registers a callback to be called when a specific module is initialized.
- *
- * This runs after the module factory has been executed, but before the module is considered initialized by Metro.
- * However, HueCord APIs will consider the module initialized at this point.
- *
- * @see {@link initializedModuleHasBadExports} to avoid bad module exports.
- *
- * @param id The ID of the module.
- * @param callback The callback to be called.
- * @returns A function that unregisters the callback.
- */
 export function onModuleInitialized(
     id: Metro.ModuleID,
     callback: ModuleInitializedCallback,
@@ -50,16 +27,6 @@ export function onModuleInitialized(
     }
 }
 
-/**
- * Registers a callback to be called when any module is being initialized.
- *
- * This runs before the module factory is executed.
- *
- * @see {@link initializedModuleHasBadExports} to avoid bad module exports.
- *
- * @param callback The callback to be called.
- * @returns A function that unregisters the callback.
- */
 export function onAnyModuleFirstRequired(
     callback: ModuleFirstRequiredCallback,
 ) {
@@ -69,17 +36,6 @@ export function onAnyModuleFirstRequired(
     }
 }
 
-/**
- * Registers a callback to be called when a specific module is being initialized.
- *
- * This runs before the module factory is executed.
- *
- * @see {@link initializedModuleHasBadExports} to avoid bad module exports.
- *
- * @param id The ID of the module.
- * @param callback The callback to be called.
- * @returns A function that unregisters the callback.
- */
 export function onModuleFirstRequired(
     id: Metro.ModuleID,
     callback: ModuleFirstRequiredCallback,

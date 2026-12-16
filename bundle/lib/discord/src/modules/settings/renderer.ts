@@ -10,7 +10,6 @@ const { partial, relative, last } = withDependencies
 export type SettingListRenderer =
     DiscordModules.Modules.Settings.SettingListRenderer
 
-// modules/settings/native/renderer/SettingListRenderer.tsx
 export let SettingListRenderer: SettingListRenderer = proxify(
     () => {
         const [module] = lookupModule(

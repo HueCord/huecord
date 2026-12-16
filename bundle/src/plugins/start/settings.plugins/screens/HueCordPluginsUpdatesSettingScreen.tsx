@@ -49,14 +49,12 @@ const DownloadIcon = getAssetIdByName('DownloadIcon')!
 const WarningIcon = getAssetIdByName('WarningIcon')!
 const DownloadIconComponent = lookupGeneratedIconComponent('DownloadIcon')!
 
-// FAB is 56px tall + 16px spacing on top and bottom
 const ListPadding = 56 + 2 * 16
 
 const useStyles = createStyles({
     noteIcon: {
         width: 16,
         height: 16,
-        // Matches text-sm line height
         marginTop: 1,
     },
     iconWarning: {
@@ -109,7 +107,6 @@ export default function HueCordPluginsUpdatesSettingScreen() {
         )
     }, [])
 
-    // Cached updates stay until refreshed
     useEffect(() => {
         if (!updatesStore.getState().updates) load(false)
     }, [load])

@@ -8,18 +8,14 @@ type Transform = (
 
 const transform = importDefer().transform as unknown as Transform
 
-/** The declaration every fixture starts with. */
 const Import = "import defer * as ns from './mod'"
 
-/** What that declaration is rewritten into. */
 const Thunk = "var _cache___mod;const ns=()=>_cache___mod??=require('./mod');"
 
-/** Transforms a fixture body preceded by {@link Import}. */
 function run(body: string, id = 'module.ts') {
     return transform(`${Import}\n${body}`, id)?.code ?? null
 }
 
-/** The expected output of {@link run} for an already-rewritten body. */
 function expected(body: string) {
     return `${Thunk}\n${body}`
 }
@@ -33,7 +29,6 @@ describe('importDefer', () => {
         })
 
         test('should ignore plain namespace imports even when the file mentions import defer', () => {
-            // Passes the cheap substring guard, so the AST has the final say.
             expect(
                 transform(
                     "// import defer is deliberately unused here\nimport * as ns from './mod'\nns.foo",
@@ -43,7 +38,6 @@ describe('importDefer', () => {
         })
 
         test('should bail out instead of throwing on unparseable code', () => {
-            // Rolldown reports the syntax error itself, with better framing.
             expect(run('const = )(')).toBe(null)
         })
 
@@ -138,16 +132,12 @@ describe('importDefer', () => {
         })
 
         test('should leave a re-export alone', () => {
-            // The thunk itself is exported, calling it here would defeat the defer.
             expect(run('export { ns }')).toBe(expected('export { ns }'))
         })
     })
 
     describe('text that only looks like a reference', () => {
         const traps: Array<[string, string]> = [
-            // The bug this parser-based implementation was written to fix: a
-            // lone apostrophe used to put the scanner "inside a string" for the
-            // rest of the file, silently skipping every reference after it.
             ['an apostrophe in a line comment', "// Discord's dispatcher"],
             ['an apostrophe in a block comment', "/* Discord's dispatcher */"],
             ['a quote in a regex literal', "const r = /it's/"],
@@ -194,8 +184,6 @@ describe('importDefer', () => {
         })
 
         test('should refuse an uncompiled JSX element name', () => {
-            // `<ns().Foo />` is not valid JSX, so this has to run after the JSX
-            // transform. Failing loudly beats emitting broken output.
             expect(() =>
                 transform(`${Import}\nconst e = <ns.Foo />`, 'module.tsx'),
             ).toThrow(/deferred import used directly in JSX/)
@@ -207,10 +195,6 @@ describe('importDefer', () => {
             expect(run('function f(ns) {}')).toBe(expected('function f(ns) {}'))
         })
 
-        // Known limitation: references are resolved structurally, without scope
-        // analysis, so an inner binding of the same name is rewritten as though
-        // it were the import. No module currently shadows a deferred namespace.
-        // Remove `.fails` once scope tracking lands.
         test.fails('should leave references to a shadowing binding alone', () => {
             expect(run('function f(ns) { return ns.foo }')).toBe(
                 expected('function f(ns) { return ns.foo }'),
@@ -218,7 +202,6 @@ describe('importDefer', () => {
         })
 
         test.fails('should leave a shadowing destructuring pattern alone', () => {
-            // Currently emits `const { ns: ns() }`, which is a syntax error.
             expect(run('function f(o) { const { ns } = o }')).toBe(
                 expected('function f(o) { const { ns } = o }'),
             )

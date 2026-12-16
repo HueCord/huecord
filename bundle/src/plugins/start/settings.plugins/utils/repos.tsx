@@ -23,7 +23,6 @@ import type {
     ResolveIssue,
 } from '@huecord/plugins/_/repositories'
 
-/** Finds a plugin in a repository index. Refreshes it when `refresh` is set or nothing is cached. */
 export async function findRepoListing(
     url: string,
     id: string,
@@ -32,15 +31,12 @@ export async function findRepoListing(
     if (!refresh)
         try {
             return (await listRepoPlugins(url)).find(l => l.id === id)
-        } catch {
-            // Not cached yet
-        }
+        } catch {}
 
     await refreshRepo(url)
     return (await listRepoPlugins(url)).find(l => l.id === id)
 }
 
-/** Returns {@link preferred} if offered, else `latest`, else the first channel. */
 export function pickChannel(listing: RepoPluginListing, preferred?: string) {
     const { channels } = listing
     if (preferred && preferred in channels) return preferred
@@ -50,34 +46,25 @@ export function pickChannel(listing: RepoPluginListing, preferred?: string) {
     )
 }
 
-/** How a plugin should update. */
 export type PluginRef =
     | {
           type: 'channel'
           channel: string
-          /** Falls back to the newest version that installs when the channel's can't. */
           compatible?: boolean
       }
     | { type: 'version'; version: string }
 
-/** A repository serving a plugin. */
 export interface RepoOffer {
     url: string
     name: string | null
     listing: RepoPluginListing
 }
 
-/** {@link ref} from {@link repo} as a plan target. */
 export const planTargetOf = (repo: string, ref: PluginRef): PlanTarget =>
     ref.type === 'version'
         ? { repo, version: ref.version }
         : { repo, channel: ref.channel, compatible: ref.compatible }
 
-/**
- * Installs a plugin from {@link repo} following {@link ref}.
- *
- * Errors show as toasts. Resolves `true` only when the plugin now follows {@link ref}.
- */
 export function installPluginRef(
     id: string,
     repo: string,
@@ -92,14 +79,9 @@ export function installPluginRef(
     )
 }
 
-/**
- * Plans, confirms, and installs {@link ids}. Shows errors as toasts.
- * Resolves `true` when everything installed, or nothing needed installing.
- */
 export async function installPlugins(
     ids: string[],
     targets: Record<string, PlanTarget> = {},
-    /** Extra line under the summary. */
     note?: string,
 ): Promise<boolean> {
     try {
@@ -120,7 +102,6 @@ export async function installPlugins(
             return true
         }
 
-        // Prevent circular imports
         const { showPluginPlanConfirmAlert } = await import(
             '../components/PluginPlanConfirmAlert'
         )
@@ -151,7 +132,6 @@ export function handlePotentialPlanResolveError(e: unknown) {
     else showErrorToast(messageOf(e), 'PLAN_ERROR')
 }
 
-/** Plans every ID with the same {@link targets} and merges the plans. */
 export async function planAll(
     ids: string[],
     targets: Record<string, PlanTarget>,
@@ -196,25 +176,21 @@ export async function planAll(
     return { actions: [...actions.values()], warnings }
 }
 
-/** What {@link plugin} updates follow. */
 export function pluginRefOf(plugin: AnyPlugin): PluginRef {
     const { source, pendingVersion } = getInternalPluginMeta(plugin)
 
     return source?.held
         ? {
               type: 'version',
-              // Pending install is newer than the running manifest
               version: pendingVersion ?? formatVersion(plugin.manifest.version),
           }
-        : // Updates fall back like compatible installs
-          {
+        : {
               type: 'channel',
               channel: source?.channel ?? 'latest',
               compatible: true,
           }
 }
 
-/** Returns the closest {@link ref} in another listing. Missing versions fall back to a channel pointer. */
 export function retargetPluginRef(
     ref: PluginRef,
     listing: RepoPluginListing,
@@ -230,7 +206,6 @@ export function retargetPluginRef(
         : { type: 'channel', channel: pickChannel(listing), compatible: true }
 }
 
-/** The version {@link channel} points to, or the newest when the listing doesn't have it. */
 export function versionOfChannel(
     listing: RepoPluginListing,
     channel: string,

@@ -91,7 +91,6 @@ describe('metroRequire', () => {
             'huecord.alertError',
         )
 
-        // Finders see it in neither set
         expect(mUninitialized.has(1)).toBe(false)
         expect(mInitialized.has(1)).toBe(false)
     })
@@ -106,7 +105,6 @@ describe('metroRequire', () => {
         expect([...mInitialized]).toEqual([3, 4])
     })
 
-    // Remove `.fails` once handleFactoryCall guards `Reflect.ownKeys(null)`
     test.fails('blacklists modules exporting null', () => {
         define(1, null)
 

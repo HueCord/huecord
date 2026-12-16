@@ -7,9 +7,6 @@ import app.huecord.xposed.openFileGuarded
 import app.huecord.xposed.tweak
 import java.io.File
 
-/**
- * `huecord.fs.*` + `huecord.app.*` bridge methods.
- */
 val additionalBridgeMethods by tweak {
     registerNativeMethod("huecord.app.reload") {
         reloadApp()

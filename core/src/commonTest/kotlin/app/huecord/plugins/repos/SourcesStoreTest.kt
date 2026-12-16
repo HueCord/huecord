@@ -1,18 +1,15 @@
 package app.huecord.plugins.repos
 
 import app.huecord.plugins.PluginPaths
+import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import okio.Path.Companion.toPath
-import okio.fakefilesystem.FakeFileSystem
 
-/**
- * Provenance writes, which were untestable while this ran on `AtomicFile`.
- */
 class SourcesStoreTest {
     private val paths = PluginPaths(FakeFileSystem(), "/data".toPath())
 

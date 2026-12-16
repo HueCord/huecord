@@ -36,13 +36,6 @@ export const pList = new Map<PluginManifest['id'], AnyPlugin>()
 
 const pMetadata = new WeakMap<AnyPlugin, InternalPluginMeta>()
 
-/**
- * Registers a plugin.
- *
- * @param manifest Plugin manifest.
- * @param options Plugin options or deferred factory.
- * @param defflags Default flags applied when persisted state is absent.
- */
 export function registerPlugin<O extends PluginApiExtensionsOptions>(
     manifest: PluginManifest,
     options: PluginOptions<O> | PluginOptionsFactory<O>,
@@ -51,19 +44,6 @@ export function registerPlugin<O extends PluginApiExtensionsOptions>(
     return register(manifest, options, defflags, 0)
 }
 
-/**
- * Registers an internal plugin.
- * If not passed, version, manifest format, and reserved dependencies are filled automatically.
- *
- * The manifest has usually been registered already by {@link registerInternalManifest} at pre-init,
- * in which case this attaches the implementation to the same instance rather than creating a new one.
- *
- * @see {@link registerPlugin}
- *
- * @param manifest Partial or complete plugin manifest.
- * @param defflags Defaults to what the manifest declares.
- * @param iflags Defaults to what the manifest declares.
- */
 export function registerInternalPlugin<O extends PluginApiExtensionsOptions>(
     manifest: InternalPluginManifest,
     options: PluginOptions<O> | PluginOptionsFactory<O>,
@@ -90,11 +70,6 @@ function internalFlagsOf(manifest: InternalPluginManifest): number {
     )
 }
 
-/**
- * Registers an internal plugin's manifest without its implementation.
- *
- * The plugin cannot run until its implementation is registered via {@link registerInternalPlugin}.
- */
 export function registerInternalManifest(manifest: InternalPluginManifest) {
     const defflags = defaultFlagsOf(manifest)
     const iflags = internalFlagsOf(manifest)
@@ -104,7 +79,6 @@ export function registerInternalManifest(manifest: InternalPluginManifest) {
     if (pList.has(id))
         throw new Error(`Plugin with ID "${id}" already registered`)
 
-    // Cannot run until the implementation is attached.
     return create(completed, undefined, defflags, iflags, false)
 }
 
@@ -117,8 +91,6 @@ function register<O extends PluginApiExtensionsOptions>(
     const existing = pList.get(manifest.id)
     if (existing) {
         const meta = getInternalPluginMeta(existing)!
-        // Later-stage bundled plugins register after native's list is read,
-        // so an installed copy may have replaced this one already.
         if (iflags & InternalPluginFlags.Internal && !isPluginInternal(meta))
             return manifest.id
 
@@ -170,7 +142,6 @@ function create<O extends PluginApiExtensionsOptions>(
     const resolved = typeof options === 'function' ? undefined : options
     const { id } = manifest
 
-    // Store entry must exist before the accessors below are read
     store.addPlugin(id, defflags)
 
     const plugin = {
@@ -236,11 +207,6 @@ function index(plugin: AnyPlugin, meta: InternalPluginMeta) {
     pEmitter.emit('register', plugin, meta.options)
 }
 
-/**
- * Removes a registered plugin.
- *
- * @param keepFlags Retains slot flags. Ysed fior when an installed copy replaces a bundled stub with the same ID.
- */
 export function unregisterPlugin(plugin: AnyPlugin, keepFlags = false) {
     pPending.delete(plugin)
     pLeafOrSingleNodes.delete(plugin)
@@ -250,7 +216,6 @@ export function unregisterPlugin(plugin: AnyPlugin, keepFlags = false) {
     pEmitter.emit('unregister', plugin)
 }
 
-/** Internal metadata for registered plugin. Throws when unregistered. */
 export function getInternalPluginMeta(plugin: AnyPlugin): InternalPluginMeta {
     const meta = pMetadata.get(plugin)
     if (!meta)

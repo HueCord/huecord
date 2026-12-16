@@ -13,16 +13,9 @@ import type {
 } from '.'
 import type { MaybeNamespaceOnly } from './_internal'
 
-/** {@link FilterScopes.All} sets no predicate assumptions. Only {@link FilterScopes.Uninitialized} implies exportless. */
 const canFilterUninitialized = (scopes: FilterScopeValue) =>
     Boolean(scopes & FilterScopes.Uninitialized)
 
-/**
- * If both or neither can filter uninitialized, positional order is preserved.
- *
- * If only one can, the one that can will be used as a prefilter for uninitialized modules,
- * and the other will only run on initialized modules.
- */
 const compositeHandler = <G extends (a: FilterBase, b: FilterBase) => any>(
     directHandler: G,
     prefilteredHandler: G,
@@ -81,33 +74,6 @@ const prefilteredAllOf = createFilterGenerator(
     allOfScopesGenerator,
 ) as AllOf
 
-/**
- * Combines two filters into one, returning true if **every** filter matches.
- *
- * If only one of the filters can run on uninitialized modules ({@link FilterScopes.Uninitialized}),
- * it is used as the prefilter for uninitialized modules, and the other only runs once a candidate is initialized.
- *
- * @param filters The filters to combine.
- *
- * @example With filter helpers
- * ```ts
- * const [SomeModule] = lookupModule(
- *   withProps('x', 'name')
- *     .and(withName('SomeName'))
- *     .and(withDependencies([1, 485, null, 2])),
- * )
- * ```
- *
- * @example
- * ```ts
- * const [SomeModule] = lookupModule(
- *   allOf(
- *     allOf(withProps('x', 'name'), withName('SomeName')),
- *     withDependencies([1, 485, null, 2]),
- *   ),
- * )
- * ```
- */
 export const allOf = Object.assign(
     compositeHandler(directAllOf, prefilteredAllOf),
     {
@@ -151,30 +117,6 @@ const prefilteredAnyOf = createFilterGenerator(
     anyOfScopesGenerator,
 ) as AnyOf
 
-/**
- * Combines two filters into one, returning true if **some** filters match.
- *
- * @param filters The filters to combine.
- *
- * @example With filter helpers
- * ```ts
- * const [SomeModule] = lookupModule(
- *   withProps('x', 'name')
- *     .or(withName('SomeName'))
- *     .or(withDependencies([1, 485, null, 2])),
- * )
- * ```
- *
- * @example
- * ```ts
- * const [SomeModule] = lookupModule(
- *   anyOf(
- *     anyOf(withProps('x', 'name'), withName('SomeName')),
- *     withDependencies([1, 485, null, 2]),
- *   ),
- * )
- * ```
- */
 export const anyOf = Object.assign(
     compositeHandler<AnyOf>(directAnyOf, prefilteredAnyOf),
     {
@@ -196,7 +138,6 @@ export type NamespaceOnly = FilterGenerator<
 const namespaceOnlyGenerator = createFilterGenerator<Parameters<NamespaceOnly>>(
     ([filter], id, exports, initialized) => {
         if (!initialized) return filter(id, undefined, false)
-        // Inside composite filters, this still runs against the `default` export
         return (
             exports === getInitializedModuleExports(id) &&
             filter(id, exports, true)
@@ -206,24 +147,9 @@ const namespaceOnlyGenerator = createFilterGenerator<Parameters<NamespaceOnly>>(
     ([filter]) => filter.scopes,
 ) as NamespaceOnly
 
-/**
- * Matches the filter against the module namespace only, excluding its `default` export.
- *
- * Works on what the filter is run against, so it also applies inside composite filters.
- * Uninitialized modules are left to the filter.
- *
- * @param filter The filter to match against the module namespace.
- *
- * @example
- * ```ts
- * // Matches { x }, but not { default: { x } }
- * const [SomeModule] = lookupModule(namespaceOnly(withProps('x')))
- * ```
- */
 export const namespaceOnly = Object.assign(
     (filter => {
         const namespaceFilter = namespaceOnlyGenerator(filter)
-        // Lets lookups skip the `default` export without running the filter against it
         ;(namespaceFilter as MaybeNamespaceOnly)[NamespaceOnlyMark] = true
         return namespaceFilter
     }) as NamespaceOnly,
@@ -250,10 +176,8 @@ const withDefaultExportGenerator = createFilterGenerator<
 >(
     ([filter], id, exports, initialized) => {
         if (!initialized) return filter(id, undefined, false)
-        // Inside composite filters, this also runs against the `default` export
         if (exports !== getInitializedModuleExports(id)) return false
 
-        // Functions too, like `module.exports = fn` with `fn.default = Foo`
         const type = typeof exports
         if (type !== 'function' && (type !== 'object' || exports === null))
             return false
@@ -264,29 +188,9 @@ const withDefaultExportGenerator = createFilterGenerator<
     ([filter]) => filter.scopes,
 ) as WithDefaultExport
 
-/**
- * Matches the filter against the `default` export only, and returns the whole module namespace.
- *
- * Uninitialized modules are directly passed to the `filter`.
- *
- * @param filter The filter to match against the `default` export.
- *
- * @example
- * ```ts
- * const [FooModule] = lookupModule(withDefaultExport(withName<React.FC>('Foo')))
- * // const FooModule: { default: React.FC }
- *
- * // Explicit namespace type, trusted like withProps<T>
- * const [FooModule] = lookupModule(
- *   withDefaultExport<typeof import('foo')>(withName('Foo')).and(withProps('helper')),
- * )
- * FooModule.helper()
- * ```
- */
 export const withDefaultExport = Object.assign(
     ((filter: FilterBase) => {
         const namespaceFilter = withDefaultExportGenerator(filter)
-        // Already the namespace, so runFilter skips its `default` export pass
         ;(namespaceFilter as MaybeNamespaceOnly)[NamespaceOnlyMark] = true
         return namespaceFilter
     }) as WithDefaultExport,

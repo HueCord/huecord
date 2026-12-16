@@ -11,7 +11,6 @@ export let BottomSheet: typeof import('@gorhom/bottom-sheet') = proxify(
                 'BottomSheetModal',
                 'BottomSheetScrollView',
             )
-                // [constants, ...]
                 .and(withDependencies(partial([relative(1), relative(2)])))
                 .keyAs('huecord.externals.Gorhom.BottomSheet'),
         )

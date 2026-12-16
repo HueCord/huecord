@@ -24,18 +24,8 @@ export type WaitForModulesUnsubscribeFunction = () => void
 
 export type WaitForModulesCallback<T> = (exports: T, id: Metro.ModuleID) => any
 
-// TODO: Remove this along with returnNamespace
 export type WaitForModulesOptions<ReturnNamespace extends boolean = boolean> =
     RunFilterReturnExportsOptions<ReturnNamespace> & {
-        /**
-         * Use cached results **only** (if possible).
-         * If there is no cache result, this works as if you did not pass this option at all.
-         *
-         * By default, waits cache results but does not use them, because new modules may still be found.
-         * Use this option as an optimization if you are sure that you don't need to find new modules once results are cached.
-         *
-         * @default false
-         */
         cached?: boolean
     }
 
@@ -43,31 +33,10 @@ export type WaitForModulesResult<
     F extends Filter,
     O extends WaitForModulesOptions,
 > =
-    // TODO: Remove this along with returnNamespace
     O extends RunFilterReturnExportsOptions<true>
         ? MaybeDefaultExportMatched<FilterResult<F>>
         : FilterResult<F>
 
-/**
- * Wait for modules to initialize. **Callback won't be called if the module is already initialized!**
- *
- * @param filter The filter to use.
- * @param callback The callback to call when matching modules are initialized.
- * @param options The options to use for the wait.
- * @returns A function to unsubscribe.
- *
- * @example
- * ```ts
- * const unsub = waitForModules(
- *   withName<typeof import('@shopify/flash-list')>('FlashList'),
- *   // (exports: typeof import('@shopify/flash-list'), id: Metro.ModuleID) => any
- *   (exports, id) => {
- *     unsub()
- *     // Do something with the module...
- *   }
- * )
- * ```
- */
 export function waitForModules<F extends Filter>(
     filter: F,
     callback: WaitForModulesCallback<WaitForModulesResult<F, object>>,
@@ -182,9 +151,6 @@ export function waitForModules(
     )
 }
 
-/**
- * Logs to the developer that a module wait has matched.
- */
 function DEBUG_logWaitMatched(
     key: string,
     id: Metro.ModuleID,

@@ -4,9 +4,7 @@ import { useCallback, useRef, useState } from 'react'
 import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import type { LayoutChangeEvent } from 'react-native'
 
-/** Padding per side. */
 const AlertPadding = 24
-/** Vertical margin from the safe area. */
 const AlertVerticalMargin = 32
 const MinBodyHeight = 160
 
@@ -19,11 +17,6 @@ const styles = StyleSheet.create({
     },
 })
 
-/**
- * Returns the `AlertModal` body height filling the dialog's max height.
- *
- * Put `bodyRef` and `onLayout` on a direct child of `extraContent`, and `actionsEnd` last in the actions.
- */
 export function useAlertBodyHeight() {
     const { height: windowHeight } = useWindowDimensions()
     const { top, bottom } = ReactNativeSafeAreaContext.useSafeAreaInsets()

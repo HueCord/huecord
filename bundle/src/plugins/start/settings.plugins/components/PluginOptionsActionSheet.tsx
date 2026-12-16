@@ -286,12 +286,10 @@ function UpdatesSection({
     meta: InternalPluginMeta
 }) {
     const source = usePluginSource(plugin)
-    // Built-in without stub updates
     const builtIn = isPluginInternal(meta) && !source
     const repo = source?.repo ?? null
     const { id, name } = plugin.manifest
 
-    // Re-render on updates
     usePluginFlags(plugin)
 
     return (
@@ -420,7 +418,6 @@ function PluginActions({
     const startable = isPluginStartable(plugin)
     const started = isPluginStarted(plugin)
     const enabled = usePluginEnabled(plugin)
-    // Any lifecycle progress counts as running, stop waits for in-flight lifecycles
     const running = Boolean(usePluginStatus(plugin))
     const notActionable = !running && (!startable || isDefaultsOnlyBoot)
 
@@ -462,7 +459,6 @@ function PluginActions({
                         size="lg"
                         icon={running ? HandRequestSpeakIcon : PlayIcon}
                         label={running ? 'Stop' : 'Start'}
-                        // Nothing can start in a defaults-only boot, stopping a default plugin is still fine
                         disabled={notActionable}
                         onPress={async () => {
                             try {

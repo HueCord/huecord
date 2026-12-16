@@ -12,32 +12,12 @@ class PluginBuilder {
         stopBlock = block
     }
 
-    fun build(manifest: PluginManifest): Plugin {
-        return object : Plugin(manifest) {
-            override fun start(ctx: PluginScope) = ctx.startBlock()
-            override fun stop(ctx: PluginScope) = ctx.stopBlock()
-        }
+    fun build(manifest: PluginManifest): Plugin = object : Plugin(manifest) {
+        override fun start(ctx: PluginScope) = ctx.startBlock()
+        override fun stop(ctx: PluginScope) = ctx.stopBlock()
     }
 }
 
-/**
- * Declaratively create a plugin.
- *
- * ```kotlin
- * @file:JvmName("MyPlugin") // so dist.android.class can be `com.example.MyPlugin`
- * package com.example
- *
- * val myPlugin = plugin {
- *   start {
- *      log.i("Hello, world!")
- *   }
- *
- *   stop {
- *      log.i("Goodbye, world!")
- *   }
- * }
- * ```
- */
 fun plugin(block: PluginBuilder.() -> Unit): PluginBuilder {
     val builder = PluginBuilder()
     builder.block()

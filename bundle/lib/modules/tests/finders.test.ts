@@ -46,7 +46,6 @@ describe('lookupModule', () => {
         define(1, { x: 1 })
         lookupModule(withProps('x'))
 
-        // A stale cache entry wins over the module that matches now
         define(2, { x: 1 })
         cache.finds['huecord.props(x)'] = { 2: FilterResultFlags.Namespace }
         expect(lookupModule(withProps('x'))[1]).toBe(2)
@@ -69,7 +68,6 @@ describe('lookupModule', () => {
         lookupModule(all)
         expect(cache.finds[all.key]).toBeNull()
 
-        // Later matches stay hidden until the cache is dropped
         define(1, { x: 1 })
         expect(lookupModule(all)).toBe(NotFoundResult)
     })
@@ -190,7 +188,6 @@ describe('getModules', () => {
         define(3, { x: 3 })
 
         await Promise.resolve()
-        // The found module calls back asynchronously, after 2 initialized
         expect(callback.mock.calls.map(([, id]) => id)).toEqual([2, 1])
     })
 })

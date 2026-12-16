@@ -2,14 +2,11 @@ import type { PluginManifest, PluginVersion } from '../types'
 import { formatPluginContributor } from '../utils'
 import type { InternalPluginManifest } from './types'
 
-/** Manifest schema version internal plugins are written against. */
-// TODO: This has to be shared from native somehow
 export const ManifestFormat = 1
 
 export const ApiDependencyId = 'huecord.api'
 export const DiscordDependencyId = 'discord'
 
-/** IDs any plugin may depend on without another plugin declaring them. */
 export const ReservedDependencyIds: ReadonlySet<string> = new Set([
     ApiDependencyId,
     DiscordDependencyId,
@@ -49,7 +46,6 @@ export function completeInternalManifest(
         manifest.dependencies[DiscordDependencyId] ??= { version: '*' }
     }
 
-    // Drop the extra props
     const { essential, enabledByDefault, api, build, ...rest } = manifest
     return rest as PluginManifest
 }

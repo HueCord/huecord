@@ -1,7 +1,4 @@
-import {
-    callNativeMethod,
-    callNativeMethodSync,
-} from '@huecord/modules/native'
+import { callNativeMethod, callNativeMethodSync } from '@huecord/modules/native'
 import { debounce } from '@huecord/utils/callback'
 import type { Metro } from '@huecord/modules/types'
 import type { FilterResultFlag } from './finders/_internal'
@@ -15,7 +12,6 @@ export const Uncached: Cache = {
     version: ExpectedCacheVersion,
 }
 
-// In-memory cache
 export let cache: Cache =
     callNativeMethodSync('huecord.caches.modules.read', []) ?? Uncached
 
@@ -34,7 +30,6 @@ export interface Cache {
     blacklist: Blacklist
     finds: Finds
     version: number
-    /** Indicates if the loader cache on an outdated format */
     outdated?: boolean
 }
 

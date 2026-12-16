@@ -1,4 +1,3 @@
-// Initialize init libraries
 import '@huecord/react/init'
 import '@huecord/json-storage/init'
 
@@ -16,7 +15,6 @@ const unsub = onRunApplication(() => {
     }
 })
 
-// Run all init plugins
 // @as-require
 import '~/plugins/init'
 // @as-require

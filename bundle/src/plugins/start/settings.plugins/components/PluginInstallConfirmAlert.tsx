@@ -13,11 +13,9 @@ import type { PluginCardData } from './PluginList'
 const { AlertModal, AlertActionButton, Text } = Design
 
 export interface PluginInstallConfirmItem extends PluginCardData {
-    /** Listed dependents. Empty for requested plugins. */
     dependents?: { id: string; optional: boolean }[]
 }
 
-/** Lists plugins to install, with skippable optional dependencies. */
 export default function PluginInstallConfirmAlert({
     title,
     content,
@@ -30,12 +28,9 @@ export default function PluginInstallConfirmAlert({
 }: {
     title: string
     content?: string
-    /** Shown above the list. */
     extraContent?: ReactNode
     items: PluginInstallConfirmItem[]
-    /** Replaces the list. */
     page?: ReactNode
-    /** Disables installing. */
     busy?: boolean
     onConfirm: (ids: Set<string>) => void
     onCancel: () => void
@@ -50,7 +45,6 @@ export default function PluginInstallConfirmAlert({
         () => resolveIncluded(items, skipped),
         [items, skipped],
     )
-    // Excluded plugins show no source
     const listed = useMemo(
         () =>
             items.map(item =>
@@ -144,7 +138,6 @@ export default function PluginInstallConfirmAlert({
     )
 }
 
-/** Confirms installing a plugin from a file. */
 export function PluginFileInstallConfirmAlert({
     prompt,
 }: {
@@ -184,7 +177,6 @@ export function PluginFileInstallConfirmAlert({
     )
 }
 
-/** Resolves plugins to install: requested and dependencies of included ones unless skipped. */
 function resolveIncluded(
     items: PluginInstallConfirmItem[],
     skipped: Set<string>,
@@ -215,7 +207,6 @@ function resolveIncluded(
     return included
 }
 
-/** Whether all included plugins depend on it optionally. */
 function isSkippable(item: PluginInstallConfirmItem, included: Set<string>) {
     const dependents = item.dependents?.filter(d => included.has(d.id))
     return Boolean(dependents?.length) && dependents!.every(d => d.optional)

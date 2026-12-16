@@ -25,6 +25,5 @@ Dispatcher.dispatch = payload => {
     }
 
     if (res) return originalDispatch(res)
-    // If res is undefined, the event is blocked
     return Promise.resolve()
 }

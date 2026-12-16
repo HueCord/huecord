@@ -27,15 +27,11 @@ const {
 
 export interface PluginRefPickerActionSheetProps {
     id: string
-    /** Repository URL to list from. */
     repo: string
-    /** Selected channel or version. */
     pluginRef: PluginRef
-    /** Resolves `true` to select the picked ref. */
     onSelect: (ref: PluginRef) => Promise<boolean> | boolean
 }
 
-/** Tab indices. */
 const ChannelsTab = 0
 const VersionsTab = 1
 

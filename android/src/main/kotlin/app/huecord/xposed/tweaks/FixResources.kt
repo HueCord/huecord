@@ -6,9 +6,6 @@ import app.huecord.xposed.hook
 import app.huecord.xposed.method
 import app.huecord.xposed.tweak
 
-/**
- * Hooks [Resources.getIdentifier] to rewrite the package name to `com.discord` when the host app was repackaged.
- */
 val fixResources by tweak {
     val hostPkg = appInfo.packageName
     if (hostPkg == HueCordConstants.TARGET_PACKAGE) return@tweak

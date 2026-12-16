@@ -11,8 +11,6 @@ const { relative, partial } = withDependencies
 
 const withSafeAreaContextModule = () =>
     withDependencies(
-        // first dependency is next to this module, but we also need to check its dependencies
-        // hence relative.withDependencies(firstDependencyDependencies, 1),
         partial([
             relative.withDependencies(
                 [

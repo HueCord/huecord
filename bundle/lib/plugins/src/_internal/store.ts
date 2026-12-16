@@ -1,28 +1,11 @@
 import { createStore } from 'zustand/vanilla'
 
-/**
- * Reactive and observable source of truth for plugin flags and {@link Plugin.status}.
- *
- * @see {@link file://./react.ts} for React bindings
- *
- * @see {@link file://./state.ts}
- */
-
 export interface PluginStoreState {
-    /** Registered plugin IDs, in registration order. */
     ids: string[]
-    /**
-     * Flags of every plugin in every slot, keyed by slot ID then plugin ID.
-     * Default to {@link PluginStoreState.defaultFlags} if no value.
-     */
     slots: Record<string, Record<string, number | undefined>>
-    /** Default flags of plugins keyed by plugin ID. */
     defaultFlags: Record<string, number>
-    /** Slot the user chose. The UI reads and edits it. */
     activeSlot: string
-    /** Slot this boot runs on. Same as {@link PluginStoreState.activeSlot} on a normal boot. */
     bootSlot: string
-    /** Plugin lifecycle status, keyed by plugin ID. */
     status: Record<string, number>
 }
 
@@ -43,7 +26,6 @@ export function hydrateSlots(
     pluginStore.setState({ slots, activeSlot, bootSlot })
 }
 
-/** Tracks a plugin, resetting status. Re-registration overwrites the previous entry. */
 export function addPlugin(id: string, defaultFlags: number) {
     pluginStore.setState(state => ({
         ids: state.ids.includes(id) ? state.ids : [...state.ids, id],
@@ -52,7 +34,6 @@ export function addPlugin(id: string, defaultFlags: number) {
     }))
 }
 
-/** Drops the plugin from every slot, so a reinstall starts from its defaults. */
 export function removePlugin(id: string) {
     pluginStore.setState(state => {
         const slots: PluginStoreState['slots'] = {}
@@ -77,7 +58,6 @@ export function removePlugin(id: string) {
     })
 }
 
-/** Flags of a plugin in a slot, with fallback to the default flags. */
 export function resolveFlags(
     state: PluginStoreState,
     slot: string,

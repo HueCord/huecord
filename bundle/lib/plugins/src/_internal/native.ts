@@ -1,7 +1,4 @@
-import {
-    callNativeMethod,
-    callNativeMethodSync,
-} from '@huecord/modules/native'
+import { callNativeMethod, callNativeMethodSync } from '@huecord/modules/native'
 import { PluginSystemError } from './errors'
 import type {
     MethodArgs,

@@ -8,22 +8,10 @@ export type SettingsSection = DiscordModules.Modules.Settings.SettingsSection
 
 export type SettingsModulesLoadedSubscription = () => void
 
-/**
- * Checks if the settings modules are loaded.
- */
 export function isSettingsModulesLoaded() {
     return sLoaded
 }
 
-/**
- * Subscribes to when settings modules are loaded.
- * Plugins should ideally register their settings in the given callback to ensure fast startup time.
- *
- * If settings modules are already loaded, the callback will be called immediately.
- *
- * @param subcription The subscription function to call when the settings modules are loaded.
- * @returns A function to unsubscribe from the event.
- */
 export function onSettingsModulesLoaded(
     subcription: SettingsModulesLoadedSubscription,
 ) {
@@ -38,13 +26,6 @@ export function onSettingsModulesLoaded(
     }
 }
 
-/**
- * Registers a settings section with a given key.
- *
- * @param key The key to register the settings section with.
- * @param section The settings section to register.
- * @returns A function to unregister the settings section.
- */
 export function registerSettingsSection(key: string, section: SettingsSection) {
     sSections[key] = section
     return () => {
@@ -52,13 +33,6 @@ export function registerSettingsSection(key: string, section: SettingsSection) {
     }
 }
 
-/**
- * Registers a settings item with a given key.
- *
- * @param key The key to register the settings item with.
- * @param item The settings item to register.
- * @returns A function to unregister the settings item.
- */
 export function registerSettingsItem(key: string, item: SettingsItem) {
     sConfig[key] = item
     return () => {
@@ -66,12 +40,6 @@ export function registerSettingsItem(key: string, item: SettingsItem) {
     }
 }
 
-/**
- * Registers multiple settings items at once.
- *
- * @param record The settings items to register.
- * @returns A function to unregister the settings items.
- */
 export function registerSettingsItems(record: Record<string, SettingsItem>) {
     Object.assign(sConfig, record)
     return () => {
@@ -79,26 +47,11 @@ export function registerSettingsItems(record: Record<string, SettingsItem>) {
     }
 }
 
-/**
- * Adds a settings item to an existing section.
- *
- * @param key The section to add the settings item to.
- * @param item The settings item to add.
- * @param index The index to insert the settings item at. Defaults to -1 (end of the section).
- * @returns A function to remove the settings item from the section.
- */
 export function addSettingsItemToSection(
     key: string,
     item: string,
     index?: number,
 ): () => void
-/**
- * Adds a settings item to an existing section.
- *
- * @param key The section to add the settings item to.
- * @param fn A function that takes the current settings items and returns the new settings items. Removing items will result in an error.
- * @returns A function to remove the settings items from the section.
- */
 export function addSettingsItemToSection(
     key: string,
     fn: (items: string[]) => string[],
@@ -149,9 +102,6 @@ function refreshSettingsNavigator() {
     sRefresher.callSearchableSettingsList()
 }
 
-/**
- * Refreshes the settings UI.
- */
 export function refreshSettings() {
     refreshSettingsOverviewScreen()
     refreshSettingsNavigator()

@@ -5,11 +5,6 @@ import app.huecord.xposed.tweak
 import app.huecord.xposed.tweaks.base.InjectorScope
 import app.huecord.xposed.tweaks.base.registerScriptInjector
 
-/**
- * Loads the HueCord bundle shipped in this module's APK. Depends on [app.huecord.xposed.tweaks.base.scriptLoader].
- *
- * Debug builds can run preloads and a development bundle from [DevLoader] instead.
- */
 val huecordScriptLoader by tweak {
     registerScriptInjector { scope: InjectorScope ->
         runHueCordScripts(scope)

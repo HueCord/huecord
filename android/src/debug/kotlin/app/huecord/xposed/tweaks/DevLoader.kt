@@ -15,23 +15,11 @@ import java.io.File
 import kotlin.time.Duration.Companion.seconds
 
 @Serializable
-data class CustomLoadUrl(
-    val enabled: Boolean = false,
-    val url: String = "",
-    val manifestUrl: String = "",
-)
+data class CustomLoadUrl(val enabled: Boolean = false, val url: String = "", val manifestUrl: String = "")
 
 @Serializable
-data class LoaderConfig(
-    val customLoadUrl: CustomLoadUrl = CustomLoadUrl(),
-)
+data class LoaderConfig(val customLoadUrl: CustomLoadUrl = CustomLoadUrl())
 
-/**
- * Loads a development bundle in place of the one shipped in the APK. Debug builds only.
- *
- * Downloads the bundle (and optionally its manifest) from the custom URL in `files/huecord/loader.json`,
- * and runs scripts in `files/huecord/preloads/` before it. Without a custom URL, the shipped bundle runs.
- */
 object DevLoader {
     private val TIMEOUT = 10.seconds
     private val TIMEOUT_CACHED = 5.seconds
@@ -64,12 +52,14 @@ object DevLoader {
         preloadsDir = File(filesDir, HueCordConstants.PRELOADS_DIR).apply { mkdirs() }
 
         config = runCatching {
-            if (configFile.exists()) HueCordJson.decodeFromString<LoaderConfig>(configFile.readText())
-            else LoaderConfig()
+            if (configFile.exists()) {
+                HueCordJson.decodeFromString<LoaderConfig>(configFile.readText())
+            } else {
+                LoaderConfig()
+            }
         }.getOrDefault(LoaderConfig())
     }
 
-    /** Waits for the first download, then returns the downloaded bundle, or null to run the shipped one. */
     fun awaitBundle(): File? {
         if (customLoadUrl == null) return null
 
@@ -85,16 +75,13 @@ object DevLoader {
         return bundle.takeIf { it.exists() && it.length() > 0 }
     }
 
-    /** The downloaded bundle manifest, or null to use the shipped one. */
     fun readBundleManifest(): String? {
         if (customLoadUrl == null) return null
         return manifest.takeIf { it.exists() }?.readText()
     }
 
-    /** Scripts to run before the bundle, in name order. */
     fun preloads(): List<File> = preloadsDir.walk().filter { it.isFile }.sorted().toList()
 
-    /** Extra recovery options for developers. */
     val recoveryOptions: List<Pair<String, () -> Unit>> = listOf(
         "Delete Downloaded Bundle" to {
             if (bundle.exists()) bundle.delete()
@@ -106,10 +93,6 @@ object DevLoader {
         },
     )
 
-    /**
-     * Trigger a download. If [userInitiated] is true (retry from the error dialog), the timeout
-     * is disabled and a success dialog is shown on the next available activity.
-     */
     fun downloadScript(userInitiated: Boolean = false, showDialog: Boolean = true): Job = scope.launch {
         try {
             val custom = customLoadUrl ?: return@launch
@@ -118,8 +101,13 @@ object DevLoader {
             val result = httpClient.getWithETag(
                 url = custom.url,
                 etag = if (etag.exists() && bundle.exists()) etag.readText() else null,
-                timeoutMillis = if (userInitiated) null
-                else if (bundle.exists()) TIMEOUT_CACHED.inWholeMilliseconds else TIMEOUT.inWholeMilliseconds,
+                timeoutMillis = if (userInitiated) {
+                    null
+                } else if (bundle.exists()) {
+                    TIMEOUT_CACHED.inWholeMilliseconds
+                } else {
+                    TIMEOUT.inWholeMilliseconds
+                },
             )
 
             when (result) {
@@ -166,7 +154,10 @@ object DevLoader {
             AlertDialog.Builder(activity)
                 .setTitle("HueCord Update Downloaded")
                 .setMessage("A reload is required for changes to take effect.")
-                .setPositiveButton("Reload") { d, _ -> reloadApp(); d.dismiss() }
+                .setPositiveButton("Reload") { d, _ ->
+                    reloadApp()
+                    d.dismiss()
+                }
                 .setNegativeButton("Later") { d, _ -> d.dismiss() }
                 .show()
         }
@@ -177,7 +168,10 @@ object DevLoader {
             AlertDialog.Builder(activity)
                 .setTitle("HueCord Update Successful")
                 .setMessage("A reload is required for changes to take effect.")
-                .setPositiveButton("Reload") { d, _ -> reloadApp(); d.dismiss() }
+                .setPositiveButton("Reload") { d, _ ->
+                    reloadApp()
+                    d.dismiss()
+                }
                 .setNegativeButton("Later") { d, _ -> d.dismiss() }
                 .show()
         }
@@ -192,7 +186,7 @@ object DevLoader {
                     Unable to download the development bundle.
 
                     Error: ${e.message ?: e.stackTraceToString()}
-                    """.trimIndent()
+                    """.trimIndent(),
                 )
                 .setNegativeButton("Dismiss") { d, _ -> d.dismiss() }
                 .setPositiveButton("Retry Update") { d, _ ->
@@ -200,16 +194,15 @@ object DevLoader {
                     Toast.makeText(activity, "Retrying download in background...", Toast.LENGTH_SHORT).show()
                     d.dismiss()
                 }
-                .setNeutralButton("Recovery") { d, _ -> showRecoveryAlert(activity); d.dismiss() }
+                .setNeutralButton("Recovery") { d, _ ->
+                    showRecoveryAlert(activity)
+                    d.dismiss()
+                }
                 .show()
         }
     }
 }
 
-/**
- * Wires [DevLoader] into the lifecycle. Loads the loader config, then kicks off the first download
- * once the target [android.content.Context] is available.
- */
 val devLoader by tweak {
     DevLoader.init(appInfo.dataDir)
 

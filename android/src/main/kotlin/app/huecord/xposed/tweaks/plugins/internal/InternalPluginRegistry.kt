@@ -35,7 +35,6 @@ private fun internalPlugin(
     return PluginFactory(manifest.withReservedDependencies(), flags, defaultSource = defaultSource) { builder }
 }
 
-/** Registers a "stub" (to be updated) internal plugin. */
 internal fun stubPlugin(
     manifest: PluginManifest,
     source: PluginSource,
@@ -47,10 +46,6 @@ internal fun stubPlugin(
     return internalPlugin(manifest, flags, source, block)
 }
 
-/**
- * Injects the reserved dependencies ([RESERVED_DEPENDENCY_IDS]) at the ANY range,
- * to match requirements for all plugins (internal & external).
- */
 private fun PluginManifest.withReservedDependencies(): PluginManifest {
     if (id in RESERVED_DEPENDENCY_IDS) return this
     val missing = RESERVED_DEPENDENCY_IDS - dependencies.keys
@@ -62,17 +57,13 @@ internal val internalPlugins: List<PluginFactory> by lazy {
     listOf(apiProviderPlugin, discordProviderPlugin, recoveryPlugin, noTrackPlugin, preventOtaUpdatesPlugin)
 }
 
-/** Native internal plugins and bundled (JS-only) ones from [bundleManifest]. */
 internal val allInternalPlugins: List<PluginFactory> by lazy {
     internalPlugins + bundledPlugins(bundleManifest)
-        // Not an existing internal plugin
         .filterNot { b -> internalPlugins.any { it.manifest.id == b.manifest.id } }
 }
 
-/** Internal plugin with [id], stubs included. */
 internal fun internalPluginOf(id: String): PluginFactory? = allInternalPlugins.find { it.manifest.id == id }
 
-/** Defaults sources to record, skipping plugins that already have provenance. */
 internal fun defaultSourcesToSeed(
     internals: Collection<PluginFactory>,
     existing: Map<String, PluginSource>,
@@ -83,10 +74,6 @@ internal fun defaultSourcesToSeed(
     }
 }
 
-/**
- * IDs of internal plugins replaced by an installed copy on disk.
- * **Only internals with provenance can be replaced.**
- */
 internal fun shadowedInternalIds(
     internals: Collection<PluginFactory>,
     sources: Map<String, PluginSource>,

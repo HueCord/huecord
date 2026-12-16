@@ -1,13 +1,13 @@
 package app.huecord.core
 
+import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import okio.Path.Companion.toPath
-import okio.fakefilesystem.FakeFileSystem
 
 class FilesTest {
     private val fs = FakeFileSystem()

@@ -22,7 +22,6 @@ export default function hermesSwcPlugin(): RolldownPlugin {
                         },
                     },
                     env: {
-                        // https://github.com/facebook/hermes/blob/main/doc/Features.md
                         targets: 'fully supports es6',
                         include: [
                             'transform-arrow-functions',
@@ -33,8 +32,6 @@ export default function hermesSwcPlugin(): RolldownPlugin {
                             'transform-named-capturing-groups-regex',
                         ],
                         exclude: [
-                            // Async functions are supported, only async arrow functions aren't
-                            // Source: https://github.com/facebook/hermes/issues/1395
                             'transform-async-to-generator',
                             'transform-exponentiation-operator',
                             'transform-logical-assignment-operators',

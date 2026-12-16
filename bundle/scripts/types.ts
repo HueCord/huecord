@@ -23,14 +23,12 @@ import {
 import { verifyImportMaps } from './typegen/verification'
 import type { GeneratedEntry } from './typegen/shared'
 
-/** Ambient declarations consumers get from the public root. Not a library module. */
 const ConsumerGlobals: GeneratedEntry = {
     entry: 'globals',
     path: Paths.consumerGlobals,
     declaration: Exports.globals,
 }
 
-/** Generates the types package into the output directory. */
 export default async function buildTypes(log = true): Promise<void> {
     const start = performance.now()
 
@@ -47,12 +45,10 @@ export default async function buildTypes(log = true): Promise<void> {
                 chalk.gray(`🔌 ${entry} -> ${TypesPackageName}/${entry}`),
             )
 
-        // Merged modules need additional files to be written
         for (const { path, source } of libraries) {
             if (source) await writeFile(path, source)
         }
 
-        // Emit declarations together so there aren't conflicting duplicate chunks which consumers would have to consume.
         const defaultExports = await emitDeclarations(libraries, [
             ConsumerGlobals,
             ...PluginTypes,
@@ -90,7 +86,6 @@ export default async function buildTypes(log = true): Promise<void> {
         for (const { file, value } of jsonAssets)
             await writeJson(join(Paths.output, file), value)
 
-        // Make dist/types directly publishable
         await writeJson(
             join(Paths.output, Exports.manifest),
             typesPackageManifest(jsonAssets.map(({ file }) => file)),
@@ -115,7 +110,6 @@ export default async function buildTypes(log = true): Promise<void> {
     }
 }
 
-/** Removes a generated directory, warning instead of throwing. */
 async function cleanup(dir: string, description: string): Promise<void> {
     try {
         if (await exists(dir)) {

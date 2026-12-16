@@ -2,7 +2,6 @@ package app.huecord.core
 
 enum class LogLevel { Verbose, Debug, Info, Warn, Error }
 
-// Android writes to logcat, iOS to NSLog.
 internal expect fun writeLog(level: LogLevel, tag: String, message: String, throwable: Throwable?)
 
 class Logger(private val namespace: String?) {
@@ -19,5 +18,4 @@ class Logger(private val namespace: String?) {
     }
 }
 
-/** Returns a [Logger] tagged with [namespace]. */
 fun logger(namespace: String): Logger = Logger(namespace)

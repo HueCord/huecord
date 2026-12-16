@@ -13,12 +13,10 @@ import manifest from './manifest.json'
 const MaxAttempts = 5
 const BaseRetryDelay = 1000
 
-// with exponential backoff
 async function updatePluginsWithRetries(ids: string[]) {
     let result = await updatePlugins(ids)
 
     for (let attempt = 1; attempt < MaxAttempts; attempt++) {
-        // Other codes are not transient
         const retryable = result.errors.filter(
             ({ error }) =>
                 isPluginSystemErrorPayload(error) &&
@@ -48,24 +46,23 @@ registerInternalPlugin(manifest, {
             text: 'Downloading and installing updates for Theme plugins...',
         })
 
-        updatePluginsWithRetries([manifest.id, apiManifest.id])
-            .then(result => {
-                if (!result.errors.length) return
+        updatePluginsWithRetries([manifest.id, apiManifest.id]).then(result => {
+            if (!result.errors.length) return
 
-                ToastActionCreators.open('HUECORD_THEMES_STUB_UPDATE_ERRORS', {
-                    text: `Errors occurred while updating plugins: ${result.errors
-                        .map(e => `${e.id}: ${messageOf(e.error)}`)
-                        .join('\n')}`,
-                    variant: 'critical',
-                })
-
-                for (const error of result.errors) {
-                    plugin.reportError(
-                        new Error(`Failed to update plugin ${error.id}`, {
-                            cause: error.error,
-                        }),
-                    )
-                }
+            ToastActionCreators.open('HUECORD_THEMES_STUB_UPDATE_ERRORS', {
+                text: `Errors occurred while updating plugins: ${result.errors
+                    .map(e => `${e.id}: ${messageOf(e.error)}`)
+                    .join('\n')}`,
+                variant: 'critical',
             })
+
+            for (const error of result.errors) {
+                plugin.reportError(
+                    new Error(`Failed to update plugin ${error.id}`, {
+                        cause: error.error,
+                    }),
+                )
+            }
+        })
     },
 })

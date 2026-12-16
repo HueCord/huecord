@@ -5,7 +5,6 @@ import type { AnyPlugin, InternalPluginMeta } from '.'
 export type PluginApiDecoratorStore<T extends 'PreInit' | 'Init' | 'Start'> =
     WeakMap<AnyPlugin, PluginApiDecorator<any, T>[]>
 
-// Plugins that always decorate the API of every other plugin.
 export const pApis = new Set<AnyPlugin>()
 
 export const pDecoratorsPreInit: PluginApiDecoratorStore<'PreInit'> =
@@ -33,7 +32,6 @@ export function decoratePluginApi(
     meta: InternalPluginMeta,
 ) {
     if (!pApis.has(plugin))
-        // Apply implicit API decorators from internal API plugins
         for (const dep of pApis) {
             const decorators = store.get(dep)
             if (decorators)

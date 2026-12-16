@@ -49,25 +49,17 @@ const ArrowSmallLeftIcon = getAssetIdByName('ArrowSmallLeftIcon', 'png')!
 
 const PlanConfirmAlertKey = 'repo-install-plan-confirm'
 
-/** Plan action with card info. */
 interface PlanItem extends PluginInstallConfirmItem {
     action: InstallPlanAction
 }
 
 export interface PluginPlanConfirmAlertProps {
-    /** Requested plugin IDs. */
     ids: string[]
-    /** Targets used for planning. */
     targets: Record<string, PlanTarget>
     plan: InstallPlan
-    /** Extra text under the summary. */
     note?: string
 }
 
-/**
- * Shows a plan for confirmation. Dependencies can be skipped or retargeted.
- * Resolves with the confirmed plan, or `null` when cancelled.
- */
 export async function showPluginPlanConfirmAlert(
     props: PluginPlanConfirmAlertProps,
 ): Promise<InstallPlan | null> {
@@ -89,13 +81,9 @@ export async function showPluginPlanConfirmAlert(
 
 interface PlanContextValue {
     items: PlanItem[]
-    /** Re-planning in progress. */
     busy: boolean
-    /** Item currently on the source page. */
     editing: PlanItem | undefined
-    /** Opens an item's page, or the list with `null`. */
     edit: (id: string | null) => void
-    /** Re-plans with a new target. */
     retarget: (id: string, target: PlanTarget) => void
     nameOf: (id: string) => string
 }
@@ -147,7 +135,6 @@ function PluginPlanConfirmAlert({
                     items: await describePlan(replanned),
                     targets: next,
                 })
-                // Dropped from the plan, eg. no version satisfies its dependents
                 if (!replanned.actions.some(a => a.id === id))
                     setEditingId(null)
             } catch (e) {
@@ -173,7 +160,6 @@ function PluginPlanConfirmAlert({
         [items, busy, editingId, retarget],
     )
 
-    // Requested plugins are targeted before planning
     const listed = useMemo(
         () =>
             items.map(item =>
@@ -235,10 +221,8 @@ function PluginPlanConfirmAlert({
     )
 }
 
-/** Picks the repository, channel, or version of the planned plugin being edited. */
 function PlanTargetPage() {
     const { editing, busy, edit, retarget, nameOf } = usePlan()
-    // Only rendered while editing
     const item = editing!
     const styles_ = useStyles()
     const { action } = item
@@ -287,7 +271,6 @@ function PlanTargetPage() {
     const channelCount = listing ? Object.keys(listing.channels).length : 0
     const versionCount = listing ? Object.keys(listing.versions).length : 0
 
-    // No pager, too little room in the dialog
     const tabItems = useMemo(
         () => [
             { id: 'channels', label: 'Channels', count: channelCount },
@@ -296,7 +279,6 @@ function PlanTargetPage() {
         [channelCount, versionCount],
     )
     const [tab, setTab] = useState(followsVersion ? 1 : 0)
-    // Keeps the tab when counts load
     const tabs = useSegmentedControlState({
         items: tabItems,
         pageWidth: 0,
@@ -305,7 +287,6 @@ function PlanTargetPage() {
         onPageChange: setTab,
     })
 
-    /** Retargets to {@link url}, keeping the followed ref when it's a candidate there. */
     async function retargetRepository(url: string) {
         if (busy) return
 
@@ -393,7 +374,6 @@ function PlanTargetPage() {
     )
 }
 
-/** Builds card items from plan actions and their listings. */
 async function describePlan(plan: InstallPlan): Promise<PlanItem[]> {
     const repos = await listRepos()
     const listings = new Map<string, Promise<RepoPluginListing[]>>()

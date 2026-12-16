@@ -32,10 +32,7 @@ export async function handleEnablePlugin(plugin: AnyPlugin) {
             range: plugin.manifest.dependencies?.[id]?.version ?? '*',
         }))
 
-        // Required deps can be uninstalled. Offer installing them back.
         showPluginMissingDependenciesAlert(plugin, deps, () => {
-            // Non-async because we can't show 2 dialogs at the same time, so we need for the PluginMissing to close first
-            // Then the ConfirmPlan dialog will open, and then the install will run after that.
             installPlugins(missing).then(async installed => {
                 if (installed) await handleEnablePlugin(plugin)
             })
@@ -52,15 +49,12 @@ export async function handleEnablePlugin(plugin: AnyPlugin) {
         try {
             await enablePluginInActiveSlot(plugin, true)
         } catch (e) {
-            // Requirements not satisfied by native, don't try to start
             showErrorToast(messageOf(e), 'ENABLE_ERROR')
             return
         }
 
         await runPluginLate(plugin).catch(noop)
 
-        // Dependents started while this was disabled aren't linked to this plugin.
-        // Only a restart will relink.
         const relinkable = getRelinkableDependents(plugin)
         if (relinkable.length)
             showPluginRelinkAlert(plugin, relinkable, async restart => {
@@ -94,7 +88,6 @@ export async function handleDisablePlugin(plugin: AnyPlugin) {
                 if (!keepRunning.has(dep.manifest.id))
                     return disablePluginInActiveSlot(dep).catch(noop)
 
-                // Restarts without this plugin, so it links one fewer dependency than before.
                 return runPluginLate(dep).catch(noop)
             }),
         )
@@ -102,7 +95,6 @@ export async function handleDisablePlugin(plugin: AnyPlugin) {
         const unused = getUnusedPluginDependencies(plugin)
         if (unused.length)
             showPluginUnusedDependenciesAlert(plugin, unused, async disable => {
-                // Dependents first. A kept dependent keeps its dependencies enabled.
                 for (const dep of unused)
                     if (
                         disable.has(dep.manifest.id) &&
@@ -117,7 +109,6 @@ export async function handleDisablePlugin(plugin: AnyPlugin) {
 
     const enabledRequired = required.filter(isPluginEnabledInActiveSlot)
 
-    // Required dependents will be disabled via cascade. Optionals can be restarted.
     if (enabledRequired.length || optionals.length)
         showPluginHasDependentsAlert(plugin, enabledRequired, optionals, action)
     else await action(new Set())

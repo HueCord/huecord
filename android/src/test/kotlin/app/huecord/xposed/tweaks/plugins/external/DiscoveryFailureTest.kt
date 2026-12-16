@@ -12,14 +12,9 @@ import java.io.File
 import java.nio.file.Files
 import kotlin.test.*
 
-/**
- * Unsatisfied/missing dependencies, cascades, cycles, and unparseable manifests must surface as [DiscoveryFailure]s
- * instead of vanishing and appearing in logs only.
- */
 class DiscoveryFailureTest {
     private val dataDir: File = Files.createTempDirectory("huecord-discovery-test").toFile()
 
-    /** The reserved dependencies, which every plugin below declares. */
     private val knownManifests = listOf(
         API_DEPENDENCY_ID to Version.parse("1.0.0"),
         DISCORD_DEPENDENCY_ID to Version.parse("0"),
@@ -60,17 +55,15 @@ class DiscoveryFailureTest {
 
     private fun discover() = discoverExternalPlugins(dataDir.absolutePath, knownManifests)
 
-    /** Discovery chains nothing, so what a plugin *may* link is the graph's answer until it is realized. */
     private fun ExternalDiscovery.satisfiedFor(id: String): Set<String> =
         PluginDependencyGraph(knownManifests + factories.associate { it.manifest.id to it.manifest })
             .satisfiedDependencies(id)
 
-    // Stub plugins are handled outside the Discovery flow and tested in StubPluginTest.
     @Test
     fun `installed copy of an internal plugin is ignored and does not replace its manifest`() {
         val internalId = "com.example.internal"
         val internals = knownManifests +
-                (internalId to PluginManifest(internalId, internalId, "", "", version = Version.parse("1.0.0")))
+            (internalId to PluginManifest(internalId, internalId, "", "", version = Version.parse("1.0.0")))
         writePlugin(internalId, version = "2.0.0")
         writePlugin("com.example.dependent", dependencies = "\"$internalId\": { \"version\": \">=2\" }")
 
@@ -78,7 +71,6 @@ class DiscoveryFailureTest {
 
         assertTrue(discovery.factories.none { it.manifest.id == internalId })
         assertTrue(internalId !in discovery.failures)
-        // The dependent resolves against the internal 1.0.0, not the ignored 2.0.0 copy.
         assertEquals(
             PluginErrorCodes.DEPENDENCY_UNSATISFIED,
             discovery.failures["com.example.dependent"]?.errors?.single()?.code,
@@ -110,7 +102,6 @@ class DiscoveryFailureTest {
         val error = failure.errors.single()
         assertEquals(PluginErrorCodes.DEPENDENCY_MISSING, error.code)
         assertTrue("missing dependency 'com.example.gone'" in error.message)
-        // Environmental failure: keeps the enabled flag, session-skip only.
         assertTrue(!failure.isPluginFault)
     }
 
@@ -193,7 +184,6 @@ class DiscoveryFailureTest {
 
         assertEquals(listOf("com.example.tolerant"), discovery.factories.map { it.manifest.id })
         assertTrue(discovery.failures.isEmpty())
-        // Absent, so nothing to chain.
         assertTrue("com.example.gone" !in discovery.satisfiedFor("com.example.tolerant"))
     }
 
@@ -212,7 +202,6 @@ class DiscoveryFailureTest {
             discovery.factories.map { it.manifest.id }.toSet(),
         )
         assertTrue(discovery.failures.isEmpty())
-        // Present but out of range, so it can never be chained.
         assertTrue("com.example.dep" !in discovery.satisfiedFor("com.example.tolerant"))
     }
 
@@ -266,7 +255,6 @@ class DiscoveryFailureTest {
         assertNotNull(failure)
         assertEquals(PluginErrorCodes.MANIFEST_INVALID, failure.errors.single().code)
         assertNull(failure.manifest)
-        // Own-fault failure: the boot pass disables the plugin.
         assertTrue(failure.isPluginFault)
     }
 
@@ -319,7 +307,6 @@ class DiscoveryFailureTest {
     @Test
     fun `discovery ignores dot-directories and cleans up orphaned temp dirs`() {
         writePlugin("com.example.ok")
-        // A crash-orphaned staged install: contains a valid manifest but must never be discovered.
         val orphan = File(externalPluginsRoot(dataDir.absolutePath), ".confirm-abc").apply { mkdirs() }
         File(orphan, "manifest.json").writeText(
             File(File(externalPluginsRoot(dataDir.absolutePath), "com.example.ok"), "manifest.json").readText(),

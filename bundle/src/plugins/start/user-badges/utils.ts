@@ -7,7 +7,6 @@ export type ElementVisitor = (
     element: AnyElement,
 ) => Record<string, any> | undefined
 
-/** Copies a rendered element tree, merging in the props the visitor returns. */
 export function mapElementTree(
     node: ReactNode,
     visit: ElementVisitor,
@@ -29,14 +28,12 @@ export function mapElementTree(
     const element = node as AnyElement
     const patch = visit(element)
 
-    // The visitor took over the subtree, so don't descend into it
     if (patch && 'children' in patch) return cloneElement(element, patch)
 
     const { children } = element.props
     const nextChildren =
         children === undefined ? children : mapElementTree(children, visit)
 
-    // Nothing below matched either, so hand back the very same element
     if (!patch && nextChildren === children) return node
 
     return cloneElement(
@@ -55,14 +52,6 @@ export type RenderPatch<P, C = void> = (
     context: C,
 ) => ReactNode
 
-/**
- * Creates and caches a component rendering `Component`, passing its output through `patch`.
- *
- * @param Component The component to wrap. Called directly, so its hooks belong to the wrapper.
- * @param patch The patch to apply to the rendered output. Must not call hooks.
- * @param useContext Provides whatever the patch needs from hooks. Always called, before the component renders.
- * @returns The wrapper component.
- */
 export function patchRender<P extends object, C = void>(
     Component: FC<P>,
     patch: RenderPatch<P, C>,

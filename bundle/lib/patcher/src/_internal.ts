@@ -19,7 +19,6 @@ export interface PatchedFunctionProxyState<
     Key extends PropertyKey = PropertyKey,
     Value extends UnknownFunction = UnknownFunction,
 > extends FunctionProxyState<Value> {
-    /** Must have a function valued property whose key is {@link key}. */
     readonly parent: Record<Key, Value>
     readonly key: Key
     before: HookNode<BeforeHook<Value>> | undefined
@@ -28,9 +27,7 @@ export interface PatchedFunctionProxyState<
 }
 
 export interface HookNode<Hook extends UnknownFunction = UnknownFunction> {
-    /** Checked so that hook node lists are not cleared if an unpatch function is called more than once. */
     unpatched: boolean
-    /** Can be undefined only in instances that are not in a hook node list. */
     hook: Hook | undefined
     priority: number
     prev: HookNode<Hook> | undefined
@@ -46,12 +43,9 @@ export interface InsteadHookNode<T extends UnknownFunction = UnknownFunction>
     next: InsteadHookNode<T> | undefined
 }
 
-/** @throws {TypeError} When `hookNode` is defined, its hook and that of all other hook nodes in its list must also be defined. */
 function applyHooks<T>(hookNode: HookNode<(arg: T) => T> | undefined, arg: T) {
     while (hookNode) {
-        // Save a reference to the next hook node in case the current hook calls unpatch.
         const { next, hook } = hookNode
-        // Indirectly call the hook so as to not give it access to its hook node.
         arg = hook!(arg)
         hookNode = next
     }
@@ -72,17 +66,10 @@ export const patchedFunctionProxyHandler = {
         if (instead === undefined)
             result = Reflect.apply(state.target, receiver, args)
         else
-            result = Reflect.apply(
-                // Call the instead hook directly, not through its proxy
-                instead.hook!,
-                receiver,
-                [
-                    args,
-                    instead.next === undefined
-                        ? state.target
-                        : instead.next.proxy,
-                ],
-            )
+            result = Reflect.apply(instead.hook!, receiver, [
+                args,
+                instead.next === undefined ? state.target : instead.next.proxy,
+            ])
 
         result = applyHooks(state.after, result)
 
@@ -102,7 +89,6 @@ export const patchedFunctionProxyHandler = {
             result = Reflect.construct(state.target, args, ctor)
         else
             result = Reflect.construct(
-                // Call the instead hook directly, not through its proxy
                 instead.hook!,
                 [
                     args,
@@ -147,11 +133,9 @@ interface PatchedFunctionProxyStateMap extends WeakMap<UnknownFunction, any> {
     ) => this
 }
 
-/** proxy -> state */
 export const patchedFunctionProxyStates: PatchedFunctionProxyStateMap =
     new WeakMap<UnknownFunction>()
 
-/** Creates a proxy target matching the `prototype` slot of `target`, as proxy invariants require. */
 export function createProxyTarget(target: UnknownFunction): any {
     const prototype =
         typeof target === 'function'
@@ -159,7 +143,6 @@ export function createProxyTarget(target: UnknownFunction): any {
             : undefined
 
     if (typeof target === 'function' && !prototype) {
-        // Bound functions have no prototype, but stay constructible
         try {
             Reflect.construct(Object, [], target as never)
             // biome-ignore lint/complexity/useArrowFunction: We need a function that has a constructor
@@ -187,7 +170,6 @@ export function createPatchedFunctionProxy<
     after: HookNode<AfterHook<Value>> | undefined,
 ): PatchedFunctionProxyState<Key, Value> {
     const state = createProxyTarget(target)
-    // The handler makes the proxy behave as state.target.
     const proxy: Value = new Proxy(state, patchedFunctionProxyHandler) as any
 
     state.proxy = proxy

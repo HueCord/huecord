@@ -1,36 +1,25 @@
-import type { PluginManifest, PluginVersion } from '@huecord/plugins/types'
+import type { PluginVersion } from '@huecord/plugins/types'
 
-/** Formats plugin version for display. */
 export const formatVersion = (version: PluginVersion) =>
     version.nums.join('.') + (version.label ? `-${version.label}` : '')
 
-/** Contributor parsed from a `Name <DISCORD_ID> (LINK "LABEL")` string. */
 export interface PluginContributor {
     name: string
-    /** Discord user IDs. */
     ids: string[]
-    /** Links with `https:`, `http:` or `mailto:` scheme. */
     links: PluginContributorLink[]
 }
 
-/** Contributor link with an optional display label. */
 export interface PluginContributorLink {
     url: string
     label?: string
 }
 
-/**
- * Contributor as written in `manifest.json`. Preferred over the legacy `Name <DISCORD_ID> (LINK "TITLE")` string,
- * which is still accepted.
- */
 export interface PluginContributorInput {
     name: string
-    /** Discord user ID. */
     id?: string
     links?: { url: string; title?: string }[]
 }
 
-/** Formats a contributor into the `Name <DISCORD_ID> (LINK "TITLE")` string form. Legacy strings pass through. */
 export function formatPluginContributor(
     contributor: PluginContributorInput | string,
 ): string {
@@ -47,14 +36,6 @@ export function formatPluginContributor(
 const ContributorEntryRegex =
     /^(?:<(\d{17,20})>|\(((?:https?:\/\/|mailto:)[^()\s]+)(?:\s+"([^"()]+)")?\))\s*/i
 
-/**
- * Parses a contributor string, such as {@link PluginManifest.author}.
- *
- * Format: `Name <DISCORD_ID_1> <DISCORD_ID_N> (LINK_1 "LABEL") (LINK_N)`.
- * Discord IDs and links are optional and repeatable, with IDs first.
- *
- * @returns The parsed contributor, or `null` when the string does not follow the format.
- */
 export function parsePluginContributor(
     contributor: string,
 ): PluginContributor | null {
@@ -87,6 +68,5 @@ export function parsePluginContributor(
     return { name, ids, links }
 }
 
-/** Returns the contributor's name, or the raw string when unparseable. */
 export const getPluginContributorName = (contributor: string) =>
     parsePluginContributor(contributor)?.name ?? contributor

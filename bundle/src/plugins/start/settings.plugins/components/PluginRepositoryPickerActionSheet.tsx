@@ -17,9 +17,7 @@ const { BottomSheet, TableRowGroup, TableRow, createStyles } = Design
 export interface PluginRepositoryPickerActionSheetProps {
     id: string
     name: string
-    /** Selected repository URL. */
     repo: string | null
-    /** Resolves `true` to select the picked repository. */
     onSelect: (offer: RepoOffer) => Promise<boolean> | boolean
 }
 
@@ -55,11 +53,9 @@ export default function PluginRepositoryPickerActionSheet({
                     ),
                 )
 
-                // Errors only matter on a manual refresh
                 if (refresh && errors.length)
                     showErrorToast(errors.join('\n'), 'REFRESH_ERROR')
 
-                // Names can change after a refresh
                 const names = new Map(
                     (await listRepos()).map(r => [r.url, r.name]),
                 )

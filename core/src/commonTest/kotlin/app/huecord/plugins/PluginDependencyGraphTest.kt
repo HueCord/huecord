@@ -8,26 +8,20 @@ import kotlin.test.assertTrue
 
 class PluginDependencyGraphTest {
 
-    private fun manifest(
-        id: String,
-        version: String = "1.0",
-        vararg dependencies: Pair<String, PluginDependency>,
-    ) = PluginManifest(
-        id = id,
-        name = id,
-        description = "",
-        author = "",
-        dependencies = dependencies.toMap(),
-        version = Version.parse(version),
-    )
+    private fun manifest(id: String, version: String = "1.0", vararg dependencies: Pair<String, PluginDependency>) =
+        PluginManifest(
+            id = id,
+            name = id,
+            description = "",
+            author = "",
+            dependencies = dependencies.toMap(),
+            version = Version.parse(version),
+        )
 
     private fun dep(range: String = "*", optional: Boolean = false) =
         PluginDependency(VersionRange.parse(range), optional)
 
-    private fun graphOf(vararg manifests: PluginManifest) =
-        PluginDependencyGraph(manifests.associateBy { it.id })
-
-    // region unsatisfiedOptionalDependencies
+    private fun graphOf(vararg manifests: PluginManifest) = PluginDependencyGraph(manifests.associateBy { it.id })
 
     @Test
     fun `an out-of-range optional dependency is unsatisfied`() {
@@ -63,13 +57,8 @@ class PluginDependencyGraphTest {
         )
 
         assertEquals(emptySet(), graph.unsatisfiedOptionalDependencies("a"))
-        // ...while the graph itself still knows they cannot be linked.
         assertEquals(PluginErrorCodes.DEPENDENCY_MISSING, graph.problem("a", "huecord.settings")?.code)
     }
-
-    // endregion
-
-    // region problem
 
     @Test
     fun `an absent dependency is missing`() {
@@ -107,10 +96,6 @@ class PluginDependencyGraphTest {
         assertNull(graph.problem("a", "b"), "a never asked for b")
     }
 
-    // endregion
-
-    // region satisfiedDependencies
-
     @Test
     fun `satisfied dependencies exclude the out-of-range, optional or not`() {
         val graph = graphOf(
@@ -132,10 +117,6 @@ class PluginDependencyGraphTest {
         assertEquals(setOf("ok", "okOptional"), graph.satisfiedDependencies("a"))
     }
 
-    // endregion
-
-    // region requiredDependents
-
     @Test
     fun `required dependents are transitive and exclude the root`() {
         val graph = graphOf(
@@ -153,7 +134,6 @@ class PluginDependencyGraphTest {
         val graph = graphOf(
             manifest("base"),
             manifest("optional", dependencies = arrayOf("base" to dep(optional = true))),
-            // Depends on the optional dependent, so it must not be pulled in transitively either.
             manifest("beyond", dependencies = arrayOf("optional" to dep())),
         )
 
@@ -171,10 +151,6 @@ class PluginDependencyGraphTest {
 
         assertEquals(setOf("ok"), graph.satisfiedOptionalDependents("base"))
     }
-
-    // endregion
-
-    // region loadOrder
 
     @Test
     fun `dependencies are ordered before dependents`() {
@@ -231,7 +207,6 @@ class PluginDependencyGraphTest {
             manifest("b", version = "1.0"),
         ).loadOrder()
 
-        // Both load; `a` does not have to wait for `b`, because it cannot link it.
         assertEquals(setOf("a", "b"), order.ordered.toSet())
         assertTrue(order.satisfied.getValue("a").isEmpty())
     }
@@ -239,7 +214,6 @@ class PluginDependencyGraphTest {
     @Test
     fun `load order satisfied excludes a dropped dependency`() {
         val order = graphOf(
-            // `dropper` is in range for `a`, but cannot load itself.
             manifest("dropper", dependencies = arrayOf("absent" to dep())),
             manifest("a", dependencies = arrayOf("dropper" to dep(optional = true))),
         ).loadOrder()
@@ -272,6 +246,4 @@ class PluginDependencyGraphTest {
         assertContentEquals(listOf("a"), order.ordered)
         assertTrue(order.cycles.isEmpty())
     }
-
-    // endregion
 }

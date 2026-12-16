@@ -4,13 +4,6 @@ import app.huecord.plugins.BundleManifest
 import app.huecord.plugins.pluginLog
 import app.huecord.xposed.tweaks.plugins.PluginFactory
 
-/**
- * Handles registration of internal JS-only (bundled) plugins. Registering them here makes the dependency graph complete.
- *
- * Native discovers external plugins and handles dependency resolution before JS starts, so without this,
- * it cannot tell an ID belonging to a bundled plugin from one that does not exist, which causes it to drop any
- * external plugin that depends on one.
- */
 internal fun bundledPlugins(bundleManifest: BundleManifest): List<PluginFactory> =
     bundleManifest.pluginManifests().mapNotNull { (entry, manifest) ->
         runCatching {

@@ -26,7 +26,6 @@ interface LinkHandler {
 
 const getStoreModuleId = (name: string) => lookupModule(withStoreName(name))[1]
 
-/** Opens the Discord profile sheet of a user. */
 export function openUserProfile(userId: string) {
     const [showUserProfileActionSheet] = lookupModule(
         withName<ShowUserProfileActionSheet>('showUserProfileActionSheet').and(
@@ -48,7 +47,6 @@ export function openUserProfile(userId: string) {
     else showErrorToast('Could not open user profile', 'OPEN_PROFILE_ERROR')
 }
 
-/** Opens a link through Discord's link handler, which confirms untrusted links. */
 export function openLink(href: string) {
     const open = () => Linking.openURL(href)
 

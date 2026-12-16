@@ -23,13 +23,9 @@ import type {
 import type { Filter, FilterResult } from './filters'
 
 export type LookupModulesOptions<
-    // TODO: Remove this along with returnNamespace
     ReturnNamespace extends boolean = boolean,
     Initialize extends boolean = boolean,
 > = RunFilterReturnExportsOptions<ReturnNamespace> & {
-    /**
-     * Whether to use cached lookup results.
-     */
     cached?: boolean
 } & If<
         Not<Initialize>,
@@ -37,11 +33,6 @@ export type LookupModulesOptions<
             initialize: false
         },
         {
-            /**
-             * Whether to initialize matching uninitialized modules.
-             *
-             * **This will initialize any modules that match the exportsless filter and may cause unintended side effects.**
-             */
             initialize?: true
         }
     >
@@ -60,7 +51,6 @@ type InitializedLookupFilterResult<
     F extends Filter,
     O extends LookupModulesOptions,
 > =
-    // TODO: Remove this along with returnNamespace
     O extends RunFilterReturnExportsOptions<true>
         ? MaybeDefaultExportMatched<FilterResult<F>>
         : FilterResult<F>
@@ -69,20 +59,6 @@ export const NotFoundResult: readonly [] = Object.freeze([])
 
 export type LookupNotFoundResult = typeof NotFoundResult
 
-/**
- * Lookup modules.
- *
- * @param filter The filter to use.
- * @param options The options to use for the lookup.
- * @returns A generator that yields the module exports that match the filter.
- *
- * @example
- * ```ts
- * const lookup = lookupModules(withProps('x'))
- * // Log all module exports that has exports.x
- * for (const [exports, id] of lookup) console.log(id, exports)
- * ```
- */
 export function lookupModules<F extends Filter>(
     filter: F,
 ): Generator<LookupModulesResult<F, object>, undefined>
@@ -107,7 +83,6 @@ export function* lookupModules(filter: Filter, options?: LookupModulesOptions) {
         const notInit = !(options?.initialize ?? true)
 
         const reg = getFilterMatches(filter.key)
-        // Return early if previous lookup was a full lookup and no modules were found
         if (reg === null) return
 
         if (reg) {
@@ -188,8 +163,6 @@ export function* lookupModules(filter: Filter, options?: LookupModulesOptions) {
             }
 
         if (includeUninit)
-            // Must snapshot because partial matches can cause modules that haven't been looped over to be initialized
-            // which would remove them from the Set
             for (const id of Array.from(mUninitialized)) {
                 // biome-ignore lint/complexity/useOptionalChain: Hot path should be optimized
                 if (cached && cached.has(id)) continue
@@ -197,7 +170,6 @@ export function* lookupModules(filter: Filter, options?: LookupModulesOptions) {
                 const flag = runFilter(
                     filter,
                     id,
-                    // Could be initialized by a previous partial match
                     getInitializedModuleExports(id),
                     options,
                 )
@@ -219,26 +191,11 @@ export function* lookupModules(filter: Filter, options?: LookupModulesOptions) {
             }
     }
 
-    // Cache if nothing was found in a full lookup
     if (notFound && includeAll) cacheFilterNotFound(filter.key)
     if (__BUILD_FLAG_DEBUG_MODULE_LOOKUPS__ && notFound)
         DEBUG_warnLookupNoMatch(filter.key)
 }
 
-/**
- * Lookup a module. Skipping creating a `Generator`.
- *
- * @see {@link lookupModules} for more documentation.
- *
- * @param filter The filter to use.
- * @param options The options to use for the lookup.
- * @returns The first module exports that match the filter.
- *
- * @example
- * ```ts
- * const [React, ReactModuleId] = lookupModule(withProps<typeof import('react')>('createElement'))
- * ```
- */
 export function lookupModule<F extends Filter>(
     filter: F,
 ): LookupModulesResult<F, object> | LookupNotFoundResult
@@ -260,7 +217,6 @@ export function lookupModule(filter: Filter, options?: LookupModulesOptions) {
         const notInit = !(options?.initialize ?? true)
 
         const reg = getFilterMatches(filter.key)
-        // Return early if previous lookup was a full lookup and no modules were found
         if (reg === null) return NotFoundResult
 
         if (reg)
@@ -323,12 +279,10 @@ export function lookupModule(filter: Filter, options?: LookupModulesOptions) {
             }
 
         if (includeUninit)
-            // See equivalent code in `lookupModules` for why this is snapshotted
             for (const id of [...mUninitialized]) {
                 const flag = runFilter(
                     filter,
                     id,
-                    // See equivalent code in `lookupModules` for why this isn't undefined
                     getInitializedModuleExports(id),
                     options,
                 )
@@ -348,7 +302,6 @@ export function lookupModule(filter: Filter, options?: LookupModulesOptions) {
             }
     }
 
-    // Cache if nothing was found in a full lookup
     if (includeAll) cacheFilterNotFound(filter.key)
     if (__BUILD_FLAG_DEBUG_MODULE_LOOKUPS__) DEBUG_warnLookupNoMatch(filter.key)
 
@@ -367,9 +320,6 @@ const __DEBUG_TRACER_IGNORE_LIST__ = __BUILD_FLAG_DEBUG_MODULE_LOOKUPS__
       )
     : []
 
-/**
- * Logs to the developer that a module was found, how it is found, and whether it was a cached result.
- */
 function DEBUG_logLookupMatched(
     key: string,
     flag: FilterResultFlag,
@@ -382,10 +332,6 @@ function DEBUG_logLookupMatched(
     )
 }
 
-/**
- * Warns the developer that no module was found for the given filter.
- * This is useful for debugging purposes, especially when using filters that are expected to match a module.
- */
 function DEBUG_warnLookupNoMatch(key: string) {
     const stack = getCurrentStack()
     for (const func of __DEBUG_TRACER_IGNORE_LIST__)

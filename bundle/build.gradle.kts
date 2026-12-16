@@ -5,10 +5,6 @@ plugins {
     base
 }
 
-/**
- * Runs Deno from `PATH` with a minimal environment, so the host environment can't change the output.
- * Fails unless Deno matches [denoVersion].
- */
 @CacheableTask
 abstract class DenoTask @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
     @get:Input
@@ -21,7 +17,6 @@ abstract class DenoTask @Inject constructor(private val exec: ExecOperations) : 
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sources: ConfigurableFileCollection
 
-    /** Stamps the bundle's version, so it's an input even though the sources may be unchanged. */
     @get:Input
     @get:Optional
     abstract val commit: Property<String>
@@ -53,7 +48,6 @@ abstract class DenoTask @Inject constructor(private val exec: ExecOperations) : 
     }
 
     companion object {
-        /** What Deno needs to find itself, its cache and a temp directory. */
         private val PASSTHROUGH_ENV = setOf(
             "PATH", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "SystemRoot",
             "XDG_CACHE_HOME", "DENO_DIR", "TMPDIR", "TEMP", "TMP",
@@ -82,24 +76,24 @@ val installDependencies = tasks.register<DenoTask>("installDependencies") {
     arguments = listOf("install", "--frozen") + cachedOnly
 }
 
-fun registerBundle(variant: String, dev: Boolean) = tasks.register<DenoTask>("assemble${variant.replaceFirstChar(Char::uppercase)}Bundle") {
-    group = "build"
-    description = "Builds the $variant Hermes bundle and its manifest."
-    dependsOn(installDependencies)
-    denoVersion = pinnedDenoVersion
-    workDir = layout.projectDirectory
-    sources.from(bundleSources)
-    commit = bundleCommit
-    outputDir = layout.buildDirectory.dir("bundle/$variant")
-    arguments = listOf("run", "--permission-set=build") + cachedOnly +
-        listOf("scripts/build.ts", "--reproducible", "--out", "build/bundle/$variant") +
-        (if (dev) listOf("--dev") else emptyList())
-}
+fun registerBundle(variant: String, dev: Boolean) =
+    tasks.register<DenoTask>("assemble${variant.replaceFirstChar(Char::uppercase)}Bundle") {
+        group = "build"
+        description = "Builds the $variant Hermes bundle and its manifest."
+        dependsOn(installDependencies)
+        denoVersion = pinnedDenoVersion
+        workDir = layout.projectDirectory
+        sources.from(bundleSources)
+        commit = bundleCommit
+        outputDir = layout.buildDirectory.dir("bundle/$variant")
+        arguments = listOf("run", "--permission-set=build") + cachedOnly +
+            listOf("scripts/build.ts", "--reproducible", "--out", "build/bundle/$variant") +
+            (if (dev) listOf("--dev") else emptyList())
+    }
 
 val assembleDebugBundle = registerBundle("debug", dev = true)
 val assembleReleaseBundle = registerBundle("release", dev = false)
 
-// Both builds regenerate dist/assets/generated.
 assembleReleaseBundle { mustRunAfter(assembleDebugBundle) }
 
 val testBundle = tasks.register<DenoTask>("testBundle") {

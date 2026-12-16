@@ -21,12 +21,6 @@ internal sealed class RepoState(val value: String) {
     class Error(val errorMessage: String) : RepoState("error")
 }
 
-/**
- * Repository management `huecord.plugins.repos.*` bridge methods.
- *
- * Auto-updates are triggered JS-side. JS can choose to refresh all repos, then check for updates and install them.
- * The native side only provides the repository list and cached indexes.
- */
 val pluginRepos by tweak {
     val dataDir = appInfo.dataDir
     RepoStore.ensureLoaded(pluginPaths(dataDir))
@@ -41,12 +35,6 @@ val pluginRepos by tweak {
         },
     )
 
-    /**
-     * `huecord.plugins.repos.list() -> Repo[]`
-     *
-     * The internal repository is always first, followed by user repositories in priority order.
-     * Display metadata comes from cached indexes.
-     */
     pluginSystemAsyncMethod("huecord.plugins.repos.list") {
         buildList {
             add(internalRepoJSPayload())
@@ -60,17 +48,12 @@ val pluginRepos by tweak {
                         "name" to index?.name,
                         "description" to index?.description,
                         "icon" to index?.icon,
-                    )
+                    ),
                 )
             }
         }
     }
 
-    /**
-     * `huecord.plugins.repos.set(config: Array<{ url, enabled? }>) -> null`
-     *
-     * Replaces the whole user repository list. Array order is priority order.
-     */
     pluginSystemAsyncMethod("huecord.plugins.repos.set") { args ->
         val config = args.firstOrNull() as? List<*>
             ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected a config array of { url, enabled }")
@@ -88,18 +71,15 @@ val pluginRepos by tweak {
         null
     }
 
-    /**
-     * `huecord.plugins.repos.refresh(url) -> Repo`
-     *
-     * Refreshes a repository's cached index. Failures won't modify existing cache and fails the bridge call.
-     */
     pluginSystemAsyncMethod("huecord.plugins.repos.refresh") { args ->
         val url = args.firstOrNull() as? String
             ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected a repository URL")
-        if (url == INTERNAL_REPO_URL) throw PluginSystemError(
-            PluginErrorCodes.NOT_ALLOWED,
-            "The internal repository cannot be refreshed"
-        )
+        if (url == INTERNAL_REPO_URL) {
+            throw PluginSystemError(
+                PluginErrorCodes.NOT_ALLOWED,
+                "The internal repository cannot be refreshed",
+            )
+        }
 
         emitRepoState(url, RepoState.Refreshing)
         val index = try {
@@ -121,21 +101,18 @@ val pluginRepos by tweak {
         )
     }
 
-    /**
-     * `huecord.plugins.repos.listPlugins(url) -> RepoPluginListing[]`
-     *
-     * Lists one repository's plugins from its cached index. Internal plugins are served with no artifacts.
-     */
     pluginSystemAsyncMethod("huecord.plugins.repos.listPlugins") { args ->
         val url = args.firstOrNull() as? String
             ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected a repository URL")
 
         if (url == INTERNAL_REPO_URL) return@pluginSystemAsyncMethod internalRepoPluginsJSPayload()
 
-        if (RepoStore.list().none { it.url == url }) throw PluginSystemError(
-            PluginErrorCodes.NOT_FOUND,
-            "Unknown repository: '$url'"
-        )
+        if (RepoStore.list().none { it.url == url }) {
+            throw PluginSystemError(
+                PluginErrorCodes.NOT_FOUND,
+                "Unknown repository: '$url'",
+            )
+        }
         val index = RepoStore.cachedIndex(url)
             ?: throw PluginSystemError(PluginErrorCodes.NOT_FOUND, "No cached index for '$url'; refresh it first")
 
@@ -167,7 +144,6 @@ val pluginRepos by tweak {
     }
 }
 
-/** Sorts versions newest first, unparsable ones last. */
 private fun Collection<String>.newestFirst(): List<String> =
     sortedWith(compareByDescending(nullsFirst()) { runCatching { Version.parse(it) }.getOrNull() })
 
@@ -180,11 +156,6 @@ internal fun internalRepoJSPayload(): Map<String, Any?> = mapOf(
     "icon" to null,
 )
 
-/**
- * The internal repository's plugin listing.
- *
- * Nothing is downloadable, entries exist so browsing and resolution can treat internals the same.
- */
 internal fun internalRepoPluginsJSPayload(): List<Map<String, Any?>> {
     fun entry(manifest: PluginManifest): Map<String, Any?> {
         val version = manifest.version.toString()

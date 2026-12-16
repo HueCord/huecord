@@ -13,25 +13,12 @@ import okio.Source
 import okio.buffer
 import okio.openZip
 
-/** Largest decompressed size of a plugin ZIP (1 GiB). */
 const val MAX_EXTRACTED_ZIP_BYTES: Long = 1L shl 30
 
 private const val COPY_CHUNK = 8 * 1024L
 
-/** An extracted and validated plugin ZIP that hasn't replaced the existing install yet. */
 class StagedPlugin(val dir: Path, val manifest: ExternalManifest)
 
-/**
- * Spools a plugin ZIP into `<dist>/<tmpName>.zip`, extracts it into `<dist>/<tmpName>/`, then parses
- * and validates its manifest.
- *
- * [writeZip] receives the spool sink, so the host can stream from a socket, a `content://` URI or a
- * byte array without core knowing how it got the bytes.
- *
- * The manifest is read from the ZIP's directory and validated *before* anything is extracted, which
- * is a security property rather than an optimisation. Extraction stops at [MAX_EXTRACTED_ZIP_BYTES]
- * decompressed bytes.
- */
 fun stagePluginZip(paths: PluginPaths, tmpName: String, writeZip: (BufferedSink) -> Unit): StagedPlugin {
     val fs = paths.fs
     fs.createDirectories(paths.dist)
@@ -52,10 +39,12 @@ fun stagePluginZip(paths: PluginPaths, tmpName: String, writeZip: (BufferedSink)
         }
 
         val manifestEntry = "/$MANIFEST_FILE".toPath()
-        if (zip.metadataOrNull(manifestEntry)?.isRegularFile != true) throw PluginSystemError(
-            PluginErrorCodes.INSTALL_INVALID_ZIP,
-            "Not a HueCord plugin ZIP: missing $MANIFEST_FILE",
-        )
+        if (zip.metadataOrNull(manifestEntry)?.isRegularFile != true) {
+            throw PluginSystemError(
+                PluginErrorCodes.INSTALL_INVALID_ZIP,
+                "Not a HueCord plugin ZIP: missing $MANIFEST_FILE",
+            )
+        }
 
         val manifest = try {
             HueCordJson.decodeFromString(
@@ -87,10 +76,12 @@ private fun extractInto(zip: FileSystem, tmp: Path, fs: FileSystem) {
         if (relative.isEmpty()) continue
 
         val out = (tmp / relative).normalized()
-        if (!out.toString().startsWith("$tmp${Path.DIRECTORY_SEPARATOR}")) throw PluginSystemError(
-            PluginErrorCodes.INSTALL_INVALID_ZIP,
-            "ZIP entry escapes the install directory: $relative",
-        )
+        if (!out.toString().startsWith("$tmp${Path.DIRECTORY_SEPARATOR}")) {
+            throw PluginSystemError(
+                PluginErrorCodes.INSTALL_INVALID_ZIP,
+                "ZIP entry escapes the install directory: $relative",
+            )
+        }
 
         if (zip.metadataOrNull(entry)?.isDirectory == true) {
             fs.createDirectories(out)
@@ -112,7 +103,6 @@ private fun extractInto(zip: FileSystem, tmp: Path, fs: FileSystem) {
     }
 }
 
-/** Copies [source], throwing once more than [budget] decompressed bytes have been read. */
 private fun BufferedSink.writeCapped(source: Source, budget: Long): Long {
     val buffer = Buffer()
     var total = 0L
@@ -136,11 +126,6 @@ private fun BufferedSink.writeCapped(source: Source, budget: Long): Long {
     return total
 }
 
-/**
- * Creates or replaces `<dist>/<id>/` with a staged plugin.
- *
- * The running session keeps running the code it already loaded. The new files take effect next boot.
- */
 fun applyStagedPlugin(paths: PluginPaths, staged: StagedPlugin): Path {
     val dest = paths.dist / staged.manifest.id
     paths.fs.deleteRecursively(dest, mustExist = false)
@@ -148,7 +133,6 @@ fun applyStagedPlugin(paths: PluginPaths, staged: StagedPlugin): Path {
     return dest
 }
 
-/** Deletes a staged directory that will never be applied. */
 fun discardStagedPlugin(paths: PluginPaths, staged: StagedPlugin) {
     runCatching { paths.fs.deleteRecursively(staged.dir, mustExist = false) }
 }

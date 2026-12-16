@@ -1,5 +1,3 @@
-// This should only be imported after start! Zustand imports React eagerly, our shim uses waitForModules.
-
 import { useCallback, useSyncExternalStore } from 'react'
 import { useStore } from 'zustand/react'
 import { PluginFlags } from './constants'
@@ -18,10 +16,6 @@ export function usePluginEnabled(plugin: AnyPlugin): boolean {
     return usePluginEnabledById(plugin.manifest.id)
 }
 
-/**
- * Differs from {@link usePluginEnabled} only during a defaults-only boot,
- * where the session runs on plugin defaults while the UI shows and edits the chosen slot.
- */
 export function usePluginEnabledInActiveSlot(plugin: AnyPlugin): boolean {
     const id = plugin.manifest.id
     return useStore(pluginStore, state =>
@@ -43,7 +37,6 @@ export function usePluginFlags(plugin: AnyPlugin): number {
     )
 }
 
-/** Subscribes to registered plugin IDs, in registration order. */
 export function usePluginIds(): string[] {
     return useStore(pluginStore, state => state.ids)
 }
@@ -68,7 +61,6 @@ export function useHasFlagPluginCount(flag: number): number {
     })
 }
 
-/** Subscribes to a plugin's install source, `undefined` for built-in plugins. */
 export function usePluginSource(
     plugin: AnyPlugin,
 ): PluginSource | null | undefined {

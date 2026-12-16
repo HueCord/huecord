@@ -4,14 +4,6 @@ import okio.BufferedSink
 import okio.BufferedSource
 import okio.IOException
 
-/**
- * Java's modified UTF-8, as written by `DataOutputStream.writeUTF`.
- *
- * It differs from standard UTF-8 in two places that matter here: `U+0000` is encoded as two bytes
- * so it never appears as a NUL in the stream, and characters outside the BMP are encoded as their
- * two surrogates rather than one four-byte sequence. The plugin states file is written in this
- * codec, so reading it with [BufferedSource.readUtf8] would corrupt a plugin id containing an emoji.
- */
 internal fun BufferedSink.writeModifiedUtf8(value: String) {
     var length = 0
     for (c in value) length += modifiedUtf8Size(c.code)
@@ -21,6 +13,7 @@ internal fun BufferedSink.writeModifiedUtf8(value: String) {
     for (c in value) {
         when (val code = c.code) {
             in 1..0x7F -> writeByte(code)
+
             in 0..0x7FF -> {
                 writeByte(0xC0 or (code shr 6))
                 writeByte(0x80 or (code and 0x3F))
@@ -35,7 +28,6 @@ internal fun BufferedSink.writeModifiedUtf8(value: String) {
     }
 }
 
-/** Reads a string written by [writeModifiedUtf8] or `DataOutputStream.writeUTF`. */
 internal fun BufferedSource.readModifiedUtf8(): String {
     val length = readShort().toInt() and 0xFFFF
     val bytes = readByteArray(length.toLong())

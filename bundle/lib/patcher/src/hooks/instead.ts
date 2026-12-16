@@ -73,44 +73,6 @@ function unpatchInstead<T extends UnknownFunction>(
     hookNode.next = undefined
 }
 
-/**
- * Instead hooks allow you to completely replace the original function with a new one, while still being able to call the original function if needed.
- *
- * ```js
- * import { instead } from '@huecord/patcher'
- *
- * const obj = {
- *     method: (a) => {
- *         console.log('Original method called with:', a)
- *         return 'original result'
- *     }
- * }
- *
- * instead(obj, 'method', ([a], original) => {
- *     console.log('Instead method called with:', a)
- *     // Call the original function if needed
- *     const originalResult = original('modified')
- *     console.log('Original method was called')
- *
- *     // Return a new value
- *     return 'new value'
- * })
- *
- * console.log(obj.method('test')) // 'new value'
- * // CONSOLE OUTPUT:
- * // Instead method called with: test
- * // Original method called with: modified
- * // Original method was called
- * // new value
- * ```
- *
- * @param parent The parent object containing the method to patch.
- * @param key The key of the method to patch.
- * @param hook The hook function to execute instead of the original method.
- * @param options Optional configuration including priority.
- *
- * @return A function to unpatch.
- */
 export function instead<
     Parent extends Record<Key, UnknownFunction>,
     Key extends keyof Parent,
@@ -132,7 +94,6 @@ export function instead<Key extends PropertyKey, Value extends UnknownFunction>(
     let state = patchedFunctionProxyStates.get(target)
 
     const hookNode = createProxyTarget(target)
-    // The handler makes the proxy behave as target.
     hookNode.proxy = new Proxy<any>(hookNode, insteadHookProxyHandler) as Value
     hookNode.target = target
     hookNode.unpatched = false
@@ -141,7 +102,6 @@ export function instead<Key extends PropertyKey, Value extends UnknownFunction>(
     hookNode.prev = undefined
 
     if (state?.parent === parent && state.key === key) {
-        // We already patched this function. Point to the actual target, not the proxy.
         hookNode.target = state.target
 
         let current = state.instead

@@ -1,5 +1,3 @@
-// Type definitions for things in this codebase ONLY!
-
 declare global {
     const __DEV__: boolean
     const __BUILD_DISCORD_SERVER_URL__: string | undefined
@@ -10,35 +8,9 @@ declare global {
     const __BUILD_COMMIT__: string
     const __BUILD_VERSION__: string
 
-    /**
-     * Whether to log promise rejections to the console.
-     */
     const __BUILD_FLAG_LOG_PROMISE_REJECTIONS__: boolean
-    /**
-     * Whether to debug module lookups.
-     *
-     * - Logs successful lookups.
-     * - Logs failed lookups with stack traces.
-     * - Logs partial matches (matches exportless, but not with-exports).
-     */
     const __BUILD_FLAG_DEBUG_MODULE_LOOKUPS__: boolean
-    /**
-     * Whether to debug lazy values.
-     *
-     * **This flag may break a lot of things depending on initialization timing. Use with caution.**
-     *
-     * - Immediately calls the signal to initialize proxified values.
-     * - Immediately calls the loader to initialize lazy object properties.
-     *
-     * - Warns if the values are nullish.
-     */
     const __BUILD_FLAG_DEBUG_LAZY_VALUES__: boolean
-    /**
-     * Whether to debug module waits.
-     *
-     * - Logs when a module is waited for.
-     * - Logs when a module is found.
-     */
     const __BUILD_FLAG_DEBUG_MODULE_WAITS__: boolean
 
     export interface ImportMeta {

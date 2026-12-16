@@ -31,13 +31,9 @@ interface PreInitPluginApiDiscordCommon {
     appStartPerformance: typeof import('@huecord/discord/common/app-start-performance')
     importTracker: typeof import('@huecord/discord/common/import-tracker')
     utils: typeof import('@huecord/discord/common/utils')
-    /** This API is available in and after the `init` phase. */
     constants: unknown
-    /** This API is available in and after the `init` phase. */
     flux: unknown
-    /** This API is available in and after the `init` phase. */
     logger: unknown
-    /** This API is available in and after the `init` phase. */
     tokens: unknown
 }
 

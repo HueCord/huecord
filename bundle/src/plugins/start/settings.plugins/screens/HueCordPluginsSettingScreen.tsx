@@ -56,10 +56,6 @@ export default function HueCordPluginsSettingScreen() {
     return <PluginsPage />
 }
 
-/**
- * The Plugins page. Without {@link match}, lists every installed plugin no other plugin claimed.
- * Dependents receive it with {@link match} as `pluginSettings.PluginsPage`, without the header button.
- */
 export function PluginsPage(props: Partial<PluginsPageProps>) {
     return (
         <LayerScope>
@@ -298,7 +294,6 @@ function Screen({ match, onBrowse }: Partial<PluginsPageProps>) {
         [],
     )
 
-    // Our settings, not on pages of other plugins
     useLayoutEffect(() => {
         if (!match)
             navigation.setOptions({
@@ -417,9 +412,7 @@ function Screen({ match, onBrowse }: Partial<PluginsPageProps>) {
                 ListHeaderComponent={ListHeader}
                 plugins={plugins}
             />
-            <BrowseFloatingActionButton
-                onBrowse={onBrowse}
-            />
+            <BrowseFloatingActionButton onBrowse={onBrowse} />
         </>
     )
 }

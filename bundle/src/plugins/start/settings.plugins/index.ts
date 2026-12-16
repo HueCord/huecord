@@ -32,7 +32,7 @@ export interface Storage {
     defaultRepoRestored?: boolean
 }
 
-const OUTDATED_THRESHOLD = 60 * 60 * 1000 // 1 hour
+const OUTDATED_THRESHOLD = 60 * 60 * 1000
 const AUTO_UPDATE_CHECK_DELAY = 10_000
 
 registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
@@ -130,7 +130,6 @@ function defaultRepoRestoreService(
 ) {
     if (!settings.defaultRepoRestored) addDefaultRepoIfNeeded()
     storage.subscribe((update, mode) => {
-        // If user cleared storage, restore the default repo if needed
         if (mode === JsonStorageUpdateMode.Load && !update.defaultRepoRestored)
             addDefaultRepoIfNeeded()
     })
@@ -150,5 +149,4 @@ const components: PluginSettingsComponents = {
         createElement(NavigatorHeaderWithIconModule.default, props),
 }
 
-// Exposed for the Advanced settings screen (auto-update toggle)
 export let api: PluginApi<{ jsonStorage: Storage }>

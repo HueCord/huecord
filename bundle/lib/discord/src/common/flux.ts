@@ -6,8 +6,6 @@ import type { DiscordModules } from '../types'
 
 const { relative, partial } = withDependencies
 
-// ../discord_common/js/packages/flux
-
 export const [Dispatcher, DispatcherModuleId] = lookupModule(
     withProps<DiscordModules.Flux.Dispatcher>('_interceptors').and(
         withDependencies([

@@ -11,14 +11,10 @@ export const PluginsDir = `${__dirname}/../src/plugins`
 
 interface BundleManifestPlugin {
     id: string
-    /** Cannot be turned off. Implies {@link enabledByDefault}. */
     essential?: true
-    /** On until the user says otherwise. */
     enabledByDefault?: true
     dependencies?: Record<string, { version?: string }>
-    /** Overrides the bundle version. Stubs only. */
     version?: string
-    // Metadata, stubs only. Native shows a restored stub before JS can fill these in.
     name?: string
     description?: string
     author?: string
@@ -140,7 +136,6 @@ export async function getInternalPluginManifests(
                     defaultSource &&
                     (defaultSource === true
                         ? {
-                              // stringEnv quotes values for build defines
                               repo: JSON.parse(
                                   stringEnv(
                                       'HUECORD_DEFAULT_PLUGIN_REPOSITORY_URL',

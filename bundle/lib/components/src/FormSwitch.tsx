@@ -3,9 +3,6 @@ import { View } from 'react-native'
 import { styles } from './_internal'
 import type { DiscordModules } from '@huecord/discord/types'
 
-/**
- * A switch component that is styled to match Discord's configuration
- */
 export default function FormSwitch(
     props: DiscordModules.Components.FormSwitchProps,
 ) {

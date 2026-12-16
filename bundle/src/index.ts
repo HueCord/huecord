@@ -5,8 +5,6 @@ import type { Metro } from '@huecord/modules/types'
 
 // @ts-expect-error
 globalThis.ErrorUtils = {
-    // RN JSI only requires these two properties:
-    // https://github.com/facebook/react-native/blob/802e1a7/packages/react-native/ReactCommon/cxxreact/ErrorUtils.h#L18-L19
     reportError: onError,
     reportFatalError: onError,
 }

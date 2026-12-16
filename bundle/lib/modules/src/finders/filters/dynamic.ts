@@ -5,90 +5,19 @@ import { createFilterGenerator } from './utils'
 import type { Metro } from '../../types'
 import type { Filter, FilterGenerator } from './utils'
 
-/** @internal This structure is not stable, and should only be referenced internally. */
 export interface ComparableDependencyMap
     extends Array<
         Metro.ModuleID | number | null | undefined | ComparableDependencyMap
     > {
-    // partial
     p?: boolean
-    // relative
     r?: number
-    // skip
     s?: number
-    // atLeast
     n?: number
-    // atMost
     x?: number
-    // unordered
     u?: boolean
-    // ordered
     o?: boolean
 }
 
-/**
- * Filter modules by their dependency map.
- *
- * @param deps The dependency map to check for, can be a sparse array or have `null` to be any dependency ("dynamic"). **Order and size matters!**
- *
- * To do proper fingerprinting for modules, three things can be tuned.
- *
- * Which slice of the dependency map is compared:
- * @see {@link withDependencies.skip} and {@link withDependencies.last} to move where comparison starts.
- *
- * How strictly the slice is matched:
- * @see {@link withDependencies.partial} to drop the exact length check.
- * @see {@link withDependencies.atLeast} and {@link withDependencies.atMost} to bound the dependency count.
- *
- * How entries are matched inside the slice:
- * @see {@link withDependencies.ordered} to allow gaps between entries.
- * @see {@link withDependencies.unordered} to also drop the order requirement.
- *
- * Individual entries can be compared relatively:
- * @see {@link withDependencies.relative} and {@link relative.within}.
- *
- * Time complexities on the helpers are per module, where `n` is the module's dependency count and `m` is the map's entry count.
- * A nested map costs the sum of its maps. A cold lookup runs the filter over every module in the scope.
- *
- * @example
- * ```ts
- * const { partial, relative } = withDependencies
- *
- * // Logger's module ID is 5
- * // It has 3 dependencies [4, ?, 2]
- *
- * const [Logger] = lookupModule(withDependencies([4, null, 2]))
- * // or
- * const [Logger] = lookupModule(withDependencies([4, , 2]))
- *
- * // Relative dependencies
- * const [Logger] = lookupModule(withDependencies([relative(-1), null, 2]))
- *
- * // Nested dependencies
- * // The last dependency (module ID 2) would need to have zero dependencies:
- * const [Logger] = lookupModule(withDependencies([4, null, []]))
- *
- * // Partial dependencies
- * // Module having these dependencies: [4, ...], [4, ..., ...], [4, ..., ..., ...], etc. would match:
- * const [SomeOtherModule] = lookupModule(withDependencies(partial([4])))
- *
- * // Deprecated: filters as dependencies
- * // Resolved once with lookupModule when this filter is built, then compared as module IDs
- * const [Module] = lookupModule(withDependencies([withProps('open'), 69]))
- *
- * // Resolve it yourself instead, so the moment it happens is yours to pick
- * const [, OpenId] = lookupModule(withProps('open'))
- * const [Module] = lookupModule(withDependencies([OpenId, 69]))
- * ```
- *
- * @example With filter helpers (preferred)
- * ```ts
- * const [Logger] = lookupModule(
- *   withProps('log')
- *     .withDependencies([4, null, 2]),
- * )
- * ```
- */
 const withDependencies_ = createFilterGenerator<Parameters<WithDependencies>>(
     ([deps], id) => depCompare(getModuleDependencies(id)!, deps, id, id),
     deps => `huecord.deps(${depGenFilterKey(deps)})`,
@@ -132,148 +61,38 @@ type WithDependencies = FilterGenerator<
     ordered: typeof ordered
 }
 
-/**
- * Compare the set without requiring it to reach the end of the dependency map.
- *
- * On its own this matches the **leading** dependencies. Can be used with {@link withDependencies.skip}.
- *
- * Order still matters. If you mark an index as dynamic, the same index must also be present during comparison to pass.
- *
- * Time complexity: `O(m)`.
- *
- * @param deps The dependency map to compare partially. This permanently modifies the array.
- * @returns The modified dependency map.
- *
- * @see {@link withDependencies.last} for the trailing counterpart.
- */
 function partial(deps: ComparableDependencyMap) {
     deps.p = true
     return deps
 }
 
-/**
- * Skip a number of dependencies before comparing positionally.
- *
- * Passing `Infinity` anchors the set to the end, matching the **last** `deps.length` dependencies.
- * Anything before them is unconstrained.
- *
- * Time complexity: `O(m)`.
- *
- * @param amount The amount of dependencies to skip from the start, or `Infinity` to anchor to the end.
- * @param deps The dependency map to skip in. This permanently modifies the array.
- * @returns The modified dependency map.
- *
- * @see {@link withDependencies.last} for the `Infinity` shorthand.
- */
 function skip(amount: number, deps: ComparableDependencyMap = []) {
     deps.s = amount
     return deps
 }
 
-/**
- * Match the **last** `deps.length` dependencies, leaving anything before them unconstrained.
- *
- * Shorthand for {@link withDependencies.skip} with `Infinity`.
- * Prefer this over leading comparisons when a module's trailing dependencies are the stable part of its fingerprint.
- *
- * Time complexity: `O(m)`.
- *
- * @param deps The dependency map to anchor to the end. This permanently modifies the array.
- * @returns The modified dependency map.
- *
- * @example
- * ```ts
- * const { last, relative } = withDependencies
- *
- * // Matches modules whose last three dependencies are [Any, module ID + 1, 2]
- * withDependencies(last([null, relative(1), 2]))
- * ```
- */
 function last(deps: ComparableDependencyMap = []) {
     deps.s = Infinity
     return deps
 }
 
-/**
- * Require the module to have at least `count` dependencies.
- *
- * This implies {@link withDependencies.partial}, as an exact length check would never pass alongside a bound.
- *
- * Time complexity: `O(1)`.
- *
- * @param count The minimum amount of dependencies.
- * @param deps The dependency map to bound. This permanently modifies the array.
- * @returns The modified dependency map.
- */
 function atLeast(count: number, deps: ComparableDependencyMap = []) {
     deps.n = count
     deps.p = true
     return deps
 }
 
-/**
- * Require the module to have at most `count` dependencies.
- *
- * This implies {@link withDependencies.partial}, as an exact length check would never pass alongside a bound.
- *
- * Time complexity: `O(1)`.
- *
- * @param count The maximum amount of dependencies.
- * @param deps The dependency map to bound. This permanently modifies the array.
- * @returns The modified dependency map.
- */
 function atMost(count: number, deps: ComparableDependencyMap = []) {
     deps.x = count
     deps.p = true
     return deps
 }
 
-/**
- * Compare the set in order, allowing any number of unrelated dependencies between the entries.
- *
- * Entries must appear in the given order. Gaps before, between and after them are unconstrained.
- * Dynamic (`null`) entries consume one dependency slot.
- *
- * Each entry takes the earliest dependency satisfying it. That is exact for subsequences,
- * so entries matching overlapping dependencies never cause a false negative.
- *
- * Time complexity: `O(n + m)`. The cursor only moves forward. Each dependency is visited at most once.
- *
- * @param deps The dependency map to compare as a subsequence. This permanently modifies the array.
- * @returns The modified dependency map.
- *
- * @see {@link withDependencies.unordered} to drop the order requirement too.
- *
- * @example
- * ```ts
- * const { ordered, relative } = withDependencies
- *
- * // Matches modules depending on module ID 4, then its own next module, in that order,
- * // with any number of other dependencies around them
- * withDependencies(ordered([4, relative(1)]))
- * ```
- */
 function ordered(deps: ComparableDependencyMap) {
     deps.o = true
     return deps
 }
 
-/**
- * Compare the set without caring about order or position, only that every dependency exists somewhere.
- *
- * Entries are matched independently, so two identical entries can both match the same dependency.
- * Dynamic (`null`) entries are meaningless here and are ignored.
- *
- * **This is much more expensive than positional comparison**, as every entry is compared against every dependency.
- * Bound it with {@link withDependencies.atLeast} or {@link withDependencies.atMost} where possible, as those are checked first.
- *
- * Time complexity: `O(n * m)`.
- *
- * @param deps The dependency map to compare unordered. This permanently modifies the array.
- * @returns The modified dependency map.
- *
- * @see {@link withDependencies.ordered} to keep the order requirement.
- */
 function unordered(deps: ComparableDependencyMap) {
     if (__DEV__)
         for (let i = 0; i < deps.length; i++)
@@ -287,21 +106,10 @@ const RelativeSignBit = 1 << 30
 const RelativeBit = 1 << 29
 const RelativeRootBit = 1 << 28
 const RelativeRangeBit = 1 << 27
-// Span occupies bits 20 to 26
 const RelativeSpanShift = 20
 const RelativeSpanMask = 0x7f
 const RelativeMagnitudeMask = (1 << RelativeSpanShift) - 1
 
-/**
- * Marks this dependency to compare relatively to the module ID being compared.
- *
- * Time complexity: `O(1)`.
- *
- * @param magnitude The relative magnitude to use when comparing module IDs. Positive values mean the dependency's module ID is greater than the module being compared, negative values mean it's less.
- * @param root Marks this dependency to compare relatively to the root (returning) module ID being compared. Useful for nested comparisons where you want to compare by the root module ID instead of the parent's module ID of the nested dependency.
- *
- * @see {@link relative.within} to accept a range of magnitudes.
- */
 function relative(magnitude: Metro.ModuleID, root?: boolean) {
     if (__DEV__ && Math.abs(magnitude) > RelativeMagnitudeMask)
         DEBUG_warnBadRelativeRange(
@@ -314,28 +122,6 @@ function relative(magnitude: Metro.ModuleID, root?: boolean) {
     return magnitude
 }
 
-/**
- * Marks this dependency to compare relatively to the module ID being compared, accepting any magnitude within the range.
- *
- * Use it when a sibling module can shift in the IDs between app versions.
- * Try to keep the range small and combine with exports-based filter.
- *
- * Time complexity: `O(1)`.
- *
- * @param min The smallest relative magnitude to accept.
- * @param max The largest relative magnitude to accept. Must share the sign of `min`.
- * @param root Marks this dependency to compare relatively to the root (returning) module ID being compared.
- *
- * @see {@link relative} for an exact magnitude.
- *
- * @example
- * ```ts
- * const { relative } = withDependencies
- *
- * // Second dependency is the module's own ID + 2, + 3, or + 4
- * withDependencies([null, relative.within(2, 4)])
- * ```
- */
 relative.within = (
     min: Metro.ModuleID,
     max: Metro.ModuleID,
@@ -374,34 +160,6 @@ relative.within = (
     return dep
 }
 
-/**
- * Marks this dependency to compare relatively to the module ID being compared, with an additional dependencies check.
- *
- * Time complexity: `O(1)` best, `O(m + 1)` worst.
- *
- * @param deps The dependency map to add the relative dependency to. This permanently modifies the array.
- * @param magnitude The relative magnitude to use when comparing module IDs. Positive values mean the dependency's module ID is greater than the module being compared, negative values mean it's less.
- * @param root Whether to use {@link relative.toRoot} instead of {@link relative}. Defaults to `false`.
- * @returns The modified dependency map.
- *
- * @see {@link withDependencies}
- * @see {@link relative}
- *
- * @example
- * ```ts
- * const { relative } = withDependencies
- *
- * // This filter will match modules having one dependency that is its module ID + 1
- * // And module ID + 1 would have exactly two dependencies: [Any, 2]
- * withDependencies(
- *   relative.withDependencies(
- *     [null, 2],
- *     1, // Always the next module to the one being compared
- *     true, // The module ID being compared matches the returning (root) module ID
- *   )
- * )
- * ```
- */
 relative.withDependencies = (
     deps: ComparableDependencyMap,
     magnitude: Metro.ModuleID,
@@ -411,12 +169,6 @@ relative.withDependencies = (
     return deps
 }
 
-/**
- * Warns the developer about a bad `withDependencies` filter using `undefined` in its comparisons.
- *
- * - `undefined` should only be used as a fallback to when a module ID can really not be found.
- * - Use `null` instead to indicate a dynamic dependency.
- */
 function DEBUG_warnBadWithDependenciesFilter(
     deps: ComparableDependencyMap,
     index: number,
@@ -427,9 +179,6 @@ function DEBUG_warnBadWithDependenciesFilter(
     )
 }
 
-/**
- * Warns the developer about a dynamic dependency in a `withDependencies.unordered` set, which matches anything and is therefore a no-op.
- */
 function DEBUG_warnBadUnorderedDependency(
     deps: ComparableDependencyMap,
     index: number,
@@ -440,9 +189,6 @@ function DEBUG_warnBadUnorderedDependency(
     )
 }
 
-/**
- * Warns the developer about a relative comparison that can never match.
- */
 function DEBUG_warnBadRelativeRange(reason: string) {
     nativeLoggingHook(
         `\u001b[33mBad withDependencies filter, ${reason}\n${getCurrentStack()}\u001b[0m`,
@@ -450,9 +196,6 @@ function DEBUG_warnBadRelativeRange(reason: string) {
     )
 }
 
-/**
- * Warns the developer about modifiers that contradict, are already implied by, or are silently ignored by the set being compared.
- */
 function DEBUG_warnBadDependencyModifiers(
     deps: ComparableDependencyMap,
     reason: string,
@@ -463,9 +206,6 @@ function DEBUG_warnBadDependencyModifiers(
     )
 }
 
-/**
- * Validates a dependency map and its nested sets, warning about mistakes that would otherwise silently never match.
- */
 function DEBUG_validateWithDependenciesFilter(deps: ComparableDependencyMap) {
     const { n: min, x: max, s: skip } = deps
 
@@ -482,16 +222,12 @@ function DEBUG_validateWithDependenciesFilter(deps: ComparableDependencyMap) {
             )
     }
 
-    // last() returns before the length check, so partial() can never affect it
     if (deps.p && skip === Infinity)
         DEBUG_warnBadDependencyModifiers(
             deps,
             'partial() does nothing alongside last(), the set is already anchored to the end',
         )
 
-    // The lowest dependency count the set itself can match.
-    // Unordered sets have no window, so they only ever constrain the count through bounds.
-    // Ordered sets consume one dependency per entry, including dynamic ones.
     const floor = deps.u
         ? 0
         : deps.o
@@ -517,7 +253,6 @@ function DEBUG_validateWithDependenciesFilter(deps: ComparableDependencyMap) {
     for (let i = 0; i < deps.length; i++) {
         const dep = deps[i]
 
-        // Warn about using undefined in deps, which is likely a mistake
         if (dep === undefined) DEBUG_warnBadWithDependenciesFilter(deps, i)
         else if (typeof dep === 'object' && dep !== null)
             DEBUG_validateWithDependenciesFilter(dep)
@@ -542,14 +277,12 @@ function depCompare(
     if (b.u) return depUnorderedCompare(a, b, root, parent)
     if (b.o) return depOrderedCompare(a, b, root, parent)
 
-    // Index in a where positional comparison starts
     let start = 0
     const skip = b.s
 
     if (skip === undefined) {
         if (b.p ? lenA < lenB : lenA !== lenB) return false
     } else if (skip === Infinity) {
-        // Anchor to the end, so everything before the last lenB dependencies is unconstrained
         start = lenA - lenB
         if (start < 0) return false
     } else {
@@ -563,13 +296,10 @@ function depCompare(
         if (__DEV__ && compare === undefined)
             DEBUG_warnBadWithDependenciesFilter(b, i)
 
-        // Skip dynamic
         if (compare == null) continue
 
         const id = a[start + i]
 
-        // Very rare case where a module dependency has an unused `null` dependency
-        // TODO: Probably a Metro/Discord bug?
         if (id === null) return false
 
         if (!depMatches(compare, id, root, parent)) return false
@@ -587,7 +317,6 @@ function depOrderedCompare(
     const lenA = a.length
     const lenB = b.length
 
-    // Cursor into a, only ever moving forward, so the walk is linear
     let cursor = 0
 
     for (let i = 0; i < lenB; i++) {
@@ -596,7 +325,6 @@ function depOrderedCompare(
         if (__DEV__ && compare === undefined)
             DEBUG_warnBadWithDependenciesFilter(b, i)
 
-        // Dynamic entries consume one dependency
         if (compare == null) {
             if (cursor >= lenA) return false
             cursor++
@@ -630,7 +358,6 @@ function depUnorderedCompare(
     for (let i = 0; i < b.length; i++) {
         const compare = b[i]
 
-        // Dynamic dependencies match anything, so they carry no meaning when unordered
         if (compare == null) continue
 
         let found = false
@@ -655,9 +382,7 @@ function depMatches(
     root: Metro.ModuleID,
     parent: Metro.ModuleID,
 ): boolean {
-    // Filter entries are resolved to module IDs when the filter is built, so only IDs and nested maps reach here
     if (typeof compare === 'object') {
-        // relative.withDependencies?
         if (compare.r && !depShallowCompare(compare.r, id, root, parent))
             return false
 
@@ -673,12 +398,10 @@ function depShallowCompare(
     root: Metro.ModuleID,
     parent: Metro.ModuleID,
 ) {
-    // relative?
     if (compare & RelativeBit) {
         const base = compare & RelativeRootBit ? root : parent
         const magnitude = depGetRelMagnitude(compare)
 
-        // relative.within?
         if (compare & RelativeRangeBit) {
             const from = base + magnitude
             const to = from + (magnitude < 0 ? -1 : 1) * depGetRelSpan(compare)
@@ -718,13 +441,11 @@ function depGenFilterKey(deps: ComparableDependencyMap): string {
 
         switch (typeof dep) {
             case 'function': {
-                // It's a filter function
                 const filter = dep as any
                 key += `${filter.key},`
                 break
             }
             case 'object': {
-                // It's a nested dependency array
                 const nested = dep as ComparableDependencyMap
                 key += `${depGenModifierKey(nested)}[${depGenFilterKey(nested)}],`
                 break
@@ -751,7 +472,6 @@ function depGenModifierKey(deps: ComparableDependencyMap): string {
     if (deps.n !== undefined) key += `>${deps.n}`
     if (deps.x !== undefined) key += `<${deps.x}`
     if (deps.s !== undefined) key += `s${deps.s === Infinity ? '*' : deps.s}`
-    // relative.withDependencies?
     if (deps.r) key += `${depGenRelativeKeyPart(deps.r)}:`
 
     return key

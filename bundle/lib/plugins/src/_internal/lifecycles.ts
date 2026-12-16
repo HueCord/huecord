@@ -47,7 +47,6 @@ import {
 import type { InitPluginApi, PluginApi, PreInitPluginApi } from '../types'
 import type { AnyPlugin, InternalPluginMeta } from './types'
 
-/** Handles plugin runtime error, logs diagnostics, and disables non-essential plugin if {@link critical}. */
 export async function handlePluginError(
     e: unknown,
     plugin: AnyPlugin,
@@ -145,7 +144,6 @@ function tryPreparePluginStart(plugin: AnyPlugin) {
     meta.apiLevel = PluginApiLevel.Start
 }
 
-/** Disables plugin in active slot, cascading stop and disable to dependents. */
 export async function disablePluginInActiveSlot(plugin: AnyPlugin) {
     if (!isPluginEnabledInActiveSlot(plugin))
         throw new Error(`Plugin "${plugin.manifest.id}" is not enabled`)
@@ -169,7 +167,6 @@ export async function disablePluginInActiveSlot(plugin: AnyPlugin) {
 
     await writePluginEnabledState(plugin, false, false)
 
-    // Native already disabled, so we just adopt it here.
     adoptSlotFlags(
         BootSlot,
         plugin.manifest.id,
@@ -177,7 +174,6 @@ export async function disablePluginInActiveSlot(plugin: AnyPlugin) {
     )
 }
 
-/** Enables plugin in active slot after ensuring required dependencies are enabled. */
 export async function enablePluginInActiveSlot(
     plugin: AnyPlugin,
     requiredByUser: boolean,
@@ -194,11 +190,9 @@ export async function enablePluginInActiveSlot(
 
     await writePluginEnabledState(plugin, true, requiredByUser)
 
-    // Native already enabled, so we just adopt it here.
     adoptPluginFlags(plugin, PluginFlags.Enabled)
 }
 
-/** Starts plugin and unresolved dependencies after initial boot sequence. */
 export async function runPluginLate(plugin: AnyPlugin) {
     if (isDefaultsOnlyBoot)
         throw new Error(
@@ -216,14 +210,12 @@ export async function runPluginLate(plugin: AnyPlugin) {
     computePendingNodes()
 
     for (const plugin of pListOrdered.filter(isPluginStopped)) {
-        // Native would write this after huecord.plugins.restart
         adoptPluginFlags(plugin, PluginFlags.StartedLate)
 
         await callPluginSystemMethod('huecord.plugins.restart', [
             plugin.manifest.id,
         ])
 
-        // Native starts over with a new scope, so its earlier errors are gone.
         getInternalPluginMeta(plugin).nativeErrors = Object.freeze([])
         pEmitter.emit('metadataUpdate', plugin)
 
@@ -252,7 +244,6 @@ export async function preInitPlugin(plugin: AnyPlugin) {
     const { lifecycles } = plugin
     const { promises, handleError } = getInternalPluginMeta(plugin)
 
-    // Store our own boolean since a plugin can report its own non-critical errors
     let failed = false
 
     try {
@@ -295,7 +286,6 @@ export async function initPlugin(plugin: AnyPlugin) {
     const { lifecycles } = plugin
     const { promises, handleError } = meta
 
-    // Store our own boolean since a plugin can report its own non-critical errors
     let failed = false
 
     try {
@@ -339,7 +329,6 @@ export async function startPlugin(plugin: AnyPlugin) {
     const { lifecycles } = plugin
     const { promises, handleError } = getInternalPluginMeta(plugin)
 
-    // Store our own boolean since a plugin can report its own non-critical errors
     let failed = false
 
     try {
@@ -364,16 +353,6 @@ export async function startPlugin(plugin: AnyPlugin) {
     }
 }
 
-/**
- * Stops running plugin, cascading stop to linked dependents and executing cleanups.
- *
- * Gated on the plugin *running*, which is neither "enabled" nor "started":
- * - enabled is a setup fact, and a plugin that was just disabled is still running — that is exactly when native asks.
- * - started is too narrow. A plugin that threw in `start` never gets {@link Status.Started}, yet it still holds
- *   whatever `preInit` and `init` left behind, and is the plugin that most needs tearing down.
- *
- * @param stopNative Pass `false` when native asked for the stop and will end its own half.
- */
 export async function stopPlugin(plugin: AnyPlugin, stopNative = true) {
     const {
         manifest: { id },
@@ -434,10 +413,8 @@ export async function stopPlugin(plugin: AnyPlugin, stopNative = true) {
     if (stopNative) await callPluginSystemMethod('huecord.plugins.stop', [id])
 }
 
-// Native is stopping a plugin and is waiting on us to stop the JS half , and to cascade.
 registerJSMethod('huecord.plugins.stopping', async (id: string) => {
     const plugin = pList.get(id)
-    // Native-only plugin, or one JS never started.
     if (!plugin || isPluginStopped(plugin)) return
 
     await stopPlugin(plugin, false)

@@ -30,10 +30,7 @@ import type { PluginApi } from '@huecord/plugins/types'
 const PluginsRequireReloadAlertKey = 'plugins-require-reload'
 const PluginsFailedToStartAlertKey = 'plugins-failed-to-start'
 
-/// SETTINGS ROUTES
-
 pEmitter.on('statusUpdate', plugin => {
-    // statusUpdate covers every phase, and only a started plugin registers its route
     if (!isPluginStarted(plugin)) return
 
     if (plugin.SettingsComponent) {
@@ -83,8 +80,6 @@ pEmitter.on('statusUpdate', plugin => {
     }
 })
 
-/// RELOAD REQUIRED ALERT
-
 function showPendingReloadAlertIfNeeded() {
     const plugins = [...pList.values()].filter(plugin =>
         isPluginPendingReload(plugin),
@@ -122,8 +117,6 @@ pEmitter.on('statusUpdate', plugin => {
         showErrorAlertIfNeeded()
 })
 
-/// PLUGIN INSTALL FEEDBACK
-
 const pluginInstallToastKeyFor = (id: string) => `HUECORD_PLUGIN_INSTALL:${id}`
 const PluginInstallFailedAlertKey = 'plugin-install-failed'
 const PluginInstallConfirmAlertKey = 'plugin-install-confirm'
@@ -147,7 +140,6 @@ pEmitter.on('install', result => {
     }
 
     if (result.pending) {
-        // Applied on disk only, the new version loads at next reload
         showInstallToast(
             `Updated ${pList.get(result.id)?.manifest.name || result.id} ${result.version}, reload to apply`,
             result.id,

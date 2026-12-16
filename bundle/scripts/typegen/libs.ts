@@ -28,7 +28,6 @@ import type {
     TrimLeadingDot,
 } from './shared'
 
-/** Declares every generated module and its property path on an API root. */
 export function getLibraries(): LibraryModule[] {
     return [
         library(assets, [
@@ -148,7 +147,6 @@ export function getLibraries(): LibraryModule[] {
             ['tree', 'utils.tree'],
             ['types', NoGlobal],
         ]),
-        // Defines the hidden root rather than hanging off it
         library(
             hidden,
             [],
@@ -160,12 +158,6 @@ export function getLibraries(): LibraryModule[] {
     ].flat()
 }
 
-/**
- * Converts library exports into generated modules.
- *
- * @param exports Public exports mapped under `huecord`.
- * @param internal Internal exports mapped under `huecord.hidden`.
- */
 function library<
     E extends Record<`.${string}`, { default?: string; types?: string }>,
 >(
@@ -179,7 +171,6 @@ function library<
     ]
 }
 
-/** Generates modules of one tier, collapsing merged exports into one module. */
 function libraryModule(
     pkg: { name: string; exports: Record<string, unknown> },
     exports: ExportBinding<string>[],

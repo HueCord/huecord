@@ -7,11 +7,6 @@ import android.content.Intent
 import android.util.Log
 import kotlin.system.exitProcess
 
-/**
- * Restart the host app by re-launching its main activity and killing the current process.
- *
- * Throws if the host package has no launcher activity.
- */
 fun reloadApp() {
     val app = AndroidAppHelper.currentApplication()
     val intent = app.packageManager.getLaunchIntentForPackage(app.packageName)
@@ -20,15 +15,6 @@ fun reloadApp() {
     exitProcess(0)
 }
 
-/**
- * Namespaced [android.util.Log] facade. Create an instance via [logger].
- *
- * ```kotlin
- * val log = logger("myTweak")
- * log.i { "hello $expensive" }
- * log.e(throwable) { "failed: $msg" }
- * ```
- */
 @Suppress("UNUSED")
 class Logger(@PublishedApi internal val namespace: String?) {
     @PublishedApi
@@ -51,5 +37,4 @@ class Logger(@PublishedApi internal val namespace: String?) {
     }
 }
 
-/** Returns a [Logger] tagged with [namespace]. */
 fun logger(namespace: String): Logger = Logger(namespace)

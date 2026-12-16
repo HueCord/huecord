@@ -4,21 +4,8 @@ import type { AnyFunction } from '@huecord/utils/types'
 
 const turboModuleProxy = globalThis.__turboModuleProxy
 
-/**
- * Backwards compatible way to get a native module. Throws an error if the module is not found.
- *
- * Use this as a replacement to `TurboModuleRegistry.getEnforcing()`.
- *
- * @see {@link https://github.com/facebook/react-native/blob/main/packages/react-native/Libraries/TurboModule/TurboModuleRegistry.js#L19-L39 React Native's source}
- *
- * @param name The name of the native module to get.
- */
 export function getNativeModule<T>(name: string): T | null {
-    const module =
-        // Non-bridgeless with TurboModules
-        turboModuleProxy?.(name) ??
-        // Bridgeless & legacy modules
-        nativeModuleProxy[name]
+    const module = turboModuleProxy?.(name) ?? nativeModuleProxy[name]
 
     if (module) return module as T
 
@@ -36,7 +23,9 @@ const nativeSyncCall = (payload: object) => {
 }
 
 const nativeAsyncCall = (payload: object) => {
-    const bridgeAsync = (globalThis as any)[Symbol.for('huecord.bridge.call.async')]
+    const bridgeAsync = (globalThis as any)[
+        Symbol.for('huecord.bridge.call.async')
+    ]
     if (bridgeAsync) return bridgeAsync(payload)
 
     const BridgePromise = getNativeModule<{
@@ -54,13 +43,6 @@ function makePayload(name: string, args: any[]): object {
     }
 }
 
-/**
- * Calls a method on the native module and returns a promise that resolves with the result.
- *
- * @param name The name of the native method to call.
- * @param args The arguments to pass to the native method.
- * @returns A promise that resolves with the result of the native method call.
- */
 export async function callNativeMethod<N extends MethodName>(
     name: N,
     args: MethodArgs<N>,
@@ -79,15 +61,6 @@ export async function callNativeMethod<N extends MethodName>(
     }
 }
 
-/**
- * Calls a method on the native module synchronously and returns the result.
- *
- * Only use synchronous methods when absolutely necessary, as they block JS execution until the native method returns.
- *
- * @param name The name of the native method to call.
- * @param args The arguments to pass to the native method.
- * @returns The result of the native method call.
- */
 export function callNativeMethodSync<N extends MethodName>(
     name: N,
     args: MethodArgs<N>,
@@ -104,9 +77,6 @@ export function callNativeMethodSync<N extends MethodName>(
     }
 }
 
-/**
- * Get the bridge information.
- */
 export function getBridgeInfo(): BridgeInfo | null {
     try {
         return callNativeMethodSync('huecord.info', [])
@@ -122,12 +92,6 @@ export function getBridgeInfo(): BridgeInfo | null {
 const CallableReturnNativeMethodName = 'huecord.__callableReturn' as const
 const CallableModuleName = 'HueCordBridge'
 
-/**
- * Registers a JS method that can be called from native code.
- *
- * @param name The name of the method to register.
- * @param method The method implementation.
- */
 export function registerJSMethod(name: string, method: AnyFunction) {
     if (__DEV__ && ExposedJSMethods[name])
         nativeLoggingHook(
@@ -166,7 +130,6 @@ RN$registerCallableModule(
                 const method = target[prop]
                 if (!method)
                     return () => {
-                        // Can't catch this native side, this will crash the app
                         throw new Error(`JS method not found: ${prop}`)
                     }
                 return method

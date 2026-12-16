@@ -81,7 +81,6 @@ export type AfterHook<T extends UnknownFunction = UnknownFunction> =
               >
         : never
 
-/** @see {@link https://github.com/microsoft/TypeScript/issues/32164#issuecomment-1146737709} */
 export type OverloadUnion<
     Overload extends UnknownFunction,
     PartialOverload = OmitOverloads<Overload>,
@@ -132,8 +131,7 @@ export type OverloadUnionCallableNewableInner<
     ? never
     : Overload extends Callable<infer CThis, infer CArgs, infer CReturn>
       ? Overload extends AbstractNewable<infer NArgs, infer NReturn>
-          ? // Detects infinite recursion caused by generic overloads.
-            Callable<CThis, CArgs, CReturn> &
+          ? Callable<CThis, CArgs, CReturn> &
                 ConcreteNewable<NArgs, NReturn> extends PreviousOverload
               ? PreviousOverload extends Callable<CThis, CArgs, CReturn> &
                     ConcreteNewable<NArgs, NReturn>
@@ -172,8 +170,7 @@ export type OverloadUnionCallableInner<
 > = PartialOverload extends Overload
     ? never
     : Overload extends Callable<infer This, infer Args, infer Return>
-      ? // Detects infinite recursion caused by generic overloads.
-        Callable<This, Args, Return> extends PreviousOverload
+      ? Callable<This, Args, Return> extends PreviousOverload
           ? PreviousOverload extends Callable<This, Args, Return>
               ? any
               : OverloadUnionCallable<
@@ -207,8 +204,7 @@ export type OverloadUnionNewableInner<
 > = PartialOverload extends Overload
     ? never
     : Overload extends AbstractNewable<infer Args, infer Return>
-      ? // Detects infinite recursion caused by generic overloads.
-        ConcreteNewable<Args, Return> extends PreviousOverload
+      ? ConcreteNewable<Args, Return> extends PreviousOverload
           ? PartialOverload extends ConcreteNewable<Args, Return>
               ? any
               : OverloadUnionNewable<

@@ -19,7 +19,6 @@ fun File.openFileGuarded() {
     if (!isFile) throw Error("Path is not a file: $path")
 }
 
-/** Requires the path to be inside the [parent] directory, or throws an [IllegalArgumentException]. */
 fun File.requireInside(parent: File, what: String, value: String) {
     require(canonicalPath.startsWith(parent.canonicalPath + File.separator)) {
         "$what escapes the directory: $value"
@@ -33,8 +32,12 @@ fun Context.versionName(): String {
 
 fun Context.versionCode(): Long {
     val pInfo = packageManager.getPackageInfo(packageName, 0)
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pInfo.longVersionCode
-    else @Suppress("DEPRECATION") pInfo.versionCode.toLong()
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        pInfo.longVersionCode
+    } else {
+        @Suppress("DEPRECATION")
+        pInfo.versionCode.toLong()
+    }
 }
 
 val HueCordJson: Json = Json { ignoreUnknownKeys = true }

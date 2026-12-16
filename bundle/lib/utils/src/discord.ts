@@ -16,35 +16,16 @@ const { last } = withDependencies
 
 const depsFilters: Record<string, Filter> = {}
 
-/**
- * Builds a dependency filter for an icon component.
- *
- * **349205+**:
- * `[_objectWithoutProperties, React, (ReactNative), ReactJsxRuntime, ReactCompiler, c, Tokens, Asset, BaseIconImage, (...Assets), ImportTracker]`
- *
- * **Assets are sorted by module ID, with `BaseIconImage` after the first one.**
- *
- * **Before**:
- * `[React, (ReactNative), ReactJsxRuntime, Tokens, (BaseIconImage), (...Assets), ImportTracker]`
- *
- * `ReactNative` is only present on components with multiple assets, and it sits right after `React`,
- * so everything from `ReactJsxRuntime` onwards is at a fixed distance from the end on both shapes.
- *
- * @param names The component name, then the asset names if the component has multiple assets.
- * @returns The filter, or `undefined` if any of the assets aren't registered yet.
- */
 function depsFilterFor(names: string[]) {
     const key = names.join(',')
     const cached = depsFilters[key]
     if (cached) return cached
 
-    // Components with multiple assets are named separately from their assets
     const assets = names.length > 1 ? names.slice(1) : names
     const mids: Metro.ModuleID[] = []
 
     for (const name of assets) {
         const mid = getAssetByName(name)?.moduleId
-        // Module ID can never be zero, so if it's falsy, it means the asset was not found.
         if (!mid) return
 
         mids.push(mid)
@@ -56,7 +37,6 @@ function depsFilterFor(names: string[]) {
         last([
             TokensModuleId,
             firstMid,
-            // BaseIconImage
             null,
             ...restMids,
             ImportTrackerModuleId,
@@ -77,51 +57,18 @@ export type WithGeneratedIconComponent = FilterGenerator<
     }>
 >
 
-/**
- * Filter by icon component name and asset names.
- *
- * @param names The component name, then the asset names if the component has multiple assets. *
- * @example
- * ```ts
- * const [CopyIconModule] = lookupModule(
- *   withGeneratedIconComponent('CopyIcon'),
- * )
- * if (CopyIconModule) {
- *   const { CopyIcon } = CopyIconModule
- *   // Use CopyIcon as a React component
- * }
- * ```
- * @example
- * ```ts
- * const [CircleXIconModule] = lookupModule(
- *   withGeneratedIconComponent(
- *     'CircleXIcon',
- *     'CircleXIcon-secondary',
- *     'CircleXIcon-primary',
- *   ),
- * )
- * ```
- */
 export const withGeneratedIconComponent = createFilterGenerator<
     Parameters<WithGeneratedIconComponent>
 >(
     (names, id, exports, initialized) => {
-        // Icon components always export their component, so unusable exports can never match
         if (initialized && isModuleExportBad(exports)) return false
 
         return depsFilterFor(names)?.(id, exports, initialized) ?? false
     },
-    names =>
-        `huecord.utils.discord.generatedIconComponent(${names.join(',')})`,
+    names => `huecord.utils.discord.generatedIconComponent(${names.join(',')})`,
     FilterScopes.Uninitialized | FilterScopes.Initialized,
 ) as WithGeneratedIconComponent
 
-/**
- * Looks up a generated icon component by its name and asset names.
- *
- * @param names The component name, then the asset names if the component has multiple assets.
- * @returns The icon component, or `undefined` if it could not be found.
- */
 export function lookupGeneratedIconComponent<N extends string>(
     ...names: [N, ...string[]]
 ) {

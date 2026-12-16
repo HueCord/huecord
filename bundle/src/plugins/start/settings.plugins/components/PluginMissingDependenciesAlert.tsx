@@ -9,7 +9,6 @@ export default function PluginMissingDependenciesAlert({
     action,
 }: {
     plugin: AnyPlugin
-    /** The missing required dependencies: id + the declared version range. */
     dependencies: { id: string; range: string }[]
     action: () => unknown
 }) {

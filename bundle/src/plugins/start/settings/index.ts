@@ -46,7 +46,6 @@ interface OverviewSettingsNode {
 
 type UseMemoHook = (args: any[], useMemo_: typeof useMemo) => any
 
-/** react/compiler-runtime, which React Compiler output memoizes with, instead of useMemo. */
 interface ReactCompilerRuntime {
     c(size: number): unknown[]
 }
@@ -61,7 +60,6 @@ type RefreshCallbackKey = KeyWithType<typeof sRefresher, () => void>
 
 let DEBUG_patchedNavigator = false
 
-/** @see {remountHookHarness} */
 let SettingHookHarness: MemoComponentModule['default'] | undefined
 
 const pluginSettings = registerInternalPlugin(manifest, {
@@ -104,12 +102,9 @@ const pluginSettings = registerInternalPlugin(manifest, {
 
 export default pluginSettings
 
-// #region Patches
-
 function patchSettingsNavigator(exports: MemoComponentModule) {
     const shouldRefresh = createRefreshTracker('navigator')
 
-    // useMemo(() => getSettingScreens(), [])
     instead(exports.default, 'type', (args, orig) => {
         useRefresherCallback('callNavigator')
 
@@ -150,21 +145,12 @@ function remountHookHarness(el: ReactElement<{ children?: ReactNode[] }>) {
 function patchSettingsOverviewScreen(exports: SettingsOverviewScreenModule) {
     const shouldRefresh = createRefreshTracker('overviewScreen')
 
-    // The node our sections were last added to, and the node with them added.
     let lastNode: OverviewSettingsNode | undefined
     let patchedNode: OverviewSettingsNode | undefined
 
     instead(exports, 'default', (args, orig) => {
         useRefresherCallback('callOverviewScreen')
 
-        /**
-         * SettingsOverviewScreen renders <SettingsOverviewScreen node={node} />, where node is getOverviewSettings():
-         *
-         * const hasPremiumSubscriptionToDisplay = useHasPremiumSubscriptionToDisplay()
-         * const node = useMemo(() =>
-         *   (...constructed sections array...),
-         * [hasPremiumSubscriptionToDisplay])
-         */
         const el = Reflect.apply(orig, undefined, args) as ReactElement<
             Record<string, unknown>
         > | null
@@ -177,8 +163,6 @@ function patchSettingsOverviewScreen(exports: SettingsOverviewScreenModule) {
 
         const [prop, node] = entry
 
-        // Our sections are added to a copy, so refreshing doesn't need Discord to recompute node.
-        // The list only updates if node changes identity.
         if (shouldRefresh() || lastNode !== node) {
             const sections = [...node.sections]
 
@@ -207,7 +191,6 @@ function findOverviewSettingsNode(
 function patchSearchableSettingsList() {
     const shouldRefresh = createRefreshTracker('navigator')
 
-    // Renders (and memoizes) the results of useSettingSearchResults
     instead(
         Renderer.SettingListRenderer.SearchableSettingsList,
         'type',
@@ -221,23 +204,11 @@ function patchSearchableSettingsList() {
 function patchUseSettingSearchResults(exports: UseSettingSearchResultsModule) {
     const shouldRefresh = createRefreshTracker('navigator')
 
-    // useMemo(() => getSettingSearchableTitles(), [])
     instead(exports, 'useSettingSearchResults', (args, orig) =>
         applyWithMemoRefresh(orig, args, shouldRefresh()),
     )
 }
 
-// #region Refreshing
-
-/**
- * Creates a tracker for a refresh ID, telling whether a refresh has been
- * requested since it was last called.
- *
- * Every patch needs its own tracker, as they all render (and therefore consume
- * refreshes) independently from each other.
- *
- * @param key The refresh ID to track.
- */
 function createRefreshTracker(key: RefreshIdKey) {
     let lastId = sRefresher[key]
 
@@ -250,11 +221,6 @@ function createRefreshTracker(key: RefreshIdKey) {
     }
 }
 
-/**
- * Registers the component's re-render function as a refresher callback for as long as it is mounted.
- *
- * @param key The callback to register as.
- */
 function useRefresherCallback(key: RefreshCallbackKey) {
     const reRender = useReRender()
 
@@ -267,23 +233,14 @@ function useRefresherCallback(key: RefreshCallbackKey) {
     }, [key, reRender])
 }
 
-/** Recomputes a memo. */
 const refreshMemo: UseMemoHook = (args, useMemo) => {
-    // Pass no dependency array
     args[1] = undefined
     return Reflect.apply(useMemo, undefined, args)
 }
 
-/**
- * Compiled code checks slots against this exact symbol, so it can't change without breaking already compiled code.
- *
- * @see {@link https://github.com/react/react/blob/v19.2.3/packages/shared/ReactSymbols.js#L43}
- */
 const MemoCacheSentinel = Symbol.for('react.memo_cache_sentinel')
 
-/** Recomputes every memo in a React Compiler cache. */
 const refreshMemoCache: UseMemoCacheHook = (args, c) => {
-    // Compiled code recomputes every slot holding the sentinel, and writes the result back to the cache
     const cache = Reflect.apply(c, undefined, args)
     cache.fill(MemoCacheSentinel)
     return cache
@@ -306,13 +263,6 @@ function getReactCompilerRuntime() {
     return CompilerRuntime
 }
 
-/**
- * Applies a component's render function (or a hook), refreshing the memos it creates if needed.
- *
- * @param fn The function to apply.
- * @param args The arguments to apply the function with.
- * @param refresh Whether the memos should be refreshed.
- */
 function applyWithMemoRefresh(
     fn: AnyFunction,
     args: unknown[],
@@ -322,7 +272,6 @@ function applyWithMemoRefresh(
 
     const unpatchUseMemo = instead(React, 'useMemo', refreshMemo)
 
-    // React Compiler output memoizes with c(size) instead of useMemo
     const runtime = getReactCompilerRuntime()
     const unpatchC = runtime ? instead(runtime, 'c', refreshMemoCache) : noop
 
@@ -334,11 +283,6 @@ function applyWithMemoRefresh(
     }
 }
 
-// #region Debug
-
-/**
- * Warns the developer about settings modules that were never patched.
- */
 function DEBUG_warnUnpatchedModules() {
     if (!DEBUG_patchedNavigator) DEBUG_warn('SettingsNavigator was not patched')
     if (!SettingHookHarness) DEBUG_warn('SettingHookHarness was not found')

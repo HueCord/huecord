@@ -2,15 +2,6 @@ import { getNativeModule } from '@huecord/modules/native'
 import { proxify } from '@huecord/utils/proxy'
 import type { DiscordNativeModules } from './types/native'
 
-/**
- * Naming conventions:
- * - Always use the most recent module name (if we can do it in a non-breaking way)
- * - If the module name starts with "Native", remove it
- * - If the module name starts with "RTN", remove it
- * - If the module name ends with "Module", include it
- * - If the module name ends with "Manager", include it
- */
-
 export let CacheModule: DiscordNativeModules.CacheModule = proxify(() => {
     const module = getNativeModule<typeof CacheModule>('NativeCacheModule')
 

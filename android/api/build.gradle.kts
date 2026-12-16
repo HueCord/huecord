@@ -41,7 +41,6 @@ dependencies {
     compileOnly(libs.kotlinx.coroutines.android)
 }
 
-// Forks publish to their own repository's packages.
 val githubRepository = providers.environmentVariable("GITHUB_REPOSITORY").getOrElse("HueCord/huecord")
 
 publishing {
@@ -76,7 +75,6 @@ publishing {
     }
 
     repositories {
-        // Credentials come from the `GitHubPackagesUsername` and `GitHubPackagesPassword` Gradle properties.
         maven {
             name = "GitHubPackages"
             url = uri("https://maven.pkg.github.com/$githubRepository")

@@ -2,6 +2,8 @@ package app.huecord.plugins.repos
 
 import app.huecord.plugins.PluginPaths
 import app.huecord.plugins.PluginSystemError
+import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -10,8 +12,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import okio.Path.Companion.toPath
-import okio.fakefilesystem.FakeFileSystem
 
 class RepoStoreTest {
     private val paths = PluginPaths(FakeFileSystem(), "/data".toPath())

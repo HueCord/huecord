@@ -6,12 +6,9 @@ import type {
     ViewProps,
 } from 'react-native'
 
-/// REACT NATIVE COMPONENTS
-
 declare module 'react' {
     namespace JSX {
         interface IntrinsicElements {
-            // TODO(PalmDevs): more intrinsic elements?
             RCTView: ViewProps
             RCTImage: ImageProps
             RCTScrollView: ScrollViewProps
@@ -20,16 +17,11 @@ declare module 'react' {
     }
 }
 
-/// HERMES
-
 declare global {
     function setTimeout(
         cb: (...args: unknown[]) => unknown,
         timeout?: number,
     ): number
-    /**
-     * Calls the garbage collector
-     */
     function gc(): void
 
     interface HermesInternalObject {
@@ -46,16 +38,9 @@ declare global {
     }
 }
 
-/// HERMES PROMISES
-
 declare global {
     interface Promise<T> {
-        /// PROMISE POLYFILLS FROM: https://github.com/then/promise
-        /// AND: https://github.com/facebook/hermes/blob/main/lib/InternalBytecode/01-Promise.js
         _h: 0 | 1 | 2
-        /**
-         * The resolved value of the promise, if it has been resolved.
-         */
         _j: any
     }
 
@@ -68,8 +53,6 @@ declare global {
         _m: HermesPromiseRejectionHandler
     }
 }
-
-/// REACT DEVTOOLS
 
 declare global {
     var __REACT_DEVTOOLS_GLOBAL_HOOK__: unknown | undefined
@@ -87,8 +70,6 @@ declare global {
         | undefined
 }
 
-/// METRO
-
 declare global {
     var __METRO_GLOBAL_PREFIX__: ''
 
@@ -97,8 +78,6 @@ declare global {
     var __c: Metro.ClearFn
     var __registerSegment: Metro.RegisterSegmentFn
 }
-
-/// REACT NATIVE
 
 declare global {
     var nativeModuleProxy: Record<string, unknown>

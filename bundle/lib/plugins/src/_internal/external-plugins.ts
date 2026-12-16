@@ -36,18 +36,10 @@ interface ExternalPlugin {
     essential?: boolean
     enabledByDefault?: boolean
     api?: boolean
-    /**
-     * Session-skipped plugin failing native boot discovery.
-     * Registered for UI visibility without executing during active session.
-     */
     failed?: boolean
-    /** Plugin provenance. Missing or `repo: null` means sideloaded. */
     source?: PluginSource | null
-    /** Uninstalling restores an internal plugin with the same ID. */
     hasStub?: boolean
-    /** Declared optional dependencies native sees installed at an incompatible version. */
     unsatisfiedOptionalDependencies?: string[]
-    /** Native boot and validation errors. */
     errors?: PluginSystemErrorPayload[]
 }
 
@@ -55,7 +47,6 @@ type PluginInstallResult =
     | { error: false; plugin: ExternalPlugin }
     | { error: PluginSystemErrorPayload }
 
-/** Registers a freshly installed plugin and reports it as installed. */
 function registerInstalledPlugin(plugin: ExternalPlugin) {
     try {
         registerExternalPlugin(plugin)
@@ -74,7 +65,6 @@ function registerInstalledPlugin(plugin: ExternalPlugin) {
     })
 }
 
-/** Registers native event listeners and imports native-discovered plugins. */
 export function registerExternalPlugins() {
     registerJSMethod(
         'huecord.plugins.events.pluginInstallResult',
@@ -84,7 +74,6 @@ export function registerExternalPlugins() {
                 return
             }
 
-            // Native dispatches fresh installs for new IDs only
             registerInstalledPlugin(result.plugin)
         },
     )
@@ -98,7 +87,6 @@ export function registerExternalPlugins() {
             id: string
             version: string
         }) {
-            // New version exists on disk only; running plugin continues until reload
             const plugin = pList.get(id)
             if (plugin) {
                 getInternalPluginMeta(plugin).pendingVersion = version
@@ -158,16 +146,12 @@ export function registerExternalPlugins() {
         try {
             const known = pList.get(external.manifest.id)
 
-            // JS internal plugins are already registered before we grab native descriptors
-            // so we only apply the descriptors instead of re-registering them.
             if (known) {
-                // If this is really an internal plugin and not a stub.
                 if (external.internal) {
                     applyNativeDescriptor(known, external)
                     continue
                 }
 
-                // This is a stub, so we'll just register it as if it were an external plugin and keep its existing flags.
                 unregisterPlugin(known, true)
             }
 
@@ -190,7 +174,6 @@ function applyNativeDescriptor(plugin: AnyPlugin, external: ExternalPlugin) {
             external.unsatisfiedOptionalDependencies,
         )
 
-    /** @see {@link PluginFlags.Failed} */
     if (external.failed) {
         addPluginFlags(plugin, PluginFlags.Failed)
         pPending.delete(plugin)
@@ -200,12 +183,10 @@ function applyNativeDescriptor(plugin: AnyPlugin, external: ExternalPlugin) {
         meta.nativeErrors = Object.freeze(external.errors)
 }
 
-/** Registers external plugin instance from native descriptor. */
 export function registerExternalPlugin(external: ExternalPlugin) {
     const { manifest, script, internal, essential, enabledByDefault, api } =
         external
 
-    // JS internal plugins data take priority
     if (internal && pList.has(manifest.id)) {
         applyNativeDescriptor(pList.get(manifest.id)!, external)
         return
@@ -231,7 +212,6 @@ export function registerExternalPlugin(external: ExternalPlugin) {
     return id
 }
 
-/** Updates update-hold state for plugin. */
 export async function setUpdatesPaused(plugin: AnyPlugin, paused: boolean) {
     const meta = getInternalPluginMeta(plugin)
     const newSource = await setPluginHeld(plugin.manifest.id, paused)
@@ -239,14 +219,7 @@ export async function setUpdatesPaused(plugin: AnyPlugin, paused: boolean) {
     pEmitter.emit('metadataUpdate', plugin)
 }
 
-/**
- * Uninstalls an external plugin, removing files, state, and runtime registration.
- * Uninstalling updates of a stub registers the restored stub like a fresh install.
- *
- * Optional dependents stopped by the disable cascade are restarted. Required dependents stay disabled.
- */
 export async function uninstallExternalPlugin(plugin: AnyPlugin) {
-    // Read before disabling, which would modify the list.
     const optionals = getLinkedOptionalDependents(plugin)
 
     if (isPluginEnabledInActiveSlot(plugin))
@@ -260,11 +233,9 @@ export async function uninstallExternalPlugin(plugin: AnyPlugin) {
     unregisterPlugin(plugin)
     if (restored) registerInstalledPlugin(restored)
 
-    // Restart optional dependents that were stopped by cascade.
     await Promise.all(optionals.map(dep => runPluginLate(dep).catch(noop)))
 }
 
-/** Resyncs plugin source metadata from native registry. */
 export async function resyncPluginSources() {
     const externals = await callPluginSystemMethod('huecord.plugins.list', [])
     if (!externals) return
@@ -279,7 +250,6 @@ export async function resyncPluginSources() {
     }
 }
 
-/** Submits user response to staged sideload installation prompt. */
 export function confirmInstallFile(
     token: string,
     accepted: boolean,
@@ -296,7 +266,6 @@ declare module '@huecord/modules/native' {
         'huecord.plugins.uninstall': [
             [string],
             {
-                /** Set if a stub has to be restored. */
                 restored: ExternalPlugin | null
             },
         ]

@@ -15,18 +15,14 @@ import type { ImportMap } from './shared'
 
 const TscBin = join('node_modules', '.bin', 'tsc')
 
-/** Generated check file and type assertions. */
 const CheckFile = 'check.ts'
 const CheckApiType = 'UnscopedPluginApi'
 const CheckApiModule = `@${TypesPackageScope}/plugins/types`
 
-/** Pattern matching line numbers in `tsc` diagnostics. */
 const CheckDiagnosticRegex = new RegExp(`${RegExp.escape(CheckFile)}\\((\\d+),`)
 
-/** Specifiers resolved within the types package or by Node. */
 const AuditIgnoredRegex = new RegExp(`^[.#]|^@${TypesPackageScope}/|^node:`)
 
-/** Leading package name including scope. */
 const PackageNameRegex = /^(?:@[^/]+\/[^/]+|[^/]+)/
 
 const CheckTsconfig = {
@@ -42,15 +38,11 @@ const CheckTsconfig = {
     include: [CheckFile],
 }
 
-/** Collector for imports the types package does not declare. */
 export interface SpecifierAudit {
-    /** Records undeclared imports found in a declaration. */
     scan(path: string, code: string): void
-    /** Warns about every undeclared import recorded so far. */
     report(): void
 }
 
-/** Audits declaration outputs for undeclared dependencies. */
 export function externalSpecifierAudit(): SpecifierAudit {
     const declared = new Set([
         ...TypesPackageDependencies,
@@ -87,11 +79,6 @@ export function externalSpecifierAudit(): SpecifierAudit {
     }
 }
 
-/**
- * Validates import maps against generated declarations using `tsc`.
- *
- * Emits and checks throwaway package asserting module types on `huecord`.
- */
 export async function verifyImportMaps(maps: ImportMap[]): Promise<void> {
     const { source, specifierAt } = renderImportMapCheck(maps)
 
@@ -122,13 +109,11 @@ export async function verifyImportMaps(maps: ImportMap[]): Promise<void> {
     )
 }
 
-/** Generated check source with specifiers indexed by line. */
 interface ImportMapCheck {
     source: string
     specifierAt: Map<number, string>
 }
 
-/** Renders assertions binding every mapped module to its property path. */
 function renderImportMapCheck(maps: ImportMap[]): ImportMapCheck {
     const root = resolve(Paths.output)
 

@@ -8,8 +8,6 @@ export default function shimAliases(dir: string): RolldownPlugin {
                 find: 'react/jsx-runtime',
                 replacement: `${dir}/react~jsx-runtime.ts`,
             },
-            // Do not move React to the top!
-            // If you do that, react/jsx-runtime would resolve to ${ShimsDir}/react.ts/jsx-runtime instead.
             {
                 find: 'react',
                 replacement: `${dir}/react.ts`,

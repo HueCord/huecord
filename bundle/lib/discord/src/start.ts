@@ -19,7 +19,6 @@ const unsubSRC = waitForModules(
                 sub()
             } catch {}
 
-        // We don't ever need to call this again
         sSubscriptions.clear()
 
         let { SETTING_RENDERER_CONFIG: ORIGINAL } = SettingRendererConfig

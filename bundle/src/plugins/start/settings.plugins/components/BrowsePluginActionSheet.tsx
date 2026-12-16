@@ -22,10 +22,6 @@ export interface BrowsePluginActionSheetProps {
     sheetKey: string
 }
 
-/**
- * Sheet for a plugin that isn't installed yet, opened from the Browse screen.
- * Picks the repository and channel or version to install.
- */
 export default function BrowsePluginActionSheet({
     entry,
     onInstall,

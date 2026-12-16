@@ -20,7 +20,6 @@ export default function PluginUninstallConfirmationAlert({
     action,
 }: {
     plugin: AnyPlugin
-    /** Plugins that will be disabled by uninstalling this plugin. */
     dependencies: AnyPlugin[]
     action: () => Promise<void>
 }) {
@@ -31,7 +30,6 @@ export default function PluginUninstallConfirmationAlert({
 
     const reloadPending =
         isPluginPendingReload(plugin) || isPluginPendingUpdate(plugin)
-    // Uninstalling updates restores the built-in version
     const updates = hasPluginStub(getInternalPluginMeta(plugin))
 
     return (

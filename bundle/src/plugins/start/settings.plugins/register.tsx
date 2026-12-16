@@ -15,5 +15,4 @@ registerSettingsItems({
     [Setting.HueCordPluginsUpdates]: HueCordPluginsUpdatesSetting,
 })
 
-// The settings plugin registers this section, and it always starts before us (we depend on it).
 addSettingsItemToSection('HUECORD', Setting.HueCordPlugins, 1)

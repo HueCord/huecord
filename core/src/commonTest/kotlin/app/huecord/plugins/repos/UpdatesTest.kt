@@ -62,7 +62,6 @@ class UpdatesTest {
         assertTrue(updates.isEmpty())
     }
 
-    /** `latest` points to 1.0.8, which requires a `discord` older than installed. */
     private fun incompatibleLatest() = repos(
         "com.example.app" to plugin(
             "1.0.8",

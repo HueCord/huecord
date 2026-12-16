@@ -1,6 +1,5 @@
 import { vi } from 'vitest'
 
-// Runs the real Metro runtime. Only native calls and build constants are fake.
 vi.mock('@huecord/modules/native', () => import('./mocks/native'))
 vi.mock('~constants', () => ({ FullVersion: 'test' }))
 
@@ -24,7 +23,6 @@ const { sInitialize, sInitializeAny, sRequire, sRequireAny } = await import(
 
 export type Factory = (module: { exports: any }) => void
 
-/** Registers an uninitialized module through Metro's `__d`. */
 export function defineModule(
     id: number,
     factory: Factory = () => {},
@@ -33,7 +31,6 @@ export function defineModule(
     globalThis.__d((_g, _r, _d, _a, module) => factory(module), id, deps)
 }
 
-/** Registers and initializes a module exporting `exports`. */
 export function define(id: number, exports: unknown, deps: number[] = []) {
     defineModule(
         id,
@@ -45,7 +42,6 @@ export function define(id: number, exports: unknown, deps: number[] = []) {
     return metroRequire(id)
 }
 
-/** Clears runtime, cache and log state between tests. */
 export function reset() {
     for (const key of Object.keys(cache.finds)) delete cache.finds[key]
     cache.blacklist.length = 0

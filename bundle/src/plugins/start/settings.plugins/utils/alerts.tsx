@@ -33,7 +33,6 @@ export function showPluginClearDataConfirmation(
     async function action() {
         try {
             await deleteStorageForPlugin(plugin)
-            // Trigger update for JSON storage
             await deleteJsonStorageForPlugin(plugin)
         } catch (e) {
             alert(getErrorStack(e))
@@ -54,7 +53,6 @@ export function showPluginUninstallConfirmation(
     const KEY = 'plugin-uninstall-confirmation'
 
     async function action() {
-        // Uninstalling also deletes data
         await uninstallExternalPlugin(plugin)
         callback()
     }
@@ -69,7 +67,6 @@ export function showPluginUninstallConfirmation(
     )
 }
 
-/** Enabled required dependents that disabling this plugin cascades transitively. */
 function getCascadeDisabledDependents(plugin: AnyPlugin) {
     const disabled = new Set<AnyPlugin>()
     if (!isPluginEnabledInActiveSlot(plugin)) return []
@@ -176,7 +173,6 @@ export function showPluginHasDependentsAlert(
     )
 }
 
-/** Offers disabling dependencies nothing else uses after this plugin is disabled. */
 export function showPluginUnusedDependenciesAlert(
     plugin: AnyPlugin,
     dependencies: AnyPlugin[],
@@ -206,7 +202,6 @@ export function showPluginUnusedDependenciesAlert(
     )
 }
 
-/** Offers restarting the running plugins that could not link this one when they started. */
 export function showPluginRelinkAlert(
     plugin: AnyPlugin,
     dependents: AnyPlugin[],

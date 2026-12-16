@@ -38,14 +38,12 @@ describe('namespaceOnly', () => {
             filter.scope(FilterScopes.Initialized)[NamespaceOnlyMark as never],
         ).toBe(true)
         expect(withProps('x')[NamespaceOnlyMark as never]).toBeUndefined()
-        // Composites aren't marked, the wrapper inside handles the default export
         expect(
             anyOf(filter, withProps('y'))[NamespaceOnlyMark as never],
         ).toBeUndefined()
     })
 
     test('skips the default export pass entirely', () => {
-        // The default export pass remembers modules without a default export, so it shows whether it ran
         define(50, { y: 1 })
 
         expect(
@@ -151,7 +149,6 @@ describe('skipDefault option', () => {
     test('does not hide default matches from later lookups without it', () => {
         define(50, { default: { x: 1 } })
 
-        // All-scoped filters cache when nothing is found
         const filter = withProps('x').scope(
             FilterScopes.All,
             FilterScopes.Initialized,

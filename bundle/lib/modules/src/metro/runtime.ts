@@ -1,10 +1,3 @@
-/**
- * A minimal implementation of Metro's runtime with little overhead.
- * Making initialization faster and use less resources.
- *
- * Also avoids cloning exports, allowing for patches to be applied directly without checking for clones.
- */
-
 import { callNativeMethodSync } from '@huecord/modules/native'
 import { getErrorStack } from '@huecord/utils/error'
 import { FullVersion } from '~constants'
@@ -30,7 +23,6 @@ export const global = globalThis
 export const metroRequire = (moduleId => {
     let mod = mList.get(moduleId)
 
-    // Module isn't registered yet, maybe it's in another segment that hasn't been loaded yet.
     if (!mod) mod = loadModuleFromSegment(moduleId)
     if (!mod) throw new Error(`Requiring unknown module: ${moduleId}`)
 
@@ -38,8 +30,6 @@ export const metroRequire = (moduleId => {
 
     if (flags & InitializedOrInitializing) return moduleObject!.exports
     if (flags & HasError) {
-        // Swallow the error and return an empty object, like what Metro does.
-        // throw mod.error
         return moduleObject!.exports
     }
 
@@ -58,7 +48,6 @@ export const metroRequire = (moduleId => {
 
         factory!()
     } catch (e) {
-        // Keep flags set while the factory ran
         mod.flags = (mod.flags & NotInitializedOrInitializingMask) | HasError
         mod.error = e
 
@@ -70,19 +59,10 @@ export const metroRequire = (moduleId => {
             nativeLoggingHook(msg, 2)
         }
 
-        // Some modifications can cause modules to fail by initializing them in the wrong order, we can't just blacklist them
-        // cacheBlacklistedModule(moduleId)
-
-        // So... it wasn't a great idea to throw, Discord has pushed a broken build that has some failing modules
-        // Vanilla Metro would swallow the error and just return an empty object as the exports..., insanity
-
         // // @ts-expect-error: Not documented, but used by React Native
-        // if (global.ErrorUtils) global.ErrorUtils.reportFatalError(e)
-        // else throw e
 
         mErrorChain.push([moduleId, e])
 
-        // Namespace from a cycle keeps the values read so far, like the exports did before
         const { exports } = moduleObject
         if (mod.flags & HasImportedAll && mod.importedAll !== exports)
             pinKeys(mod.importedAll, exports)
@@ -92,7 +72,6 @@ export const metroRequire = (moduleId => {
 
     mod.flags = (mod.flags & NotInitializedOrInitializingMask) | Initialized
 
-    // Namespace from a cycle only has the keys that existed then
     if (mod.flags & HasImportedAll && mod.importedAll !== moduleObject.exports)
         defineLiveKeys(mod.importedAll, moduleObject)
 
@@ -103,7 +82,6 @@ export const metroRequire = (moduleId => {
 
 global.__r = metroRequire
 
-// Uncached, so late patches on default reach callers reading at each use
 export const metroImportDefault: Metro.RequireFn = moduleId => {
     const exports = metroRequire(moduleId)
     return exports?.__esModule ? exports.default : exports
@@ -119,7 +97,6 @@ export const metroImportAll: Metro.RequireFn = moduleId => {
 
     if (exports?.__esModule) return (mod.importedAll = exports)
 
-    // Copy like Metro, but with live reads so patches on exports still reach the namespace
     const module = mod.module!
     const namespace = {}
     defineLiveKeys(namespace, module)
@@ -141,7 +118,6 @@ function defineLiveKeys(namespace: object, module: Metro.Module) {
             liveProperty(namespace, key, () => module.exports?.[key])
 }
 
-/** Replaces live keys with the values in `exports`, keeping keys written on the namespace. */
 function pinKeys(namespace: object, exports: Metro.ModuleExports) {
     for (const key in exports)
         if (hasOwn.call(exports, key) && key !== 'default')
@@ -160,7 +136,6 @@ function liveProperty(target: object, key: string, read: () => unknown) {
         configurable: true,
         enumerable: true,
         get: read,
-        // Metro namespaces are copies, so a write stays on the copy
         set: (value: unknown) => dataProperty(target, key, value),
     })
 }

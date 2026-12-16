@@ -17,8 +17,8 @@ private val LAUNCHER_ICONS = listOf(
 private const val BACKGROUND = "huecord_icon_background"
 private const val FOREGROUND = "huecord_icon_foreground"
 
-val huecordIcon = patch("HueCord icon") {
-    description("Puts Discord's launcher icon on HueCord's purple.")
+val huecordIcon = patch(HueCordPatchStrings.huecordIcon) {
+    description(HueCordPatchStrings.huecordIconDescription)
     compatibleWith(DISCORD)
 
     execute {

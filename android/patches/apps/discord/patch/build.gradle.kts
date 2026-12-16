@@ -6,3 +6,5 @@ val lspatch =
     }
 
 dependencies { implementation(files(lspatch)) }
+
+reseamStrings { objectName = "app.huecord.patches.discord.HueCordPatchStrings" }

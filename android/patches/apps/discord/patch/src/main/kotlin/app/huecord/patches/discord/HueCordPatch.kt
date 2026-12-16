@@ -15,14 +15,14 @@ import java.security.KeyStore
 import java.security.cert.CertificateFactory
 import java.security.spec.PKCS8EncodedKeySpec
 
-val huecord = patch("HueCord") {
-    description("Loads HueCord and its plugins into Discord.")
+val huecord = patch(HueCordPatchStrings.huecord) {
+    description(HueCordPatchStrings.huecordDescription)
     compatibleWith(DISCORD)
 
     val moduleOption = pathOption(
         "module",
-        title = "HueCord Xposed module",
-        description = "The HueCord Xposed module APK to load.",
+        title = HueCordPatchStrings.moduleTitle,
+        description = HueCordPatchStrings.moduleDescription,
         required = true,
     )
 

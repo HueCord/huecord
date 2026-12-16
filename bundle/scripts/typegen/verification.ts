@@ -13,7 +13,8 @@ import {
 } from './shared'
 import type { ImportMap } from './shared'
 
-const TscBin = join('node_modules', '.bin', 'tsc')
+const IsWindows = process.platform === 'win32'
+const TscBin = join('node_modules', '.bin', IsWindows ? 'tsc.cmd' : 'tsc')
 
 const CheckFile = 'check.ts'
 const CheckApiType = 'UnscopedPluginApi'
@@ -89,7 +90,7 @@ export async function verifyImportMaps(maps: ImportMap[]): Promise<void> {
     const result = spawnSync(
         TscBin,
         ['-p', Paths.verify, '--pretty', 'false'],
-        { encoding: 'utf8' },
+        { encoding: 'utf8', shell: IsWindows },
     )
 
     if (result.error) throw result.error

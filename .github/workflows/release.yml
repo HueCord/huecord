@@ -21,6 +21,7 @@ permissions:
 
 env:
   JAVA_VERSION: 25
+  PATCHES_PUBLIC_KEY: 6e1a3b1d1b7cf8bee1c2e21e42cb9a0f2e5cc6e41854c0871eaeb04bf4e02518
 
 jobs:
   release:
@@ -85,7 +86,6 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "chore: bump version to $VERSION_NAME ($VERSION_CODE)" android/build.gradle.kts bundle/package.json
-            git push
           fi
 
       - name: Setup JDK
@@ -146,6 +146,11 @@ jobs:
           mv bundle/build/bundle/release/huecord.js dist/huecord.js
           mv bundle/build/bundle/release/manifest.json dist/manifest.json
           "$RESEAM_BIN" bundle list dist/huecord.reseam
+          signer=$("$RESEAM_BIN" bundle list --json dist/huecord.reseam | jq -r '.bundles[0].public_key')
+          if [ "$signer" != "$PATCHES_PUBLIC_KEY" ]; then
+            echo "::error::huecord.reseam is signed by $signer, the manager trusts $PATCHES_PUBLIC_KEY"
+            exit 1
+          fi
           ls -l dist
 
       - name: Attest build provenance
@@ -181,6 +186,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          git push origin HEAD
           gh release create "$VERSION_NAME" \
             --target "$(git rev-parse HEAD)" \
             --title "$VERSION_NAME" \

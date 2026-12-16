@@ -14,4 +14,5 @@ build
 .cxx
 local.properties
 .kotlin
-node_modules//.idea/
+node_modules/
+/.idea/

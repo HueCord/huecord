@@ -1,0 +1,10 @@
+{
+  "id": "huecord.message-fix",
+  "name": "MessageFix",
+  "description": "Ensures every sent message has a nonce.",
+  "author": {
+    "name": "HueCord"
+  },
+  "icon": "WrenchIcon",
+  "enabledByDefault": true
+}

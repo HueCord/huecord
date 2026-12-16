@@ -17,11 +17,11 @@ private const val BACKGROUND = "huecord_icon_background"
 private const val FOREGROUND = "huecord_icon_foreground"
 
 val huecordIcon = patch("HueCord icon") {
-    description("Puts Discord's launcher icon on HueCord's cyan.")
+    description("Puts Discord's launcher icon on HueCord's purple.")
     compatibleWith(DISCORD)
 
     execute {
-        resources.addColor(BACKGROUND, "#FF37EBFF")
+        resources.addColor(BACKGROUND, "#FF8B5CF6")
         resources.addColor(FOREGROUND, "#FF000000")
         for (icon in LAUNCHER_ICONS) {
             if (!resources.exists("mipmap", icon)) continue

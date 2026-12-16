@@ -1,53 +1,47 @@
 <p align="center">
-    <img
-        width="128px"
-        src="assets/logo.svg"
-    >
+    <img width="128px" src="assets/logo.svg">
     <h1 align="center">HueCord</h1>
-    <p align="center"><strong>Supercharge your Discord experience.</strong> A client modification for Discord mobile.</p>
-    <br>
-    <div align="center">
-        <a href="https://discord.com/invite/dtBTQHYSx4">
-            <picture>
-                <source height="32px" media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/13122796/178032563-d4e084b7-244e-4358-af50-26bde6dd4996.png" />
-                <img height="32px" src="https://user-images.githubusercontent.com/13122796/178032563-d4e084b7-244e-4358-af50-26bde6dd4996.png" />
-            </picture>
-        </a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-        <a href="https://github.com/HueCord">
-            <picture>
-                <source height="32px" media="(prefers-color-scheme: dark)" srcset="https://i.ibb.co/dMMmCrW/Git-Hub-Mark.png" />
-                <img height="32px" src="https://i.ibb.co/9wV3HGF/Git-Hub-Mark-Light.png" />
-            </picture>
-        </a>
-    </div>
+    <p align="center"><strong>Deixe o Discord do seu jeito.</strong> Um cliente modificado do Discord para Android.</p>
 </p>
 
-## ❓ About
+## ✨ Recursos
 
-HueCord is a client modification for Discord mobile. This repository is a monorepo that builds HueCord.
+- **🔌 Plugins**: adicione novos recursos ao Discord
+- **🎨 Temas, fontes, ícones e emojis**: personalize a aparência do Discord
+- **🛡️ Sem rastreamento**: bloqueia a telemetria do Discord e do Sentry
+- **🩹 Modo de recuperação**: se um plugin quebrar o Discord, o HueCord abre em modo seguro
+- **🧪 Experimentos**: teste recursos novos do Discord antes de todo mundo
 
-## ✨ Features
+## ⬇️ Instalação
 
-- **🔌 Plugins**: Extend Discord with custom features
-- **🎨 Themes, fonts, icons & emojis**: Customize Discord's appearance to your liking
-- **🧪 Experiments**: Try out Discord's new features before they're rolled out
+Baixe o **HueCord Manager** em [Releases](https://github.com/HueCord/huecord-manager/releases/latest), abra o app e toque em **Instalar**.
 
-## ⬇️ Download
+## 👷 Código
 
-Get HueCord for Android at [huecord.app](https://github.com/HueCord/huecord).
+O repositório tem três módulos:
 
-## 👷 Codebase
+- **[bundle](bundle)**: código em TypeScript que roda dentro do Discord, compilado para bytecode Hermes.
+- **[core](core)**: código Kotlin compartilhado pelo loader, com o sistema de plugins.
+- **[android](android)**: loader Android (módulo Xposed) que carrega o HueCord no Discord.
+  - **[android/patches](android/patches)**: patches que o HueCord Manager aplica no Discord para carregar o módulo.
 
-HueCord uses TypeScript and Kotlin Multiplatform to share code between platforms. The codebase is split into four modules:
+### Compilar
 
-- **[bundle](bundle)**: Hermes bytecode that runs inside official Discord clients. It requires the loaders to run, and is built into them in each release.
-- **[core](core)**: Shared Kotlin Multiplatform codebase for the loaders, containing the plugin system, and other shared code.
-- **[android](android)**: Android loader and native plugin API, which is an Xposed module loading the HueCord bundle into Discord.
-  - **[android/patches](android/patches)**: [Reseam](https://reseam.app) patches HueCord Manager applies to Discord to load the Xposed module.
-- **[ios](ios)**: iOS loader, which is a tweak loading the HueCord bundle into Discord.
+Requisitos: [Deno](https://deno.land/) (versão em `bundle/.dvmrc`), JDK 25 e Android SDK.
 
-## 📄 License
+```sh
+cd bundle
+deno install
+deno run build
+deno run test
+cd ..
+./gradlew :android:assembleDebug
+```
 
-This project is licensed under the GPL-3.0 License. See [LICENSE](LICENSE) for details.
+O bundle fica em `bundle/dist/huecord.bundle` e o APK do loader em `android/build/outputs/apk/debug`.
 
-[android/patches](android/patches) is licensed under the AGPL-3.0, see [its license](android/patches/LICENSE) and [notice](android/patches/NOTICE).
+## 📄 Licença
+
+Licenciado sob a GPL-3.0, veja [LICENSE](LICENSE). A pasta [android/patches](android/patches) é licenciada sob a AGPL-3.0, veja a [licença](android/patches/LICENSE) e o [aviso](android/patches/NOTICE) dela.
+
+O HueCord é baseado em outros projetos de código aberto, veja [CREDITS.md](CREDITS.md).

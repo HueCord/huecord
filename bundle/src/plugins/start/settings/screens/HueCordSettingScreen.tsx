@@ -2,8 +2,7 @@ import { getAssetIdByName } from '@huecord/assets'
 import { styles } from '@huecord/components/_'
 import { Design } from '@huecord/discord/design'
 import { SettingListRenderer } from '@huecord/discord/modules/settings/renderer'
-import { Image, Linking, ScrollView, StyleSheet, View } from 'react-native'
-import HueCordDonate from '~assets/HueCordDonate'
+import { Linking, ScrollView, StyleSheet, View } from 'react-native'
 import { Setting } from '../constants'
 
 const { Button, Card, Stack, Text } = Design
@@ -68,10 +67,6 @@ const cardStyles = StyleSheet.create({
         width: '100%',
         height: '100%',
     },
-    illustration: {
-        width: 96,
-        height: 96,
-    },
 })
 
 function DonateCard() {
@@ -134,10 +129,6 @@ function DonateCard() {
                             />
                         </Stack>
                     </Stack>
-                    <Image
-                        source={HueCordDonate}
-                        style={cardStyles.illustration}
-                    />
                 </Stack>
             </View>
         </Card>

@@ -1,9 +1,9 @@
-import type { AnyObject } from '@valenced/utils/types'
+import type { AnyObject } from '@huecord/utils/types'
 import type { JsonStorage, JsonStorageOptions } from '.'
 
-declare module '@valenced/plugins/types' {
+declare module '@huecord/plugins/types' {
     export interface UnscopedPreInitPluginApi {
-        jsonStorage: typeof import('@valenced/json-storage')
+        jsonStorage: typeof import('@huecord/json-storage')
     }
 
     export interface PluginApiExtensionsOptions {

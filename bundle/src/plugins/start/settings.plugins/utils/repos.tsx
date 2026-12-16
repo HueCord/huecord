@@ -3,25 +3,25 @@ import {
     isPluginSystemErrorPayload,
     PluginErrorCodes,
     resyncPluginSources,
-} from '@valenced/plugins/_'
+} from '@huecord/plugins/_'
 import {
     installFromRepo,
     listRepoPlugins,
     planInstall,
     refreshRepo,
-} from '@valenced/plugins/_/repositories'
-import { formatVersion } from '@valenced/plugins/utils'
+} from '@huecord/plugins/_/repositories'
+import { formatVersion } from '@huecord/plugins/utils'
 import { showErrorToast } from './alerts'
 import { messageOf } from './strings'
 import { describeIssue } from './updates'
-import type { AnyPlugin } from '@valenced/plugins/_'
+import type { AnyPlugin } from '@huecord/plugins/_'
 import type {
     InstallPlan,
     InstallPlanAction,
     PlanTarget,
     RepoPluginListing,
     ResolveIssue,
-} from '@valenced/plugins/_/repositories'
+} from '@huecord/plugins/_/repositories'
 
 /** Finds a plugin in a repository index. Refreshes it when `refresh` is set or nothing is cached. */
 export async function findRepoListing(

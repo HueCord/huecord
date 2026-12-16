@@ -1,10 +1,9 @@
 {
-  "id": "valenced.settings.themes",
+  "id": "huecord.settings.themes",
   "name": "Themes",
   "description": "This feature requires an update to be installed.",
   "author": {
-    "name": "Valenced",
-    "links": [{ "url": "https://discord.com/invite/dtBTQHYSx4", "title": "Support Server" }]
+    "name": "HueCord"
   },
   "icon": "PaintPaletteIcon",
   "version": "0.0.0",

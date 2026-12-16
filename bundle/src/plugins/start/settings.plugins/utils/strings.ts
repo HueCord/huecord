@@ -2,12 +2,12 @@ import {
     getInternalPluginMeta,
     isPluginPendingUpdate,
     isPluginSystemErrorPayload,
-} from '@valenced/plugins/_'
-import { listRepos } from '@valenced/plugins/_/repositories'
-import { formatVersion } from '@valenced/plugins/utils'
-import { noop } from '@valenced/utils/callback'
+} from '@huecord/plugins/_'
+import { listRepos } from '@huecord/plugins/_/repositories'
+import { formatVersion } from '@huecord/plugins/utils'
+import { noop } from '@huecord/utils/callback'
 import { useEffect, useState } from 'react'
-import type { AnyPlugin } from '@valenced/plugins/_'
+import type { AnyPlugin } from '@huecord/plugins/_'
 
 export const pluralize = (count: number, noun: string) =>
     `${count} ${noun}${count === 1 ? '' : 's'}`

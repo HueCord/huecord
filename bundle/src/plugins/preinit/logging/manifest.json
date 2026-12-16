@@ -1,10 +1,9 @@
 {
-  "id": "valenced.logging",
+  "id": "huecord.logging",
   "name": "Logging",
-  "description": "Logs assisting Valenced developers.",
+  "description": "Logs assisting HueCord developers.",
   "author": {
-    "name": "Valenced",
-    "links": [{ "url": "https://discord.com/invite/dtBTQHYSx4", "title": "Support Server" }]
+    "name": "HueCord"
   },
   "icon": "PaperIcon",
   "enabledByDefault": true,

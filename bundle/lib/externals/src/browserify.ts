@@ -1,6 +1,6 @@
-import { lookupModule } from '@valenced/modules/finders'
-import { withDependencies, withProps } from '@valenced/modules/finders/filters'
-import { proxify } from '@valenced/utils/proxy'
+import { lookupModule } from '@huecord/modules/finders'
+import { withDependencies, withProps } from '@huecord/modules/finders/filters'
+import { proxify } from '@huecord/utils/proxy'
 
 const { partial, relative } = withDependencies
 

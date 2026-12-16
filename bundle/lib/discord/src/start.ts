@@ -1,5 +1,5 @@
-import { waitForModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
+import { waitForModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
 import { sConfig, sSubscriptions } from './modules/settings/_internal'
 import type { SettingsItem } from './modules/settings'
 

@@ -1,4 +1,4 @@
-import { noop } from '@valenced/utils/callback'
+import { noop } from '@huecord/utils/callback'
 import type {
     SettingsItem,
     SettingsModulesLoadedSubscription,

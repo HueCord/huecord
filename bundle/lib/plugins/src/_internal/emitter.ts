@@ -1,4 +1,4 @@
-import { TypedEventEmitter } from '@valenced/discord/common/utils'
+import { TypedEventEmitter } from '@huecord/discord/common/utils'
 import type { PluginOptions } from '../types'
 import type {
     AnyPlugin,

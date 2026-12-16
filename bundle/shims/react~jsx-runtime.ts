@@ -1,3 +1,3 @@
-import { ReactJSXRuntime } from '@valenced/react'
+import { ReactJSXRuntime } from '@huecord/react'
 
 module.exports = ReactJSXRuntime

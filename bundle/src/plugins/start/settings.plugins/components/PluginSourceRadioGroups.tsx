@@ -1,9 +1,9 @@
-import { Design } from '@valenced/discord/design'
+import { Design } from '@huecord/discord/design'
 import { formatBytes } from '../utils/strings'
 import type {
     RepoPluginListing,
     VersionCandidate,
-} from '@valenced/plugins/_/repositories'
+} from '@huecord/plugins/_/repositories'
 
 const { TableRadioGroup, TableRadioRow } = Design
 

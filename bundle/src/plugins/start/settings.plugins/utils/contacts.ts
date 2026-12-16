@@ -1,15 +1,15 @@
-import { ImportTrackerModuleId } from '@valenced/discord/common/import-tracker'
-import { LoggerModuleId } from '@valenced/discord/common/logger'
-import { withStoreName } from '@valenced/discord/flux'
-import { lookupModule } from '@valenced/modules/finders'
+import { ImportTrackerModuleId } from '@huecord/discord/common/import-tracker'
+import { LoggerModuleId } from '@huecord/discord/common/logger'
+import { withStoreName } from '@huecord/discord/flux'
+import { lookupModule } from '@huecord/modules/finders'
 import {
     withDependencies,
     withName,
     withProps,
-} from '@valenced/modules/finders/filters'
+} from '@huecord/modules/finders/filters'
 import { Linking } from 'react-native'
 import { showErrorToast } from './alerts'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 
 const { ordered, relative } = withDependencies
 

@@ -1,5 +1,5 @@
-import { registerInternalManifest } from '@valenced/plugins/_'
-import type { InternalPluginManifest } from '@valenced/plugins/_'
+import { registerInternalManifest } from '@huecord/plugins/_'
+import type { InternalPluginManifest } from '@huecord/plugins/_'
 
 const manifests = import.meta.glob<InternalPluginManifest>(
     './*/*/manifest.json',

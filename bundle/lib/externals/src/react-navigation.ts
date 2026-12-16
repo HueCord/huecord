@@ -1,11 +1,11 @@
-import { lookupModule } from '@valenced/modules/finders'
+import { lookupModule } from '@huecord/modules/finders'
 import {
     withDependencies,
     withName,
     withProps,
-} from '@valenced/modules/finders/filters'
-import { ReactJSXRuntimeModuleId, ReactModuleId } from '@valenced/react'
-import { proxify } from '@valenced/utils/proxy'
+} from '@huecord/modules/finders/filters'
+import { ReactJSXRuntimeModuleId, ReactModuleId } from '@huecord/react'
+import { proxify } from '@huecord/utils/proxy'
 
 const { partial, relative } = withDependencies
 
@@ -60,7 +60,7 @@ export let ReactNavigationStack: typeof import('@react-navigation/stack') =
                         ),
                     )
                     .keyAs(
-                        'valenced.externals.ReactNavigation.ReactNavigationStack',
+                        'huecord.externals.ReactNavigation.ReactNavigationStack',
                     ),
             )
 

@@ -5,7 +5,7 @@
  * See for reference: https://github.com/facebook/hermes/blob/3332fa020cae0bab751f648db7c94e1d687eeec7/lib/InternalBytecode/01-Promise.js#L446
  */
 
-import { getErrorStack } from '@valenced/utils/error'
+import { getErrorStack } from '@huecord/utils/error'
 
 const ErrorTypeWhitelist = [ReferenceError, TypeError, RangeError]
 

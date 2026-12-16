@@ -1,11 +1,11 @@
 # ❓ About
 
-This directory contains the Valenced bundle: Hermes bytecode that runs inside official Discord clients.
+This directory contains the HueCord bundle: Hermes bytecode that runs inside official Discord clients.
 The bundle is not standalone. It requires the Android and iOS loaders in this repository.
 
 ## ⬇️ Download
 
-Install a loader from this repository's [Releases](https://github.com/Valenced/valenced/releases/latest). The bundle is already built into the loader.
+Install a loader from this repository's [Releases](https://github.com/HueCord/huecord/releases/latest). The bundle is already built into the loader.
 
 ## 👷 Developing
 
@@ -34,7 +34,7 @@ deno run dev
 deno run dev --prod
 ```
 
-<sub>Builds are generated at `dist/valenced.bundle`. URLs come from `build.env`, and `.env` overrides them locally.</sub>
+<sub>Builds are generated at `dist/huecord.bundle`. URLs come from `build.env`, and `.env` overrides them locally.</sub>
 
 Gradle builds the bundle into the loaders (`./gradlew :android:assembleDebug` from the repository root). Debug loaders ship the development build. Gradle requires the Deno version in `.dvmrc` and ignores `.env`, so its builds are reproducible.
 
@@ -43,12 +43,12 @@ Gradle builds the bundle into the loaders (`./gradlew :android:assembleDebug` fr
 **Only debug builds** of the loaders can load the bundle from the development server instead of the one they built with.
 
 1. Start the development server with `deno run dev --lan`.
-2. In Discord, go to **Settings** > **Developer** (under the **Valenced** section) and tap **Evaluate JavaScript**.
+2. In Discord, go to **Settings** > **Developer** (under the **HueCord** section) and tap **Evaluate JavaScript**.
 3. Paste and evaluate the following snippet, with your computer's address:
 
     ```js
     var HOST = "http://<address>:4040";
-    valenced.discord.native.FileModule.writeFile("documents", "valenced/loader.json", JSON.stringify({ customLoadUrl: { enabled: true, url: HOST + "/valenced.bundle", manifestUrl: HOST + "/manifest.json" } }), "utf8");
+    huecord.discord.native.FileModule.writeFile("documents", "huecord/loader.json", JSON.stringify({ customLoadUrl: { enabled: true, url: HOST + "/huecord.bundle", manifestUrl: HOST + "/manifest.json" } }), "utf8");
     ```
 
 4. Restart Discord. To go back to the shipped bundle, use **Reset Loader Config** in the recovery options.
@@ -60,23 +60,23 @@ Gradle builds the bundle into the loaders (`./gradlew :android:assembleDebug` fr
 deno run types
 ```
 
-Types are generated at `dist/types`. To consume, simply add `@valenced/types` as a dependency and include the following in your TypeScript config:
+Types are generated at `dist/types`. To consume, simply add `@huecord/types` as a dependency and include the following in your TypeScript config:
 
 ```json
 {
   "compilerOptions": {
-    "types": ["@valenced/types"]
+    "types": ["@huecord/types"]
   }
 }
 ```
 
-Your bundler will need to map imports to property access on `valenced` by reading `@valenced/types/modules.importmap.json`, which maps every rewritable module to its access path.
+Your bundler will need to map imports to property access on `huecord` by reading `@huecord/types/modules.importmap.json`, which maps every rewritable module to its access path.
 
 ```json
 {
-  "@valenced/discord/modules/main_tabs_v2": "valenced.discord.modules.mainTabsV2",
-  "@valenced/components/Page": {
-    "global": "valenced.components.Page",
+  "@huecord/discord/modules/main_tabs_v2": "huecord.discord.modules.mainTabsV2",
+  "@huecord/components/Page": {
+    "global": "huecord.components.Page",
     "interop": "default"
   }
 }
@@ -84,23 +84,23 @@ Your bundler will need to map imports to property access on `valenced` by readin
 
 An `interop` of `default` means the property contains the module's default export, not its namespace. A namespace/wildcard import of such a module must be rewritten specially.
 
-`@valenced/types/modules.json` lists every module name the package declares, including type-only modules, which have no property on `valenced` and so never appear in the import map.
+`@huecord/types/modules.json` lists every module name the package declares, including type-only modules, which have no property on `huecord` and so never appear in the import map.
 
 #### 🛠️ Developer Mode & Hidden API
 
 The [hidden API](./lib/hidden) exposes internal fields and methods that are **not** part of the public API. They can break or change at any time, and are only meant for debugging.
 Some experimental APIs may also be exposed through the hidden API before they are added to the public API.
 
-You must enable **Developer Mode** in Valenced's settings in order to expose the [hidden API](./lib/hidden) to plugins that depend on [`valenced.api.hidden`](./src/plugins/preinit/api.hidden).
+You must enable **Developer Mode** in HueCord's settings in order to expose the [hidden API](./lib/hidden) to plugins that depend on [`huecord.api.hidden`](./src/plugins/preinit/api.hidden).
 
 To consume the hidden API, add the following to your TypeScript config:
 
 ```json
 {
   "compilerOptions": {
-    "types": ["@valenced/types", "@valenced/types/hidden"]
+    "types": ["@huecord/types", "@huecord/types/hidden"]
   }
 }
 ```
 
-Hidden modules are kept out of `modules.json` and `modules.importmap.json`, and out of the public API. They live in `modules.hidden.json` and `modules.hidden.importmap.json` instead, with paths under `valenced.hidden`.
+Hidden modules are kept out of `modules.json` and `modules.importmap.json`, and out of the public API. They live in `modules.hidden.json` and `modules.hidden.importmap.json` instead, with paths under `huecord.hidden`.

@@ -1,18 +1,18 @@
 export const Setting = {
     // MAIN SETTINGS
 
-    Valenced: 'Valenced',
+    HueCord: 'HueCord',
 
     // SUBSETTINGS
 
-    ValencedDiscord: 'ValencedDiscord',
-    ValencedSourceRepository: 'ValencedSourceRepository',
-    ValencedLicense: 'ValencedLicense',
+    HueCordDiscord: 'HueCordDiscord',
+    HueCordSourceRepository: 'HueCordSourceRepository',
+    HueCordLicense: 'HueCordLicense',
     Reload: 'Reload',
-    ValencedDeveloperMode: 'ValencedDeveloperMode',
-    ValencedEnterRecoveryMode: 'ValencedEnterRecoveryMode',
+    HueCordDeveloperMode: 'HueCordDeveloperMode',
+    HueCordEnterRecoveryMode: 'HueCordEnterRecoveryMode',
 
-    ValencedVersion: 'ValencedVersion',
+    HueCordVersion: 'HueCordVersion',
     ReactVersion: 'ReactVersion',
     ReactNativeVersion: 'ReactNativeVersion',
     HermesVersion: 'HermesVersion',
@@ -20,5 +20,5 @@ export const Setting = {
 } as const
 
 export const RouteNames = {
-    [Setting.Valenced]: 'Valenced',
+    [Setting.HueCord]: 'HueCord',
 } as const

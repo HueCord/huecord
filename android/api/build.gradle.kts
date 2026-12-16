@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "app.valenced.api"
+    namespace = "app.huecord.api"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
@@ -42,12 +42,12 @@ dependencies {
 }
 
 // Forks publish to their own repository's packages.
-val githubRepository = providers.environmentVariable("GITHUB_REPOSITORY").getOrElse("Valenced/valenced")
+val githubRepository = providers.environmentVariable("GITHUB_REPOSITORY").getOrElse("HueCord/huecord")
 
 publishing {
     publications {
         register<MavenPublication>("release") {
-            groupId = "app.valenced"
+            groupId = "app.huecord"
             artifactId = "api"
             version = libs.versions.apiVersion.get()
 
@@ -56,8 +56,8 @@ publishing {
             }
 
             pom {
-                name = "Valenced API"
-                description = "API for building native Valenced plugins"
+                name = "HueCord API"
+                description = "API for building native HueCord plugins"
                 url = "https://github.com/$githubRepository"
 
                 licenses {

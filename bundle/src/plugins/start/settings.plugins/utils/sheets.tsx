@@ -1,5 +1,5 @@
-import { ActionSheetActionCreators } from '@valenced/discord/actions'
-import type { AnyPlugin } from '@valenced/plugins/_'
+import { ActionSheetActionCreators } from '@huecord/discord/actions'
+import type { AnyPlugin } from '@huecord/plugins/_'
 import type { BrowsePluginActionSheetProps } from '../components/BrowsePluginActionSheet'
 import type { PluginContributorsActionSheetProps } from '../components/PluginContributorsActionSheet'
 

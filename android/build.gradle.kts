@@ -10,11 +10,11 @@ kotlin {
 }
 
 android {
-    namespace = "app.valenced.xposed"
+    namespace = "app.huecord.xposed"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "app.valenced.xposed"
+        applicationId = "app.huecord.xposed"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 10300
@@ -103,7 +103,7 @@ abstract class BundleAssets @Inject constructor(private val fs: FileSystemOperat
     @TaskAction
     fun copy() {
         fs.sync {
-            from(bundle) { include("valenced.bundle", "manifest.json") }
+            from(bundle) { include("huecord.bundle", "manifest.json") }
             into(outputDir)
         }
     }

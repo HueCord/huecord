@@ -1,7 +1,7 @@
-import { lookupModule } from '@valenced/modules/finders'
-import { withDependencies, withProps } from '@valenced/modules/finders/filters'
+import { lookupModule } from '@huecord/modules/finders'
+import { withDependencies, withProps } from '@huecord/modules/finders/filters'
 import { ImportTrackerModuleId } from '../patches/import-tracker'
-import type { Metro } from '@valenced/modules/types'
+import type { Metro } from '@huecord/modules/types'
 import type { DiscordModules } from '../types'
 
 const { relative, partial } = withDependencies

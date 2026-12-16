@@ -1,8 +1,8 @@
-import { getAssetIdByName } from '@valenced/assets'
-import { AlertActionCreators } from '@valenced/discord/actions'
-import { Design } from '@valenced/discord/design'
-import { listRepoPlugins, listRepos } from '@valenced/plugins/_/repositories'
-import { noop } from '@valenced/utils/callback'
+import { getAssetIdByName } from '@huecord/assets'
+import { AlertActionCreators } from '@huecord/discord/actions'
+import { Design } from '@huecord/discord/design'
+import { listRepoPlugins, listRepos } from '@huecord/plugins/_/repositories'
+import { noop } from '@huecord/utils/callback'
 import {
     createContext,
     useCallback,
@@ -32,7 +32,7 @@ import type {
     InstallPlanAction,
     PlanTarget,
     RepoPluginListing,
-} from '@valenced/plugins/_/repositories'
+} from '@huecord/plugins/_/repositories'
 import type { PluginInstallConfirmItem } from './PluginInstallConfirmAlert'
 import type { VersionConstraints } from './PluginSourceRadioGroups'
 

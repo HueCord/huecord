@@ -1,25 +1,25 @@
-import { sRefresher, sSections } from '@valenced/discord/_/modules/settings'
-import { onSettingsModulesLoaded } from '@valenced/discord/modules/settings'
-import defer * as Renderer from '@valenced/discord/modules/settings/renderer'
-import { waitForModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
-import { lookupModule } from '@valenced/modules/finders'
+import { sRefresher, sSections } from '@huecord/discord/_/modules/settings'
+import { onSettingsModulesLoaded } from '@huecord/discord/modules/settings'
+import defer * as Renderer from '@huecord/discord/modules/settings/renderer'
+import { waitForModuleWithImportedPath } from '@huecord/discord/utils/modules/finders'
+import { lookupModule } from '@huecord/modules/finders'
 import {
     namespaceOnly,
     withDependencies,
     withProps,
     withSingleProp,
-} from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
-import { registerInternalPlugin } from '@valenced/plugins/_'
-import { React, ReactModuleId } from '@valenced/react'
-import { asap, noop } from '@valenced/utils/callback'
-import { getCurrentStack } from '@valenced/utils/error'
-import { lazyModule } from '@valenced/utils/modules/lazy'
-import { useReRender } from '@valenced/utils/react'
+} from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
+import { registerInternalPlugin } from '@huecord/plugins/_'
+import { React, ReactModuleId } from '@huecord/react'
+import { asap, noop } from '@huecord/utils/callback'
+import { getCurrentStack } from '@huecord/utils/error'
+import { lazyModule } from '@huecord/utils/modules/lazy'
+import { useReRender } from '@huecord/utils/react'
 import { cloneElement, useEffect } from 'react'
 import manifest from './manifest.json'
-import type { SettingsSection } from '@valenced/discord/modules/settings'
-import type { AnyFunction, KeyWithType } from '@valenced/utils/types'
+import type { SettingsSection } from '@huecord/discord/modules/settings'
+import type { AnyFunction, KeyWithType } from '@huecord/utils/types'
 import type {
     FC,
     MemoExoticComponent,
@@ -135,7 +135,7 @@ function remountHookHarness(el: ReactElement<{ children?: ReactNode[] }>) {
         if (index !== -1) {
             const newChildren = [...children]
             newChildren[index] = cloneElement(children[index] as ReactElement, {
-                key: `valenced.${sRefresher.navigator}`,
+                key: `huecord.${sRefresher.navigator}`,
             })
 
             return cloneElement(el, { children: newChildren })

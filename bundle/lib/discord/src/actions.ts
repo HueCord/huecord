@@ -1,19 +1,19 @@
-import { lookupModule, lookupModules } from '@valenced/modules/finders'
+import { lookupModule, lookupModules } from '@huecord/modules/finders'
 import {
     anyOf,
     withDependencies,
     withProps,
-} from '@valenced/modules/finders/filters'
-import { getModuleDependencies } from '@valenced/modules/metro/utils'
+} from '@huecord/modules/finders/filters'
+import { getModuleDependencies } from '@huecord/modules/metro/utils'
 import {
     ReactJSXRuntimeModuleId,
     ReactModuleId,
     ReactNativeModuleId,
-} from '@valenced/react'
-import { proxify } from '@valenced/utils/proxy'
+} from '@huecord/react'
+import { proxify } from '@huecord/utils/proxy'
 import { DispatcherModuleId } from './common/flux'
 import { ImportTrackerModuleId } from './common/import-tracker'
-import type { Metro } from '@valenced/modules/types'
+import type { Metro } from '@huecord/modules/types'
 import type { DiscordModules } from './types'
 
 const { atMost, relative, ordered } = withDependencies
@@ -76,7 +76,7 @@ export const ActionSheetActionCreators = proxify(
                         ),
                     ),
                 )
-                .keyAs('valenced.discord.actions.ActionSheetActionCreators'),
+                .keyAs('huecord.discord.actions.ActionSheetActionCreators'),
         )
 
         if (module) {
@@ -105,7 +105,7 @@ export const AlertActionCreators = proxify(
                         ImportTrackerModuleId,
                     ]),
                 )
-                .keyAs('valenced.discord.actions.AlertActionCreators'),
+                .keyAs('huecord.discord.actions.AlertActionCreators'),
         )
 
         if (module) {
@@ -159,7 +159,7 @@ export const ToastActionCreators = proxify(
                         ),
                     ),
                 )
-                .keyAs('valenced.discord.actions.ToastActionCreators'),
+                .keyAs('huecord.discord.actions.ToastActionCreators'),
         )
 
         for (const [module, id] of generator)

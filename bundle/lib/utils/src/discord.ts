@@ -1,16 +1,16 @@
-import { getAssetByName } from '@valenced/assets'
-import { ImportTrackerModuleId } from '@valenced/discord/common/import-tracker'
-import { TokensModuleId } from '@valenced/discord/common/tokens'
-import { lookupModule } from '@valenced/modules/finders'
+import { getAssetByName } from '@huecord/assets'
+import { ImportTrackerModuleId } from '@huecord/discord/common/import-tracker'
+import { TokensModuleId } from '@huecord/discord/common/tokens'
+import { lookupModule } from '@huecord/modules/finders'
 import {
     createFilterGenerator,
     withDependencies,
-} from '@valenced/modules/finders/filters'
-import { isModuleExportBad } from '@valenced/modules/metro/utils'
+} from '@huecord/modules/finders/filters'
+import { isModuleExportBad } from '@huecord/modules/metro/utils'
 import { FilterScopes } from '../../modules/src/finders/filters/constants'
-import type { DiscordModules } from '@valenced/discord/types'
-import type { Filter, FilterGenerator } from '@valenced/modules/finders/filters'
-import type { Metro } from '@valenced/modules/types'
+import type { DiscordModules } from '@huecord/discord/types'
+import type { Filter, FilterGenerator } from '@huecord/modules/finders/filters'
+import type { Metro } from '@huecord/modules/types'
 
 const { last } = withDependencies
 
@@ -112,7 +112,7 @@ export const withGeneratedIconComponent = createFilterGenerator<
         return depsFilterFor(names)?.(id, exports, initialized) ?? false
     },
     names =>
-        `valenced.utils.discord.generatedIconComponent(${names.join(',')})`,
+        `huecord.utils.discord.generatedIconComponent(${names.join(',')})`,
     FilterScopes.Uninitialized | FilterScopes.Initialized,
 ) as WithGeneratedIconComponent
 

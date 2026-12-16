@@ -1,5 +1,5 @@
-import { getAssetIdByName } from '@valenced/assets'
-import { Design } from '@valenced/discord/design'
+import { getAssetIdByName } from '@huecord/assets'
+import { Design } from '@huecord/discord/design'
 
 const { Button } = Design
 

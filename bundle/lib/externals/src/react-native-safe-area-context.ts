@@ -1,11 +1,11 @@
-import { lookupModule } from '@valenced/modules/finders'
-import { withDependencies, withProps } from '@valenced/modules/finders/filters'
+import { lookupModule } from '@huecord/modules/finders'
+import { withDependencies, withProps } from '@huecord/modules/finders/filters'
 import {
     ReactJSXRuntimeModuleId,
     ReactModuleId,
     ReactNativeModuleId,
-} from '@valenced/react'
-import { proxify } from '@valenced/utils/proxy'
+} from '@huecord/react'
+import { proxify } from '@huecord/utils/proxy'
 
 const { relative, partial } = withDependencies
 
@@ -34,7 +34,7 @@ export let ReactNativeSafeAreaContext: typeof import('react-native-safe-area-con
                 withProps<typeof ReactNativeSafeAreaContext>('SafeAreaProvider')
                     .and(withSafeAreaContextModule())
                     .keyAs(
-                        'valenced.externals.ReactNativeSafeAreaContext.ReactNativeSafeAreaContext',
+                        'huecord.externals.ReactNativeSafeAreaContext.ReactNativeSafeAreaContext',
                     ),
             )
 

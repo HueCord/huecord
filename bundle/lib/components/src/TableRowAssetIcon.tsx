@@ -1,6 +1,6 @@
-import { getAssetIdByName } from '@valenced/assets'
-import { Design } from '@valenced/discord/design'
-import type { DiscordModules } from '@valenced/discord/types'
+import { getAssetIdByName } from '@huecord/assets'
+import { Design } from '@huecord/discord/design'
+import type { DiscordModules } from '@huecord/discord/types'
 
 export default function TableRowAssetIcon(props: TableRowAssetIconProps) {
     return (

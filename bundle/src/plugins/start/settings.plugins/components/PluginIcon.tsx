@@ -1,6 +1,6 @@
-import { getAssetIdByName } from '@valenced/assets'
-import { Tokens } from '@valenced/discord/common/tokens'
-import { Design } from '@valenced/discord/design'
+import { getAssetIdByName } from '@huecord/assets'
+import { Tokens } from '@huecord/discord/common/tokens'
+import { Design } from '@huecord/discord/design'
 import { Image } from 'react-native'
 import type { PluginIconProps } from '../api'
 

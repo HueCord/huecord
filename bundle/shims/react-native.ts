@@ -1,3 +1,3 @@
-import { ReactNative } from '@valenced/react'
+import { ReactNative } from '@huecord/react'
 
 module.exports = ReactNative

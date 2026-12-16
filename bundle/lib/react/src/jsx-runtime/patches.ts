@@ -1,4 +1,4 @@
-import { instead } from '@valenced/patcher'
+import { instead } from '@huecord/patcher'
 import { ReactJSXRuntime } from '..'
 import { jPatches } from './_internal'
 import type { ReactElement } from 'react'

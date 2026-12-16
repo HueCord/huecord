@@ -1,6 +1,6 @@
-import { lookupModule } from '@valenced/modules/finders'
-import { withDependencies, withProps } from '@valenced/modules/finders/filters'
-import { proxify } from '@valenced/utils/proxy'
+import { lookupModule } from '@huecord/modules/finders'
+import { withDependencies, withProps } from '@huecord/modules/finders/filters'
+import { proxify } from '@huecord/utils/proxy'
 import { ImportTrackerModuleId } from '../common/import-tracker'
 import type { NavigationContainerRef } from '@react-navigation/core'
 
@@ -30,7 +30,7 @@ export let RootNavigationRef: RootNavigationRef = proxify(
                         ImportTrackerModuleId,
                     ]),
                 )
-                .keyAs('valenced.discord.modules.mainTabsV2.RootNavigationRef'),
+                .keyAs('huecord.discord.modules.mainTabsV2.RootNavigationRef'),
         )
 
         if (module) return (RootNavigationRef = module)

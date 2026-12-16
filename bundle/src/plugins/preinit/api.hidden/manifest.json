@@ -1,10 +1,9 @@
 {
-  "id": "valenced.api.hidden",
+  "id": "huecord.api.hidden",
   "name": "Developer Mode",
-  "description": "Exposes internal Valenced APIs for debugging.",
+  "description": "Exposes internal HueCord APIs for debugging.",
   "author": {
-    "name": "Valenced",
-    "links": [{ "url": "https://discord.com/invite/dtBTQHYSx4", "title": "Support Server" }]
+    "name": "HueCord"
   },
   "icon": "WrenchIcon",
   "enabledByDefault": "dev"

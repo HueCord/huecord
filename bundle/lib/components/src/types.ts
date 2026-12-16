@@ -1,1 +1,1 @@
-export type PluginApiComponents = typeof import('@valenced/components')
+export type PluginApiComponents = typeof import('@huecord/components')

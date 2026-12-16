@@ -1,10 +1,9 @@
 {
-  "id": "valenced.staff-settings",
+  "id": "huecord.staff-settings",
   "name": "Staff Settings",
   "description": "Allows accessing Discord's Staff Settings.",
   "author": {
-    "name": "Valenced",
-    "links": [{ "url": "https://discord.com/invite/dtBTQHYSx4", "title": "Support Server" }]
+    "name": "HueCord"
   },
   "icon": "StaffBadgeIcon",
   "enabledByDefault": true

@@ -26,26 +26,26 @@ export type KeyWithType<O extends AnyObject, T> = {
 /// PLUGIN API EXTENSIONS
 
 export interface PreInitPluginApiUtils {
-	bitset: typeof import('@valenced/utils/bitset')
-	callback: typeof import('@valenced/utils/callback')
-	error: typeof import('@valenced/utils/error')
+	bitset: typeof import('@huecord/utils/bitset')
+	callback: typeof import('@huecord/utils/callback')
+	error: typeof import('@huecord/utils/error')
 	modules: {
-		lazy: typeof import('@valenced/utils/modules/lazy')
+		lazy: typeof import('@huecord/utils/modules/lazy')
 	}
-	object: typeof import('@valenced/utils/object')
-	promise: typeof import('@valenced/utils/promise')
-	proxy: typeof import('@valenced/utils/proxy')
-	tree: typeof import('@valenced/utils/tree')
-	react: typeof import('@valenced/utils/react')
+	object: typeof import('@huecord/utils/object')
+	promise: typeof import('@huecord/utils/promise')
+	proxy: typeof import('@huecord/utils/proxy')
+	tree: typeof import('@huecord/utils/tree')
+	react: typeof import('@huecord/utils/react')
 	/** This API is available in and after the `init` phase.  */
 	discord: unknown
 }
 
 export interface PluginApiUtils extends PreInitPluginApiUtils {
-	discord: typeof import('@valenced/utils/discord')
+	discord: typeof import('@huecord/utils/discord')
 }
 
-declare module '@valenced/plugins/types' {
+declare module '@huecord/plugins/types' {
 	export interface UnscopedPreInitPluginApi {
 		utils: PreInitPluginApiUtils
 	}

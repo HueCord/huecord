@@ -1,5 +1,5 @@
 {
-  "name": "@valenced/externals",
+  "name": "@huecord/externals",
   "private": true,
   "type": "module",
   "exports": {

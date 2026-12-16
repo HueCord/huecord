@@ -10,8 +10,8 @@ import {
     isPluginEnabledInActiveSlot,
     runPluginLate,
     stopPlugin,
-} from '@valenced/plugins/_'
-import { noop } from '@valenced/utils/callback'
+} from '@huecord/plugins/_'
+import { noop } from '@huecord/utils/callback'
 import {
     showErrorToast,
     showPluginHasDependenciesAlert,
@@ -22,7 +22,7 @@ import {
 } from './alerts'
 import { installPlugins } from './repos'
 import { messageOf } from './strings'
-import type { AnyPlugin } from '@valenced/plugins/_'
+import type { AnyPlugin } from '@huecord/plugins/_'
 
 export async function handleEnablePlugin(plugin: AnyPlugin) {
     const missing = getMissingPluginDependencies(plugin)

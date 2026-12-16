@@ -1,5 +1,5 @@
-import { Design } from '@valenced/discord/design'
-import type { AnyPlugin } from '@valenced/plugins/_'
+import { Design } from '@huecord/discord/design'
+import type { AnyPlugin } from '@huecord/plugins/_'
 
 const { AlertModal, AlertActionButton, Text } = Design
 

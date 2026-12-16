@@ -1,12 +1,12 @@
-import { withDependencies, withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { withDependencies, withProps } from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
 import {
     isPluginStartedLate,
     registerInternalPlugin,
-} from '@valenced/plugins/_'
-import { noop } from '@valenced/utils/callback'
-import { getCurrentStack } from '@valenced/utils/error'
-import { lazyModule } from '@valenced/utils/modules/lazy'
+} from '@huecord/plugins/_'
+import { noop } from '@huecord/utils/callback'
+import { getCurrentStack } from '@huecord/utils/error'
+import { lazyModule } from '@huecord/utils/modules/lazy'
 import manifest from './manifest.json'
 
 // The paths Discord posts analytics, metrics and client telemetry to.

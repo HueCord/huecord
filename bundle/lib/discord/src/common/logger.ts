@@ -1,7 +1,7 @@
-import { lookupModule } from '@valenced/modules/finders'
-import { withName } from '@valenced/modules/finders/filters'
-import type { DiscordModules } from '@valenced/discord/types'
-import type { Metro } from '@valenced/modules/types'
+import { lookupModule } from '@huecord/modules/finders'
+import { withName } from '@huecord/modules/finders/filters'
+import type { DiscordModules } from '@huecord/discord/types'
+import type { Metro } from '@huecord/modules/types'
 
 // ../discord_common/js/packages/logger/Logger.tsx
 export const [Logger, LoggerModuleId] = lookupModule(

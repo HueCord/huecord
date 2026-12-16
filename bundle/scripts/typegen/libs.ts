@@ -163,8 +163,8 @@ export function getLibraries(): LibraryModule[] {
 /**
  * Converts library exports into generated modules.
  *
- * @param exports Public exports mapped under `valenced`.
- * @param internal Internal exports mapped under `valenced.hidden`.
+ * @param exports Public exports mapped under `huecord`.
+ * @param internal Internal exports mapped under `huecord.hidden`.
  */
 function library<
     E extends Record<`.${string}`, { default?: string; types?: string }>,

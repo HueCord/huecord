@@ -1,8 +1,8 @@
-import { ToastActionCreators } from '@valenced/discord/actions'
-import { Clipboard } from '@valenced/externals/react-native-clipboard'
-import { ReactNative } from '@valenced/react'
-import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
-import type { SettingsItem } from '@valenced/discord/modules/settings'
+import { ToastActionCreators } from '@huecord/discord/actions'
+import { Clipboard } from '@huecord/externals/react-native-clipboard'
+import { ReactNative } from '@huecord/react'
+import { lookupGeneratedIconComponent } from '@huecord/utils/discord'
+import type { SettingsItem } from '@huecord/discord/modules/settings'
 
 const CopyIcon = lookupGeneratedIconComponent('CopyIcon')
 
@@ -15,7 +15,7 @@ export const CopyableSetting = (
     type: 'pressable',
     onPress() {
         Clipboard.setString(description())
-        ToastActionCreators.open('VALENCED_SETTING_COPIED', {
+        ToastActionCreators.open('HUECORD_SETTING_COPIED', {
             text: 'Copied to clipboard',
             icon: CopyIcon,
         })

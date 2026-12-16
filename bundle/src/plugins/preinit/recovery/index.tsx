@@ -1,12 +1,12 @@
-import defer * as Actions from '@valenced/discord/actions'
-import { onFluxEventDispatched } from '@valenced/discord/flux'
-import { withName } from '@valenced/modules/finders/filters'
-import { callNativeMethod } from '@valenced/modules/native'
-import { isDefaultsOnlyBoot, registerInternalPlugin } from '@valenced/plugins/_'
-import { onRunApplicationFinished } from '@valenced/react/native'
-import { asap } from '@valenced/utils/callback'
-import { getErrorStack } from '@valenced/utils/error'
-import { lazyModule } from '@valenced/utils/modules/lazy'
+import defer * as Actions from '@huecord/discord/actions'
+import { onFluxEventDispatched } from '@huecord/discord/flux'
+import { withName } from '@huecord/modules/finders/filters'
+import { callNativeMethod } from '@huecord/modules/native'
+import { isDefaultsOnlyBoot, registerInternalPlugin } from '@huecord/plugins/_'
+import { onRunApplicationFinished } from '@huecord/react/native'
+import { asap } from '@huecord/utils/callback'
+import { getErrorStack } from '@huecord/utils/error'
+import { lazyModule } from '@huecord/utils/modules/lazy'
 import { AppState } from 'react-native'
 import { FullVersion } from '~constants'
 import { cache as assetsCache } from '../../../../lib/assets/src/caches'
@@ -30,14 +30,14 @@ registerInternalPlugin(manifest, {
         asap(() => {
             if (isDefaultsOnlyBoot) {
                 Actions.AlertActionCreators.openAlert(
-                    'valenced-recovery',
+                    'huecord-recovery',
                     <Alerts.RecoveryModal />,
                 )
             }
 
             if (assetsCache.outdated || modulesCache.outdated) {
                 Actions.AlertActionCreators.openAlert(
-                    'valenced-loader-outdated',
+                    'huecord-loader-outdated',
                     <Alerts.LoaderOutdatedModal />,
                 )
             }
@@ -76,10 +76,10 @@ function freezeDetectionService() {
                         text += '\n\nNo erroring modules were detected.'
                     }
 
-                    callNativeMethod('valenced.alertError', [text, FullVersion])
+                    callNativeMethod('huecord.alertError', [text, FullVersion])
                 } catch (e) {
                     console.error(
-                        'Failed to call native method "valenced.alertError":',
+                        'Failed to call native method "huecord.alertError":',
                         e,
                     )
                 }

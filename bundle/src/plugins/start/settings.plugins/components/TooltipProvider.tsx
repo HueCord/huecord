@@ -1,4 +1,4 @@
-import { Design } from '@valenced/discord/design'
+import { Design } from '@huecord/discord/design'
 import {
     createContext,
     useCallback,
@@ -31,7 +31,7 @@ export type PluginTooltip = (typeof PluginTooltip)[keyof typeof PluginTooltip]
 const Labels: Record<PluginTooltip, string> = {
     [PluginTooltip.Start]: 'Plugin must be started first',
     [PluginTooltip.Essential]:
-        'Plugin needed for Valenced to function properly',
+        'Plugin needed for HueCord to function properly',
     [PluginTooltip.PendingUpdate]:
         'Plugin has a pending update, reload to apply it',
     [PluginTooltip.ControlBlocked]:

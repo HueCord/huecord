@@ -1,14 +1,14 @@
-import ValencedIcon from '~assets/ValencedIcon'
+import HueCordIcon from '~assets/HueCordIcon'
 // TODO(PalmDevs): switch to external fetches
 import Data from './data.json'
 import type { ImageSourcePropType } from 'react-native'
 
 // TODO(PalmDevs): possibly fetch from external source?
 export const Badges = {
-    valenced_team: {
-        label: 'Valenced Team',
-        description: 'This user is a Valenced team member.',
-        icon: ValencedIcon,
+    huecord_team: {
+        label: 'HueCord Team',
+        description: 'This user is a HueCord team member.',
+        icon: HueCordIcon,
         bnw: true,
         showDialog: true,
     },

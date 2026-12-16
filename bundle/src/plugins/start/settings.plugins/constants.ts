@@ -1,13 +1,13 @@
 export const Setting = {
-    ValencedPlugins: 'ValencedPlugins',
-    ValencedPluginsAdvanced: 'ValencedPluginsAdvanced',
-    ValencedPluginsBrowse: 'ValencedPluginsBrowse',
-    ValencedPluginsUpdates: 'ValencedPluginsUpdates',
+    HueCordPlugins: 'HueCordPlugins',
+    HueCordPluginsAdvanced: 'HueCordPluginsAdvanced',
+    HueCordPluginsBrowse: 'HueCordPluginsBrowse',
+    HueCordPluginsUpdates: 'HueCordPluginsUpdates',
 } as const
 
 export const RouteNames = {
-    [Setting.ValencedPlugins]: 'Valenced Plugins',
-    [Setting.ValencedPluginsAdvanced]: 'Valenced Plugins Advanced',
-    [Setting.ValencedPluginsBrowse]: 'Browse Plugins',
-    [Setting.ValencedPluginsUpdates]: 'Plugin Updates',
+    [Setting.HueCordPlugins]: 'HueCord Plugins',
+    [Setting.HueCordPluginsAdvanced]: 'HueCord Plugins Advanced',
+    [Setting.HueCordPluginsBrowse]: 'Browse Plugins',
+    [Setting.HueCordPluginsUpdates]: 'Plugin Updates',
 } as const

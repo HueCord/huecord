@@ -1,4 +1,4 @@
-import { FlashList } from '@valenced/externals/shopify'
-import { unproxify } from '@valenced/utils/proxy'
+import { FlashList } from '@huecord/externals/shopify'
+import { unproxify } from '@huecord/utils/proxy'
 
 module.exports = unproxify(FlashList)

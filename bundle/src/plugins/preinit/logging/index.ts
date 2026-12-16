@@ -1,5 +1,5 @@
-import { AppStartPerformance } from '@valenced/discord/preinit'
-import { registerInternalPlugin } from '@valenced/plugins/_'
+import { AppStartPerformance } from '@huecord/discord/preinit'
+import { registerInternalPlugin } from '@huecord/plugins/_'
 import { BuildEnvironment, FullVersion } from '~/constants'
 import manifest from './manifest.json'
 
@@ -28,7 +28,7 @@ if (__DEV__) {
                 performance.now() - tsInit,
             )
             logger.log(
-                `✨ Valenced. Supercharge your Discord experience. (${FullVersion} (${BuildEnvironment}))`,
+                `✨ HueCord. Supercharge your Discord experience. (${FullVersion} (${BuildEnvironment}))`,
             )
         },
     })

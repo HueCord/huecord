@@ -1,8 +1,8 @@
 // Initialize init libraries
-import '@valenced/react/init'
-import '@valenced/json-storage/init'
+import '@huecord/react/init'
+import '@huecord/json-storage/init'
 
-import { onRunApplication } from '@valenced/react/native'
+import { onRunApplication } from '@huecord/react/native'
 import { onError } from '~index'
 
 const unsub = onRunApplication(() => {
@@ -20,4 +20,4 @@ const unsub = onRunApplication(() => {
 // @as-require
 import '~/plugins/init'
 // @as-require
-import '@valenced/plugins/init'
+import '@huecord/plugins/init'

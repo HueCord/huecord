@@ -1,12 +1,12 @@
-import { ToastActionCreators } from '@valenced/discord/actions'
-import { getStore, Stores } from '@valenced/discord/flux'
-import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
-import { registerInternalPlugin } from '@valenced/plugins/_'
-import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
-import { lazyModule } from '@valenced/utils/modules/lazy'
+import { ToastActionCreators } from '@huecord/discord/actions'
+import { getStore, Stores } from '@huecord/discord/flux'
+import { withProps } from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
+import { registerInternalPlugin } from '@huecord/plugins/_'
+import { lookupGeneratedIconComponent } from '@huecord/utils/discord'
+import { lazyModule } from '@huecord/utils/modules/lazy'
 import manifest from './manifest.json'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 
 registerInternalPlugin(manifest, {
     start({ cleanup, logger, plugin }) {
@@ -17,7 +17,7 @@ registerInternalPlugin(manifest, {
         )
 
         const showToast = () =>
-            ToastActionCreators.open('VALENCED_STAFF_SETTINGS_ACTION', {
+            ToastActionCreators.open('HUECORD_STAFF_SETTINGS_ACTION', {
                 text: 'Navigate out of Settings to apply changes',
                 icon: CircleInformationIcon,
             })

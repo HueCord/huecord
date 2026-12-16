@@ -1,13 +1,13 @@
-import { Design } from '@valenced/discord/design'
-import { Clipboard } from '@valenced/externals/react-native-clipboard'
-import { formatVersion } from '@valenced/plugins/utils'
+import { Design } from '@huecord/discord/design'
+import { Clipboard } from '@huecord/externals/react-native-clipboard'
+import { formatVersion } from '@huecord/plugins/utils'
 import { PluginIcon } from './PluginIcon'
-import type { DiscordModules } from '@valenced/discord/types'
-import type { AnyPlugin } from '@valenced/plugins/_'
+import type { DiscordModules } from '@huecord/discord/types'
+import type { AnyPlugin } from '@huecord/plugins/_'
 import type {
     PluginDependencyConstraint,
     PluginManifest,
-} from '@valenced/plugins/types'
+} from '@huecord/plugins/types'
 
 const { ActionSheet, Stack, TableRow, TableRowGroup } = Design
 

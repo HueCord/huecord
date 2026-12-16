@@ -1,14 +1,13 @@
 {
-  "id": "valenced.settings.plugins",
+  "id": "huecord.settings.plugins",
   "name": "Plugin Settings",
-  "description": "Plugin management UI for Valenced.",
+  "description": "Plugin management UI for HueCord.",
   "author": {
-    "name": "Valenced",
-    "links": [{ "url": "https://discord.com/invite/dtBTQHYSx4", "title": "Support Server" }]
+    "name": "HueCord"
   },
   "icon": "PuzzlePieceIcon",
   "essential": true,
   "dependencies": {
-    "valenced.settings": {}
+    "huecord.settings": {}
   }
 }

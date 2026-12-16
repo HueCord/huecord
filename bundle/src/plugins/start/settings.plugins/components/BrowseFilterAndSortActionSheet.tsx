@@ -1,8 +1,8 @@
-import { getAssetIdByName } from '@valenced/assets'
-import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
-import { Design } from '@valenced/discord/design'
+import { getAssetIdByName } from '@huecord/assets'
+import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
+import { Design } from '@huecord/discord/design'
 import { useState } from 'react'
-import type { AssetId } from '@valenced/assets/types'
+import type { AssetId } from '@huecord/assets/types'
 
 const {
     ActionSheet,

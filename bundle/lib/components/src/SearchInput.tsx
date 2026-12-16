@@ -1,6 +1,6 @@
-import { Design } from '@valenced/discord/design'
-import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
-import type { DiscordModules } from '@valenced/discord/types'
+import { Design } from '@huecord/discord/design'
+import { lookupGeneratedIconComponent } from '@huecord/utils/discord'
+import type { DiscordModules } from '@huecord/discord/types'
 
 const MagnifyingGlassIcon = lookupGeneratedIconComponent('MagnifyingGlassIcon')
 

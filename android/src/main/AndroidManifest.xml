@@ -13,7 +13,7 @@
                 android:value="true"/>
         <meta-data
                 android:name="xposeddescription"
-                android:value="⚛️ Supercharge your Discord experience. Valenced is a client modification for Discord mobile."/>
+                android:value="⚛️ Supercharge your Discord experience. HueCord is a client modification for Discord mobile."/>
         <meta-data
                 android:name="xposedminversion"
                 android:value="82"/>

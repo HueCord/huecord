@@ -1,10 +1,9 @@
 {
-  "id": "valenced.api",
+  "id": "huecord.api",
   "name": "Plugin API",
-  "description": "Provides the Valenced plugin API.",
+  "description": "Provides the HueCord plugin API.",
   "author": {
-    "name": "Valenced",
-    "links": [{ "url": "https://discord.com/invite/dtBTQHYSx4", "title": "Support Server" }]
+    "name": "HueCord"
   },
   "icon": "PollsIcon",
   "essential": true,

@@ -1,11 +1,11 @@
-import { callNativeMethodSync } from '@valenced/modules/native'
+import { callNativeMethodSync } from '@huecord/modules/native'
 
 export function reloadApp() {
-    callNativeMethodSync('valenced.app.reload', [])
+    callNativeMethodSync('huecord.app.reload', [])
 }
 
-declare module '@valenced/modules/native' {
+declare module '@huecord/modules/native' {
     interface NativeMethods {
-        'valenced.app.reload': [[], null]
+        'huecord.app.reload': [[], null]
     }
 }

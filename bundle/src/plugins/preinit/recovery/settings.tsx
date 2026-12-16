@@ -1,13 +1,13 @@
 import {
     onSettingsModulesLoaded,
     registerSettingsItem,
-} from '@valenced/discord/modules/settings'
+} from '@huecord/discord/modules/settings'
 import { Setting } from '~plugins/start/settings/constants'
-import ValencedEnterRecoveryModeSetting from './definitions/ValencedEnterRecoveryModeSetting'
+import HueCordEnterRecoveryModeSetting from './definitions/HueCordEnterRecoveryModeSetting'
 
 onSettingsModulesLoaded(() => {
     registerSettingsItem(
-        Setting.ValencedEnterRecoveryMode,
-        ValencedEnterRecoveryModeSetting,
+        Setting.HueCordEnterRecoveryMode,
+        HueCordEnterRecoveryModeSetting,
     )
 })

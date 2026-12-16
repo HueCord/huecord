@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Valenced"
+rootProject.name = "HueCord"
 include(":android")
 include(":android:api")
 include(":bundle")

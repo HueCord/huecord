@@ -79,39 +79,41 @@ export default async function build(dev = Dev, log = true) {
         transform: {
             define: {
                 __BUILD_DISCORD_SERVER_URL__: stringEnv(
-                    'VALENCED_DISCORD_SERVER_URL',
+                    'HUECORD_DISCORD_SERVER_URL',
+                    undefined,
+                    false,
                 ),
                 __BUILD_SOURCE_REPOSITORY_URL__: stringEnv(
-                    'VALENCED_SOURCE_REPOSITORY_URL',
+                    'HUECORD_SOURCE_REPOSITORY_URL',
                 ),
-                __BUILD_LICENSE_URL__: stringEnv('VALENCED_LICENSE_URL'),
+                __BUILD_LICENSE_URL__: stringEnv('HUECORD_LICENSE_URL'),
                 __BUILD_VERSION__: JSON.stringify(pkg.version),
                 __BUILD_COMMIT__: JSON.stringify(COMMIT),
                 __DEV__: String(dev),
                 __BUILD_DEFAULT_PLUGIN_REPOSITORY_URL__: stringEnv(
-                    'VALENCED_DEFAULT_PLUGIN_REPOSITORY_URL',
+                    'HUECORD_DEFAULT_PLUGIN_REPOSITORY_URL',
                     undefined,
                     false,
                 ),
 
                 __BUILD_DONATE_URL__: stringEnv(
-                    'VALENCED_DONATE_URL',
+                    'HUECORD_DONATE_URL',
                     undefined,
                     false,
                 ),
 
                 // See types/build.d.ts for what these flags do
                 __BUILD_FLAG_DEBUG_MODULE_LOOKUPS__: String(
-                    boolEnv('VALENCED_DEBUG_MODULE_LOOKUPS', dev),
+                    boolEnv('HUECORD_DEBUG_MODULE_LOOKUPS', dev),
                 ),
                 __BUILD_FLAG_DEBUG_MODULE_WAITS__: String(
-                    boolEnv('VALENCED_DEBUG_MODULE_WAITS', dev),
+                    boolEnv('HUECORD_DEBUG_MODULE_WAITS', dev),
                 ),
                 __BUILD_FLAG_DEBUG_LAZY_VALUES__: String(
-                    boolEnv('VALENCED_DEBUG_LAZY_VALUES', false),
+                    boolEnv('HUECORD_DEBUG_LAZY_VALUES', false),
                 ),
                 __BUILD_FLAG_LOG_PROMISE_REJECTIONS__: String(
-                    boolEnv('VALENCED_LOG_PROMISE_REJECTIONS', dev),
+                    boolEnv('HUECORD_LOG_PROMISE_REJECTIONS', dev),
                 ),
             },
         },
@@ -184,10 +186,10 @@ export default async function build(dev = Dev, log = true) {
         esModule: false,
         minifyInternalExports: true,
         hoistTransitiveImports: false,
-        file: `${OutDir}/valenced.js`,
+        file: `${OutDir}/huecord.js`,
         format: 'iife',
         keepNames: true,
-        postFooter: `//# sourceURL=Valenced`,
+        postFooter: `//# sourceURL=HueCord`,
         topLevelVar: true,
     })
 
@@ -229,7 +231,7 @@ async function generateAssets() {
         promises.push(
             writeFile(
                 path2,
-                `import{registerAsset}from'@valenced/assets';import uri from${uriPath};const ${name}=registerAsset({name:'${name}',type:${type},uri});export { ${name} as default }`,
+                `import{registerAsset}from'@huecord/assets';import uri from${uriPath};const ${name}=registerAsset({name:'${name}',type:${type},uri});export { ${name} as default }`,
             ),
         )
     }

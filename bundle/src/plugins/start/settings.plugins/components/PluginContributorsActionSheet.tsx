@@ -1,11 +1,11 @@
-import { TableRowAssetIcon } from '@valenced/components'
-import { Design } from '@valenced/discord/design'
-import { ReactNativeSafeAreaContext } from '@valenced/externals/react-native-safe-area-context'
-import { parsePluginContributor } from '@valenced/plugins/utils'
+import { TableRowAssetIcon } from '@huecord/components'
+import { Design } from '@huecord/discord/design'
+import { ReactNativeSafeAreaContext } from '@huecord/externals/react-native-safe-area-context'
+import { parsePluginContributor } from '@huecord/plugins/utils'
 import { useCallback, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { openLink, openUserProfile } from '../utils/contacts'
-import type { PluginContributor } from '@valenced/plugins/utils'
+import type { PluginContributor } from '@huecord/plugins/utils'
 import type { LayoutChangeEvent } from 'react-native'
 
 const {

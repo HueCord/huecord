@@ -1,8 +1,8 @@
-import { getAssetIdByName } from '@valenced/assets'
-import { styles } from '@valenced/components/_'
-import FormSwitch from '@valenced/components/FormSwitch'
-import { Tokens } from '@valenced/discord/common/tokens'
-import { Design } from '@valenced/discord/design'
+import { getAssetIdByName } from '@huecord/assets'
+import { styles } from '@huecord/components/_'
+import FormSwitch from '@huecord/components/FormSwitch'
+import { Tokens } from '@huecord/discord/common/tokens'
+import { Design } from '@huecord/discord/design'
 import {
     getInternalPluginMeta,
     isPluginEnabled,
@@ -13,14 +13,14 @@ import {
     isPluginPendingUpdate,
     isPluginStarted,
     isPluginStopped,
-} from '@valenced/plugins/_'
+} from '@huecord/plugins/_'
 import {
     usePluginEnabledInActiveSlot,
     usePluginFlags,
     usePluginSource,
     usePluginStatus,
-} from '@valenced/plugins/_/react'
-import { parsePluginContributor } from '@valenced/plugins/utils'
+} from '@huecord/plugins/_/react'
+import { parsePluginContributor } from '@huecord/plugins/utils'
 import { memo, useCallback, useMemo, useState } from 'react'
 import { Image, Pressable, View } from 'react-native'
 import { handleDisablePlugin, handleEnablePlugin } from '../utils/actions'
@@ -34,7 +34,7 @@ import { messageOf, pluralize } from '../utils/strings'
 import Pill from './Pill'
 import { PluginIcon } from './PluginIcon'
 import { PluginTooltip, usePluginTooltip } from './TooltipProvider'
-import type { AnyPlugin, InternalPluginMeta } from '@valenced/plugins/_'
+import type { AnyPlugin, InternalPluginMeta } from '@huecord/plugins/_'
 import type { ReactNode } from 'react'
 import type { PluginRef } from '../utils/repos'
 import type { BrowseEntry } from './PluginList'

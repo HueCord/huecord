@@ -117,5 +117,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: patches
-          path: android/patches/build/reseam/valenced.reseam
+          path: android/patches/build/reseam/huecord.reseam
           if-no-files-found: error

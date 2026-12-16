@@ -1,14 +1,14 @@
-import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
-import { getBridgeInfo } from '@valenced/modules/native'
+import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
+import { getBridgeInfo } from '@huecord/modules/native'
 import { Setting } from '../constants'
 import { CopyableSetting } from './shared'
-import type { SettingsItem } from '@valenced/discord/modules/settings'
+import type { SettingsItem } from '@huecord/discord/modules/settings'
 
 const bridgeInfo = getBridgeInfo()
 
 const LoaderVersionSetting: SettingsItem = CopyableSetting(
     {
-        parent: Setting.Valenced,
+        parent: Setting.HueCord,
         IconComponent: () => <TableRowAssetIcon name="SendMessageIcon" />,
         useTitle: () => 'Loader',
         usePredicate: () => Boolean(bridgeInfo),

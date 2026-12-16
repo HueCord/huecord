@@ -1,13 +1,13 @@
 import {
     callNativeMethod,
     callNativeMethodSync,
-} from '@valenced/modules/native'
+} from '@huecord/modules/native'
 import { PluginSystemError } from './errors'
 import type {
     MethodArgs,
     MethodName,
     MethodResult,
-} from '@valenced/modules/native'
+} from '@huecord/modules/native'
 import type { PluginSystemErrorPayload } from './errors'
 
 type PluginMethodEnvelope<T> =

@@ -1,6 +1,6 @@
-import { waitForModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
-import type { Metro } from '@valenced/modules/types'
+import { waitForModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
+import type { Metro } from '@huecord/modules/types'
 
 export let ReactModuleId: Metro.ModuleID
 export let ReactNativeModuleId: Metro.ModuleID

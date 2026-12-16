@@ -1,5 +1,5 @@
-import { defineLazyProperty } from '@valenced/utils/object'
-import type { InitPluginApi } from '@valenced/plugins/types'
+import { defineLazyProperty } from '@huecord/utils/object'
+import type { InitPluginApi } from '@huecord/plugins/types'
 
 export function init({
     decorate,
@@ -15,7 +15,7 @@ export function init({
         defineLazyProperty(
             plugin.api,
             'logger',
-            () => new Logger(`Valenced > Plugins (${plugin.manifest.id})`),
+            () => new Logger(`HueCord > Plugins (${plugin.manifest.id})`),
         )
     })
 }

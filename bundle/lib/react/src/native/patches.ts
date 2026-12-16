@@ -1,4 +1,4 @@
-import { instead } from '@valenced/patcher'
+import { instead } from '@huecord/patcher'
 import { ReactNative } from '..'
 import { sAfterRunApplication, sBeforeRunApplication } from './_internal'
 

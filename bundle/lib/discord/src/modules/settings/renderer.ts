@@ -1,7 +1,7 @@
-import { lookupModule } from '@valenced/modules/finders'
-import { withDependencies, withProps } from '@valenced/modules/finders/filters'
-import { ReactModuleId, ReactNativeModuleId } from '@valenced/react'
-import { proxify } from '@valenced/utils/proxy'
+import { lookupModule } from '@huecord/modules/finders'
+import { withDependencies, withProps } from '@huecord/modules/finders/filters'
+import { ReactModuleId, ReactNativeModuleId } from '@huecord/react'
+import { proxify } from '@huecord/utils/proxy'
 import { ImportTrackerModuleId } from '../../patches/import-tracker'
 import type { DiscordModules } from '../../types'
 
@@ -25,7 +25,7 @@ export let SettingListRenderer: SettingListRenderer = proxify(
                     ).and(withDependencies(last([ImportTrackerModuleId]))),
                 )
                 .keyAs(
-                    'valenced.discord.modules.settings.renderer.SettingListRenderer',
+                    'huecord.discord.modules.settings.renderer.SettingListRenderer',
                 ),
         )
 

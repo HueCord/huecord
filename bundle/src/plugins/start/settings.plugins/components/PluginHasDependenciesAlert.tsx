@@ -1,10 +1,10 @@
-import { Design } from '@valenced/discord/design'
+import { Design } from '@huecord/discord/design'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { useAlertBodyHeight } from '../utils/dialogs'
 import { PLUGIN_CARD_ESTIMATED_SIZE } from './PluginCard'
 import { PluginFlashList, pluginCardDataOf } from './PluginList'
-import type { AnyPlugin } from '@valenced/plugins/_'
+import type { AnyPlugin } from '@huecord/plugins/_'
 
 const { AlertModal, AlertActionButton, Text } = Design
 

@@ -10,8 +10,8 @@ const Id2 = '876543210987654321'
 
 describe('parsePluginContributor', () => {
     test('parses a name only', () => {
-        expect(parsePluginContributor('  Valenced  ')).toEqual({
-            name: 'Valenced',
+        expect(parsePluginContributor('  HueCord  ')).toEqual({
+            name: 'HueCord',
             ids: [],
             links: [],
         })
@@ -98,6 +98,6 @@ describe('formatPluginContributor', () => {
     })
 
     test('formats a name only', () => {
-        expect(formatPluginContributor({ name: 'Valenced' })).toBe('Valenced')
+        expect(formatPluginContributor({ name: 'HueCord' })).toBe('HueCord')
     })
 })

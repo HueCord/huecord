@@ -1,5 +1,5 @@
-import { TypedEventEmitter } from '@valenced/discord/common/utils'
-import { registerJSMethod } from '@valenced/modules/native'
+import { TypedEventEmitter } from '@huecord/discord/common/utils'
+import { registerJSMethod } from '@huecord/modules/native'
 import { callPluginSystemMethod } from './native'
 import type { PluginSource } from '.'
 
@@ -31,14 +31,14 @@ export const repoEvents = new TypedEventEmitter<{
 
 export function registerRepositoryEvents() {
     registerJSMethod(
-        'valenced.plugins.events.downloadProgress',
+        'huecord.plugins.events.downloadProgress',
         (event: DownloadProgressEvent) => {
             repoEvents.emit('downloadProgress', event)
         },
     )
 
     registerJSMethod(
-        'valenced.plugins.events.repoStateUpdate',
+        'huecord.plugins.events.repoStateUpdate',
         (event: RepoStateEvent) => {
             repoEvents.emit('repoState', event)
         },
@@ -63,15 +63,15 @@ export interface RepoConfigEntry {
 }
 
 export function listRepos(): Promise<Repo[]> {
-    return callPluginSystemMethod('valenced.plugins.repos.list', [])
+    return callPluginSystemMethod('huecord.plugins.repos.list', [])
 }
 
 export function setRepos(config: RepoConfigEntry[]): Promise<null> {
-    return callPluginSystemMethod('valenced.plugins.repos.set', [config])
+    return callPluginSystemMethod('huecord.plugins.repos.set', [config])
 }
 
 export function refreshRepo(url: string): Promise<Repo> {
-    return callPluginSystemMethod('valenced.plugins.repos.refresh', [url])
+    return callPluginSystemMethod('huecord.plugins.repos.refresh', [url])
 }
 
 /** Refreshes enabled user repositories in parallel, collecting per-repository errors. */
@@ -249,7 +249,7 @@ export interface PluginUpdate {
 
 /** Lists plugins for repository from cached index. */
 export function listRepoPlugins(url: string): Promise<RepoPluginListing[]> {
-    return callPluginSystemMethod('valenced.plugins.repos.listPlugins', [url])
+    return callPluginSystemMethod('huecord.plugins.repos.listPlugins', [url])
 }
 
 /** Rules for resolving plugins. */
@@ -284,7 +284,7 @@ export function planInstall(
     id: string,
     options?: PlanOptions,
 ): Promise<InstallPlan> {
-    return callPluginSystemMethod('valenced.plugins.planInstall', [
+    return callPluginSystemMethod('huecord.plugins.planInstall', [
         id,
         options ?? null,
     ])
@@ -295,7 +295,7 @@ export function setPluginHeld(
     id: string,
     held: boolean,
 ): Promise<PluginSource> {
-    return callPluginSystemMethod('valenced.plugins.setHeld', [id, held])
+    return callPluginSystemMethod('huecord.plugins.setHeld', [id, held])
 }
 
 /** Executes an install plan, downloading and applying artifacts to disk. */
@@ -304,12 +304,12 @@ export function installFromRepo(plan: InstallPlan): Promise<{
     pending: string[]
     skipped: string[]
 }> {
-    return callPluginSystemMethod('valenced.plugins.install', [plan])
+    return callPluginSystemMethod('huecord.plugins.install', [plan])
 }
 
 /** Lists updates across enabled repositories from cached indexes. */
 export function listUpdates(): Promise<PluginUpdate[]> {
-    return callPluginSystemMethod('valenced.plugins.listUpdates', [])
+    return callPluginSystemMethod('huecord.plugins.listUpdates', [])
 }
 
 /** Returns issues of {@link update} that break installed plugins, ignoring breaks fixed by {@link selected} updates. */
@@ -380,24 +380,24 @@ export async function updateAllPlugins() {
     return updatePlugins(selectSafeUpdates(await listUpdates()))
 }
 
-declare module '@valenced/modules/native' {
+declare module '@huecord/modules/native' {
     interface NativeMethods {
-        'valenced.plugins.repos.list': [[], Repo[]]
-        'valenced.plugins.repos.set': [[config: RepoConfigEntry[]], null]
-        'valenced.plugins.repos.refresh': [[url: string], Repo]
-        'valenced.plugins.repos.listPlugins': [
+        'huecord.plugins.repos.list': [[], Repo[]]
+        'huecord.plugins.repos.set': [[config: RepoConfigEntry[]], null]
+        'huecord.plugins.repos.refresh': [[url: string], Repo]
+        'huecord.plugins.repos.listPlugins': [
             [url: string],
             RepoPluginListing[],
         ]
-        'valenced.plugins.listUpdates': [[], PluginUpdate[]]
-        'valenced.plugins.planInstall': [
+        'huecord.plugins.listUpdates': [[], PluginUpdate[]]
+        'huecord.plugins.planInstall': [
             [id: string, options: PlanOptions | null],
             InstallPlan,
         ]
-        'valenced.plugins.install': [
+        'huecord.plugins.install': [
             [plan: InstallPlan],
             { installed: string[]; pending: string[]; skipped: string[] },
         ]
-        'valenced.plugins.setHeld': [[id: string, held: boolean], PluginSource]
+        'huecord.plugins.setHeld': [[id: string, held: boolean], PluginSource]
     }
 }

@@ -1,10 +1,10 @@
-import * as PluginApiModulesFinders_ from '@valenced/modules/finders'
-import * as PluginApiModulesFindersFilters from '@valenced/modules/finders/filters'
-import * as PluginApiModulesMetroSubscriptions from '@valenced/modules/metro/subscriptions'
-import * as PluginApiModulesMetroUtils from '@valenced/modules/metro/utils'
-import * as PluginApiModulesNative_ from '@valenced/modules/native'
-import * as PluginApiModulesNativeApp from '@valenced/modules/native/app'
-import * as PluginApiModulesNativeFileSystem from '@valenced/modules/native/fs'
+import * as PluginApiModulesFinders_ from '@huecord/modules/finders'
+import * as PluginApiModulesFindersFilters from '@huecord/modules/finders/filters'
+import * as PluginApiModulesMetroSubscriptions from '@huecord/modules/metro/subscriptions'
+import * as PluginApiModulesMetroUtils from '@huecord/modules/metro/utils'
+import * as PluginApiModulesNative_ from '@huecord/modules/native'
+import * as PluginApiModulesNativeApp from '@huecord/modules/native/app'
+import * as PluginApiModulesNativeFileSystem from '@huecord/modules/native/fs'
 import { spreadDescriptors } from '.'
 
 export interface PluginApiModules {

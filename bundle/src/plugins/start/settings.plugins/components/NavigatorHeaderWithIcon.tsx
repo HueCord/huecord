@@ -1,5 +1,5 @@
-import { Tokens } from '@valenced/discord/common/tokens'
-import { Design } from '@valenced/discord/design'
+import { Tokens } from '@huecord/discord/common/tokens'
+import { Design } from '@huecord/discord/design'
 import { PluginIcon } from './PluginIcon'
 import type { NavigatorHeaderWithIconProps } from '../api'
 

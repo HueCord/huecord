@@ -1,5 +1,5 @@
-import { TableRowAssetIcon } from '@valenced/components'
-import { Design } from '@valenced/discord/design'
+import { TableRowAssetIcon } from '@huecord/components'
+import { Design } from '@huecord/discord/design'
 import type { PluginRef } from '../utils/repos'
 
 const { TableRow } = Design

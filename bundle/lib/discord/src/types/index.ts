@@ -1,6 +1,6 @@
 import type { StackScreenProps } from '@react-navigation/stack'
-import type { ReactNavigationParamList } from '@valenced/externals/react-navigation'
-import type { AnyFunction, AnyObject } from '@valenced/utils/types'
+import type { ReactNavigationParamList } from '@huecord/externals/react-navigation'
+import type { AnyFunction, AnyObject } from '@huecord/utils/types'
 import type {
     ComponentProps,
     ComponentType,

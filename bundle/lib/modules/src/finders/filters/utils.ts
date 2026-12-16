@@ -1,9 +1,9 @@
-import { isModuleInitialized } from '@valenced/modules/metro/utils'
-import { getErrorStack } from '@valenced/utils/error'
+import { isModuleInitialized } from '@huecord/modules/metro/utils'
+import { getErrorStack } from '@huecord/utils/error'
 import { withProps } from '.'
 import { allOf, anyOf } from './composite'
 import { FilterScopes } from './constants'
-import type { Metro } from '@valenced/modules/types'
+import type { Metro } from '@huecord/modules/types'
 import type {
     DefaultFilterInfo,
     FilterInfo,

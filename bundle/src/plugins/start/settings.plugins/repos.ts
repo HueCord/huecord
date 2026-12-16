@@ -2,10 +2,10 @@ import {
     listRepos,
     refreshRepo,
     setRepos,
-} from '@valenced/plugins/_/repositories'
-import { noop } from '@valenced/utils/callback'
+} from '@huecord/plugins/_/repositories'
+import { noop } from '@huecord/utils/callback'
 import { api } from '.'
-import type { Repo, RepoConfigEntry } from '@valenced/plugins/_/repositories'
+import type { Repo, RepoConfigEntry } from '@huecord/plugins/_/repositories'
 
 export async function addDefaultRepoIfNeeded(
     refresh = false,

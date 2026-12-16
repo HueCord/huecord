@@ -1,6 +1,6 @@
-import { Design } from '@valenced/discord/design'
+import { Design } from '@huecord/discord/design'
 import { PageSpacing, styles } from './_internal'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 
 export default function Page(props: DiscordModules.Components.StackProps) {
     return (

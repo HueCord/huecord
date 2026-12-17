@@ -1,4 +1,3 @@
-import { useNavigation, useRoute } from '@react-navigation/native'
 import { getAssetByName, getAssetIdByName } from '@huecord/assets'
 import { styles } from '@huecord/components/_'
 import Page from '@huecord/components/Page'
@@ -12,7 +11,9 @@ import {
     getInternalPluginMeta,
     isDefaultsOnlyBoot,
     isPluginEnabledInActiveSlot,
+    isPluginErrored,
     isPluginEssential,
+    isPluginFailed,
     isPluginInternal,
     isPluginPendingReload,
     isPluginPendingUpdate,
@@ -22,6 +23,7 @@ import {
 } from '@huecord/plugins/_'
 import { useHasFlagPluginCount } from '@huecord/plugins/_/react'
 import { debounce } from '@huecord/utils/callback'
+import { useNavigation, useRoute } from '@react-navigation/native'
 import {
     useCallback,
     useEffect,
@@ -29,21 +31,25 @@ import {
     useMemo,
     useState,
 } from 'react'
-import { Image, View } from 'react-native'
+import { Image, ScrollView, View } from 'react-native'
 import HueCordIcon from '~assets/HueCordIcon'
 import {
     belongsOnPage,
     matchInfoOfManifest,
     usePluginClaimsVersion,
 } from '../claims'
-import { InstalledPluginMasonryFlashList } from '../components/PluginList'
+import { InstalledPluginSectionList } from '../components/PluginList'
 import PluginTooltipsProvider from '../components/TooltipProvider'
 import { RouteNames, Setting } from '../constants'
+import { hasSettings } from '../utils/knownSettings'
+import { QuickFilters, summarizePlugins } from '../utils/overview'
 import { pluralize } from '../utils/strings'
-import type { NavigationProp, RouteProp } from '@react-navigation/core'
 import type { ReactNavigationParamList } from '@huecord/externals/react-navigation'
+import type { AnyPlugin, InternalPluginMeta } from '@huecord/plugins/_'
+import type { NavigationProp, RouteProp } from '@react-navigation/core'
 import type { PluginsPageProps } from '../api'
 import type { FilterAndSortActionSheetProps } from '../components/FilterAndSortActionSheet'
+import type { QuickFilter } from '../utils/overview'
 
 const { Stack, IconButton, FloatingActionButton, LayerScope, Card, Text } =
     Design
@@ -95,7 +101,7 @@ const Filters: FilterAndSortActionSheetProps['filters'] = {
         icon: getAssetIdByName('SettingsIcon')!,
         desc: 'Podem ser ativados e desativados ou têm configurações ajustáveis.',
         filter: (plugin, meta) =>
-            !isPluginEssential(meta) || plugin.SettingsComponent !== undefined,
+            !isPluginEssential(meta) || hasSettings(plugin),
     },
     Internos: {
         icon: HueCordIcon,
@@ -280,12 +286,110 @@ function PendingReloadBanner() {
     )
 }
 
-function ListHeader() {
+const UpdatesIcon = getAssetIdByName('DownloadIcon')!
+
+const overviewEntryOf = (plugin: AnyPlugin) => ({
+    enabled: isPluginEnabledInActiveSlot(plugin),
+    failed: isPluginFailed(plugin) || isPluginErrored(plugin),
+})
+
+function usePluginStatesVersion() {
+    const [version, setVersion] = useState(0)
+
+    useEffect(() => {
+        const bump = () => setVersion(v => v + 1)
+        const events = [
+            'register',
+            'unregister',
+            'stateUpdate',
+            'statusUpdate',
+        ] as const
+
+        for (const event of events) pEmitter.on(event, bump)
+        return () => {
+            for (const event of events) pEmitter.off(event, bump)
+        }
+    }, [])
+
+    return version
+}
+
+function PluginsOverview({
+    plugins,
+}: {
+    plugins: (readonly [AnyPlugin, InternalPluginMeta])[]
+}) {
+    const navigation = useNavigation<NavigationProp<any>>()
+    const { installed, enabled, failed } = summarizePlugins(
+        plugins.map(([plugin]) => overviewEntryOf(plugin)),
+    )
+
     return (
-        <>
-            {isDefaultsOnlyBoot && <RecoveryModeBanner />}
-            <PendingReloadBanner />
-        </>
+        <Card style={{ marginHorizontal: 6, marginVertical: 6, boxShadow: '' }}>
+            <Stack spacing={12}>
+                <Text variant="text-md/semibold">
+                    {[
+                        pluralize(installed, 'plugin', 'plugins'),
+                        pluralize(enabled, 'ativo', 'ativos'),
+                        ...(failed
+                            ? [pluralize(failed, 'com erro', 'com erro')]
+                            : []),
+                    ].join(' · ')}
+                </Text>
+                <Stack direction="horizontal" spacing={8}>
+                    <View style={styles.grow}>
+                        <Design.Button
+                            icon={RetryIcon.id}
+                            size="sm"
+                            variant="secondary"
+                            text="Reiniciar plugins"
+                            onPress={() => {
+                                reloadApp()
+                            }}
+                        />
+                    </View>
+                    <View style={styles.grow}>
+                        <Design.Button
+                            icon={UpdatesIcon}
+                            size="sm"
+                            variant="secondary"
+                            text="Atualizações"
+                            onPress={() =>
+                                navigation.navigate(
+                                    RouteNames[Setting.HueCordPluginsUpdates],
+                                )
+                            }
+                        />
+                    </View>
+                </Stack>
+            </Stack>
+        </Card>
+    )
+}
+
+function QuickFilterChips({
+    value,
+    onChange,
+}: {
+    value: QuickFilter
+    onChange: (value: QuickFilter) => void
+}) {
+    return (
+        <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 8 }}
+        >
+            {(Object.keys(QuickFilters) as QuickFilter[]).map(key => (
+                <Design.Button
+                    key={key}
+                    size="sm"
+                    variant={key === value ? 'primary' : 'secondary'}
+                    text={QuickFilters[key].label}
+                    onPress={() => onChange(key)}
+                />
+            ))}
+        </ScrollView>
     )
 }
 
@@ -334,7 +438,9 @@ function Screen({ match, onBrowse }: Partial<PluginsPageProps>) {
     )
 
     const [allPlugins, setAllPlugins] = useState(snapshotPlugins)
+    const [quick, setQuick] = useState<QuickFilter>('all')
     const claimsVersion = usePluginClaimsVersion()
+    const statesVersion = usePluginStatesVersion()
 
     useEffect(() => {
         const handleUpdate = () => setAllPlugins(snapshotPlugins())
@@ -349,11 +455,25 @@ function Screen({ match, onBrowse }: Partial<PluginsPageProps>) {
     }, [])
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: claimsVersion changes when claims do, which belongsOnPage reads
+    const pagePlugins = useMemo(
+        () =>
+            allPlugins.filter(([plugin]) =>
+                belongsOnPage(matchInfoOfManifest(plugin.manifest), match),
+            ),
+        [allPlugins, match, claimsVersion],
+    )
+
+    const toggleable = useMemo(
+        () => pagePlugins.filter(([, meta]) => !isPluginEssential(meta)),
+        [pagePlugins],
+    )
+
+    // biome-ignore lint/correctness/useExhaustiveDependencies: statesVersion changes when plugin states do, which the quick filter reads
     const plugins = useMemo(
         () =>
-            allPlugins
+            pagePlugins
                 .filter(([plugin]) =>
-                    belongsOnPage(matchInfoOfManifest(plugin.manifest), match),
+                    QuickFilters[quick].match(overviewEntryOf(plugin)),
                 )
                 .filter(([plugin, meta]) => {
                     if (filter.length === 0) return true
@@ -378,15 +498,27 @@ function Screen({ match, onBrowse }: Partial<PluginsPageProps>) {
                     return reverse ? -result : result
                 }),
         [
-            allPlugins,
+            pagePlugins,
             filter,
             matchAll,
             reverse,
             sort,
             search,
-            match,
-            claimsVersion,
+            quick,
+            statesVersion,
         ],
+    )
+
+    // biome-ignore lint/correctness/useExhaustiveDependencies: statesVersion changes when plugin states do, which the overview reads
+    const Header = useCallback(
+        () => (
+            <>
+                {isDefaultsOnlyBoot && <RecoveryModeBanner />}
+                <PendingReloadBanner />
+                {!match && <PluginsOverview plugins={toggleable} />}
+            </>
+        ),
+        [match, toggleable, statesVersion],
     )
 
     return (
@@ -425,9 +557,13 @@ function Screen({ match, onBrowse }: Partial<PluginsPageProps>) {
                     }
                 />
             </Stack>
-            <InstalledPluginMasonryFlashList
-                ListHeaderComponent={ListHeader}
+            <QuickFilterChips value={quick} onChange={setQuick} />
+            <InstalledPluginSectionList
+                ListHeaderComponent={Header}
                 plugins={plugins}
+                grouped={quick === 'all' && sort === DefaultSort && !reverse}
+                isEnabled={isPluginEnabledInActiveSlot}
+                version={statesVersion}
             />
             <BrowseFloatingActionButton onBrowse={onBrowse} />
         </>

@@ -16,6 +16,7 @@ import { addDefaultRepoIfNeeded } from './repos'
 import defer * as BrowseScreen from './screens/HueCordPluginsBrowseSettingScreen'
 import defer * as PluginsScreen from './screens/HueCordPluginsSettingScreen'
 import { openPluginSettings } from './utils/alerts'
+import { initKnownSettings } from './utils/knownSettings'
 import { showPluginOptionsActionSheet } from './utils/sheets'
 import type { JsonStorage } from '@huecord/json-storage'
 import type { PluginApi } from '@huecord/plugins/types'
@@ -30,6 +31,7 @@ export interface Storage {
     skipUpdatesOnExpensiveNetwork?: boolean
     lastUpdateCheck?: number
     defaultRepoRestored?: boolean
+    pluginsWithSettings?: string[]
 }
 
 const OUTDATED_THRESHOLD = 60 * 60 * 1000
@@ -86,6 +88,9 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
         })
 
         const settings = await api.jsonStorage.get()
+        initKnownSettings(settings.pluginsWithSettings ?? [], ids => {
+            void api.jsonStorage.set({ pluginsWithSettings: ids })
+        })
         autoUpdateService(settings)
         defaultRepoRestoreService(settings, api.jsonStorage)
     },

@@ -26,6 +26,7 @@ import { Image, Pressable, View } from 'react-native'
 import { handleDisablePlugin, handleEnablePlugin } from '../utils/actions'
 import { openPluginSettings, showErrorToast } from '../utils/alerts'
 import { usePluginToggleBusy } from '../utils/busy'
+import { hasSettings } from '../utils/knownSettings'
 import {
     showBrowsePluginActionSheet,
     showPluginContributorsActionSheet,
@@ -434,7 +435,7 @@ export const InstalledPluginCard = memo(function InstalledPluginCard({
             }}
             actions={
                 <>
-                    {plugin.SettingsComponent && (
+                    {hasSettings(plugin) && (
                         <Pressable
                             onPress={() => {
                                 if (!started) showStartTooltip()

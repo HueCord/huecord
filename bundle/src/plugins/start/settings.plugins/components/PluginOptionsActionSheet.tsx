@@ -44,6 +44,8 @@ import {
     showPluginClearDataConfirmation,
     showPluginUninstallConfirmation,
 } from '../utils/alerts'
+import { pluginToggles, usePluginToggleBusy } from '../utils/busy'
+import { hasSettings } from '../utils/knownSettings'
 import {
     installPluginRef,
     pluginRefOf,
@@ -90,6 +92,7 @@ const PlayIcon = getAssetIdByName('PlayIcon', 'png')!
 const SettingsIcon = getAssetIdByName('SettingsIcon', 'png')!
 const HandRequestSpeakIcon = getAssetIdByName('HandRequestSpeakIcon', 'png')!
 const TrashIcon = getAssetIdByName('TrashIcon', 'png')!
+const RetryIcon = getAssetIdByName('RetryIcon', 'png')!
 
 export default function PluginOptionsActionSheet({
     plugin,
@@ -425,6 +428,15 @@ function PluginActions({
     const enabled = usePluginEnabled(plugin)
     const running = Boolean(usePluginStatus(plugin))
     const notActionable = !running && (!startable || isDefaultsOnlyBoot)
+    const busy = usePluginToggleBusy(plugin.manifest.id)
+    const control = (work: () => Promise<unknown>, code: string) =>
+        pluginToggles.run(plugin.manifest.id, async () => {
+            try {
+                await work()
+            } catch (e) {
+                showErrorToast(messageOf(e), code)
+            }
+        })
 
     return (
         <Stack
@@ -432,7 +444,7 @@ function PluginActions({
             justify="space-around"
             style={{ paddingHorizontal: 8, paddingVertical: 16 }}
         >
-            {plugin.SettingsComponent && (
+            {hasSettings(plugin) && (
                 <Pressable
                     onPress={() => {
                         if (!started) showStartTooltip()
@@ -464,17 +476,33 @@ function PluginActions({
                         size="lg"
                         icon={running ? HandRequestSpeakIcon : PlayIcon}
                         label={running ? 'Parar' : 'Iniciar'}
-                        disabled={notActionable}
-                        onPress={async () => {
-                            try {
-                                if (running) await stopPlugin(plugin)
-                                else await runPluginLate(plugin)
-                            } catch (e) {
-                                showErrorToast(messageOf(e), 'RUN_STOP_ERROR')
-                            }
-                        }}
+                        disabled={notActionable || busy}
+                        onPress={() =>
+                            control(
+                                () =>
+                                    running
+                                        ? stopPlugin(plugin)
+                                        : runPluginLate(plugin),
+                                'RUN_STOP_ERROR',
+                            )
+                        }
                     />
                 </Pressable>
+            )}
+            {running && !isPluginEssential(meta) && (
+                <IconButton
+                    variant="secondary"
+                    size="lg"
+                    icon={RetryIcon}
+                    label="Reiniciar"
+                    disabled={busy || isDefaultsOnlyBoot}
+                    onPress={() =>
+                        control(async () => {
+                            await stopPlugin(plugin)
+                            await runPluginLate(plugin)
+                        }, 'RESTART_ERROR')
+                    }
+                />
             )}
             <IconButton
                 variant="secondary"

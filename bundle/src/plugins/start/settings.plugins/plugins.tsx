@@ -22,6 +22,7 @@ import { PluginFileInstallConfirmAlert } from './components/PluginInstallConfirm
 import PluginInstallFailedAlert from './components/PluginInstallFailedAlert'
 import PluginsFailedToStartAlert from './components/PluginsFailedToStartAlert'
 import PluginsRequireReloadAlert from './components/PluginsRequireReloadAlert'
+import { forgetSettings, rememberSettings } from './utils/knownSettings'
 import type { ReactNavigationParamList } from '@huecord/externals/react-navigation'
 import type { AnyPlugin } from '@huecord/plugins/_'
 import type { PluginApi } from '@huecord/plugins/types'
@@ -36,6 +37,7 @@ function registerPluginSettings(plugin: AnyPlugin) {
     const { id, icon, name } = plugin.manifest
     const api = plugin.api as PluginApi<any> | undefined
     const Component = plugin.SettingsComponent
+    if (Component) rememberSettings(id)
     if (!isPluginStarted(plugin) || !api || !Component) return
     const Settings = Component
     const settingsApi = api
@@ -115,6 +117,13 @@ function showErrorAlertIfNeeded() {
 }
 
 const alertedFailures = new Set<string>()
+
+pEmitter.on('unregister', plugin => {
+    const { id } = plugin.manifest
+    setTimeout(() => {
+        if (!pList.has(id)) forgetSettings(id)
+    })
+})
 
 pEmitter.on('stateUpdate', plugin => {
     if (isPluginPendingReload(plugin)) showPendingReloadAlertIfNeeded()

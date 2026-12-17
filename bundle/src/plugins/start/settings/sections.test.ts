@@ -2,12 +2,13 @@ import { describe, expect, test } from 'vitest'
 import { cleanSections } from './sections'
 
 const section = (label: string, ...settings: string[]) => ({ label, settings })
+const account = section('Conta', 'ACCOUNT')
 
 describe('cleanSections', () => {
     test('remove a seção de suporte', () =>
         expect(
             cleanSections([
-                section('Conta', 'ACCOUNT'),
+                account,
                 section(
                     'Suporte',
                     'SUPPORT',
@@ -15,40 +16,44 @@ describe('cleanSections', () => {
                     'ACKNOWLEDGEMENTS',
                 ),
             ]),
-        ).toEqual([section('Conta', 'ACCOUNT')]))
+        ).toEqual([account]))
 
     test('remove a seção de staff', () =>
         expect(
             cleanSections([
                 section('Staff Settings', 'SHOW_DEV_TOOLS', 'DESIGN_SYSTEM'),
-                section('Conta', 'ACCOUNT'),
+                account,
             ]),
-        ).toEqual([section('Conta', 'ACCOUNT')]))
+        ).toEqual([account]))
 
-    test('deixa só a versão do app na seção de desenvolvedor', () =>
+    test('remove a seção de desenvolvedor inteira', () =>
         expect(
             cleanSections([
+                account,
                 section(
-                    'Desenvolvedor',
+                    'Configurações do desenvolvedor',
                     'APP_VERSION',
                     'DEVICE_INFO',
                     'CACHE_ACTIONS',
                     'REACT_COMPILER',
                 ),
             ]),
-        ).toEqual([section('Desenvolvedor', 'APP_VERSION')]))
+        ).toEqual([account]))
 
-    test('mantém as outras seções intactas', () => {
-        const sections = [
-            section('Conta', 'ACCOUNT'),
-            section('HueCord', 'HueCord'),
-        ]
-        expect(cleanSections(sections)).toEqual(sections)
+    test('remove a seção de novidades', () => {
+        expect(
+            cleanSections([account, section('Novidades', 'CHANGE_LOG')]),
+        ).toEqual([account])
+        expect(
+            cleanSections([account, section('Novidades', 'CHANGELOG')]),
+        ).toEqual([account])
+        expect(
+            cleanSections([account, section('Novidades', 'WHATS_NEW_X')]),
+        ).toEqual([account])
     })
 
-    test('não altera a lista original', () => {
-        const developer = section('Desenvolvedor', 'APP_VERSION', 'DEVICE_INFO')
-        cleanSections([developer])
-        expect(developer.settings).toEqual(['APP_VERSION', 'DEVICE_INFO'])
+    test('mantém as outras seções intactas', () => {
+        const sections = [account, section('HueCord', 'HueCord')]
+        expect(cleanSections(sections)).toEqual(sections)
     })
 })

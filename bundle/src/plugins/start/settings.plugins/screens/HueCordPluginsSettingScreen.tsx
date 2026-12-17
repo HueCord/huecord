@@ -378,7 +378,8 @@ function QuickFilterChips({
         <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 8 }}
+            style={{ flexGrow: 0, flexShrink: 0 }}
+            contentContainerStyle={{ gap: 8, paddingVertical: 6 }}
         >
             {(Object.keys(QuickFilters) as QuickFilter[]).map(key => (
                 <Design.Button

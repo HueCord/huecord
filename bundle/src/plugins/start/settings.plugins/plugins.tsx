@@ -8,7 +8,7 @@ import {
     registerSettingsItem,
 } from '@huecord/discord/modules/settings'
 import {
-    isPluginErrored,
+    isPluginFailed,
     isPluginPendingReload,
     isPluginStarted,
     isPluginStopped,
@@ -23,62 +23,71 @@ import { PluginFileInstallConfirmAlert } from './components/PluginInstallConfirm
 import PluginInstallFailedAlert from './components/PluginInstallFailedAlert'
 import PluginsFailedToStartAlert from './components/PluginsFailedToStartAlert'
 import PluginsRequireReloadAlert from './components/PluginsRequireReloadAlert'
-import type { StackScreenProps } from '@react-navigation/stack'
 import type { ReactNavigationParamList } from '@huecord/externals/react-navigation'
+import type { AnyPlugin } from '@huecord/plugins/_'
 import type { PluginApi } from '@huecord/plugins/types'
+import type { StackScreenProps } from '@react-navigation/stack'
 
 const PluginsRequireReloadAlertKey = 'plugins-require-reload'
 const PluginsFailedToStartAlertKey = 'plugins-failed-to-start'
 
-pEmitter.on('statusUpdate', plugin => {
-    if (!isPluginStarted(plugin)) return
+const registeredSettings = new Set<string>()
 
-    if (plugin.SettingsComponent) {
-        const api = plugin.api as PluginApi<any>
-        const Component = plugin.SettingsComponent!
+function registerPluginSettings(plugin: AnyPlugin) {
+    const { id, icon, name } = plugin.manifest
+    const api = plugin.api as PluginApi<any> | undefined
+    const Component = plugin.SettingsComponent
+    if (!isPluginStarted(plugin) || !api || !Component) return
+    const Settings = Component
+    const settingsApi = api
+    if (registeredSettings.has(id)) return
 
-        function PluginSettings({
-            navigation,
-        }: StackScreenProps<ReactNavigationParamList>) {
-            // biome-ignore lint/correctness/useExhaustiveDependencies: We only want to set options once
-            useLayoutEffect(() => {
-                if (plugin.manifest.icon)
-                    navigation.setOptions({
-                        headerTitle: () => (
-                            <NavigatorHeaderWithIcon.default
-                                title={plugin.manifest.name}
-                                icon={plugin.manifest.icon!}
-                            />
-                        ),
-                    })
-                else
-                    navigation.setOptions({
-                        title: plugin.manifest.name,
-                    })
-            }, [])
+    function PluginSettings({
+        navigation,
+    }: StackScreenProps<ReactNavigationParamList>) {
+        // biome-ignore lint/correctness/useExhaustiveDependencies: We only want to set options once
+        useLayoutEffect(() => {
+            if (icon)
+                navigation.setOptions({
+                    headerTitle: () => (
+                        <NavigatorHeaderWithIcon.default
+                            title={name}
+                            icon={icon}
+                        />
+                    ),
+                })
+            else navigation.setOptions({ title: name })
+        }, [])
 
-            return <Component api={api} />
-        }
-
-        api.cleanup(
-            registerSettingsItem(plugin.manifest.id, {
-                parent: Setting.HueCord,
-                type: 'route',
-                IconComponent: plugin.manifest.icon
-                    ? () => <TableRowAssetIcon name={plugin.manifest.icon!} />
-                    : undefined,
-                useTitle: () => plugin.manifest.name,
-                screen: {
-                    route: plugin.manifest.id,
-                    getComponent: () => PluginSettings,
-                },
-            }),
-            refreshSettings,
-        )
-
-        refreshSettings()
+        return <Settings api={settingsApi} />
     }
-})
+
+    const unregister = registerSettingsItem(id, {
+        parent: Setting.HueCord,
+        type: 'route',
+        IconComponent: icon
+            ? () => <TableRowAssetIcon name={icon} />
+            : undefined,
+        useTitle: () => name,
+        screen: {
+            route: id,
+            getComponent: () => PluginSettings,
+        },
+    })
+    registeredSettings.add(id)
+
+    api.cleanup(() => {
+        registeredSettings.delete(id)
+        unregister()
+        refreshSettings()
+    })
+
+    refreshSettings()
+}
+
+pEmitter.on('statusUpdate', registerPluginSettings)
+
+for (const plugin of pList.values()) registerPluginSettings(plugin)
 
 function showPendingReloadAlertIfNeeded() {
     const plugins = [...pList.values()].filter(plugin =>
@@ -95,9 +104,7 @@ function showPendingReloadAlertIfNeeded() {
 }
 
 function showErrorAlertIfNeeded() {
-    const plugins = [...pList.values()].filter(plugin =>
-        isPluginErrored(plugin),
-    )
+    const plugins = [...pList.values()].filter(plugin => isPluginFailed(plugin))
 
     if (!plugins.length) return
 
@@ -113,7 +120,7 @@ pEmitter.on('stateUpdate', plugin => {
 })
 
 pEmitter.on('statusUpdate', plugin => {
-    if (isPluginStopped(plugin) && isPluginErrored(plugin))
+    if (isPluginStopped(plugin) && isPluginFailed(plugin))
         showErrorAlertIfNeeded()
 })
 

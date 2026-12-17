@@ -20,6 +20,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 
 private inline val loaded get() = pluginRegistry.loaded
@@ -60,11 +61,11 @@ internal class PluginScopeImpl(tweakScope: HostScope, plugin: Plugin, val flags:
     }
 
     override fun stop() {
-        pluginJobScope.launch { stopPlugin(manifest.id) }
+        pluginJobScope.launch { pluginOperations.withLock { stopPlugin(manifest.id) } }
     }
 
     override fun disable() {
-        pluginJobScope.launch { disablePlugin(manifest.id) }
+        pluginJobScope.launch { pluginOperations.withLock { disablePlugin(manifest.id) } }
     }
 }
 
@@ -181,6 +182,12 @@ internal suspend fun stopNativePlugin(pluginId: String) {
 context(host: HostScope)
 internal suspend fun restartPlugin(pluginId: String) {
     val factory = pluginRegistry.factories[pluginId] ?: return
+    if (!isPluginEnabled(pluginId, factory)) {
+        throw PluginSystemError(
+            PluginErrorCodes.NOT_ALLOWED,
+            "O plugin '$pluginId' foi desativado antes de terminar de iniciar",
+        )
+    }
 
     if (factory.wouldRelink(dependencyChainOf(pluginId))) {
         for (dependentId in chainedDependentsOf(pluginId)) {

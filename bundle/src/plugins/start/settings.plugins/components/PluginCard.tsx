@@ -25,6 +25,7 @@ import { memo, useCallback, useMemo, useState } from 'react'
 import { Image, Pressable, View } from 'react-native'
 import { handleDisablePlugin, handleEnablePlugin } from '../utils/actions'
 import { openPluginSettings, showErrorToast } from '../utils/alerts'
+import { usePluginToggleBusy } from '../utils/busy'
 import {
     showBrowsePluginActionSheet,
     showPluginContributorsActionSheet,
@@ -479,10 +480,11 @@ export const InstalledPluginSwitch = memo(function InstalledPluginSwitch({
     enabled: boolean
     toggleDisabled: boolean
 }) {
+    const busy = usePluginToggleBusy(plugin.manifest.id)
     return (
         <FormSwitch
             key={plugin.manifest.id}
-            disabled={toggleDisabled}
+            disabled={toggleDisabled || busy}
             onValueChange={enabled => {
                 ;(enabled
                     ? handleEnablePlugin(plugin)

@@ -5,32 +5,22 @@ import okio.BufferedSource
 import okio.FileSystem
 import okio.IOException
 import okio.Path
+import kotlin.random.Random
 
 fun FileSystem.atomicWrite(target: Path, block: (BufferedSink) -> Unit) {
     val parent = target.parent ?: throw IOException("Cannot write to a filesystem root: $target")
-    val tmp = parent / "${target.name}.tmp"
-    val backup = parent / "${target.name}.bak"
+    val tmp = parent / "${target.name}.${Random.nextLong().toULong().toString(16)}.tmp"
 
     createDirectories(parent)
     try {
-        write(tmp) { block(this) }
-
-        val hadTarget = exists(target)
-        val restorable = hadTarget && !exists(backup)
-        if (restorable) {
-            atomicMove(target, backup)
-        } else if (hadTarget) {
-            delete(target)
-        }
-
+        write(tmp, mustCreate = true) { block(this) }
         try {
             atomicMove(tmp, target)
-        } catch (t: Throwable) {
-            if (restorable) runCatching { atomicMove(backup, target) }
-            throw t
+        } catch (e: IOException) {
+            if (!exists(target)) throw e
+            delete(target)
+            atomicMove(tmp, target)
         }
-
-        runCatching { delete(backup) }
     } catch (t: Throwable) {
         runCatching { delete(tmp) }
         throw t

@@ -134,18 +134,42 @@ describe('registerJSMethod', () => {
         await vi.waitFor(() => expect(returned()).toEqual([{ result: 'done' }]))
     })
 
+    test('echoes the native call id and hides it from the method', async () => {
+        const seen: unknown[][] = []
+        const { promise, resolve } = Promise.withResolvers<string>()
+        registerJSMethod('test.id', (...args: unknown[]) => {
+            seen.push(args)
+            return promise
+        })
+        callableModule!()['test.id']!('a', { __huecordCallId: 7 })
+        registerJSMethod('test.sync', () => 'now')
+        callableModule!()['test.sync']!({ __huecordCallId: 8 })
+
+        expect(seen).toEqual([['a']])
+        expect(returned()).toEqual([{ id: 8, result: 'now' }])
+        resolve('later')
+        await vi.waitFor(() =>
+            expect(returned()).toEqual([
+                { id: 8, result: 'now' },
+                { id: 7, result: 'later' },
+            ]),
+        )
+    })
+
+    test('answers native even when the method does not exist', () => {
+        callableModule!()['test.missing']!({ __huecordCallId: 9 })
+
+        expect(returned()).toEqual([
+            { id: 9, error: expect.stringContaining('test.missing') },
+        ])
+    })
+
     test('warns when overwriting a method', () => {
         registerJSMethod('test.twice', () => {})
         registerJSMethod('test.twice', () => {})
 
         expect(logs.join('\n')).toContain(
             'Overwriting existing registered JS method: test.twice',
-        )
-    })
-
-    test('throws for unknown methods', () => {
-        expect(() => callableModule!()['test.unknown']!()).toThrow(
-            'JS method not found: test.unknown',
         )
     })
 })

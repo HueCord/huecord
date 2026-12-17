@@ -1,5 +1,9 @@
 package app.huecord.core
 
+import okio.FileSystem
+import okio.ForwardingFileSystem
+import okio.IOException
+import okio.Path
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
@@ -19,7 +23,7 @@ class FilesTest {
         fs.atomicWriteUtf8(target, "hello")
 
         assertEquals("hello", fs.readUtf8OrNull(target))
-        assertFalse(fs.exists(dir / "nested" / "file.tmp"))
+        assertTrue(fs.list(dir / "nested").none { it.name.endsWith(".tmp") })
     }
 
     @Test
@@ -44,7 +48,7 @@ class FilesTest {
         }
 
         assertEquals("old", fs.readUtf8OrNull(target))
-        assertFalse(fs.exists(dir / "file.tmp"))
+        assertTrue(fs.list(dir).none { it.name.endsWith(".tmp") })
     }
 
     @Test
@@ -54,6 +58,59 @@ class FilesTest {
         fs.atomicWriteUtf8(target, "new")
 
         assertFalse(fs.exists(dir / "file.bak"))
+    }
+
+    private class WatchingFileSystem(delegate: FileSystem, private val watched: Path) : ForwardingFileSystem(delegate) {
+        var cannotReplace = false
+        val gaps = mutableListOf<String>()
+
+        override fun atomicMove(source: Path, target: Path) {
+            if (source == watched) gaps += "moved away"
+            if (cannotReplace && delegate.exists(target)) throw IOException("target exists")
+            super.atomicMove(source, target)
+        }
+
+        override fun delete(path: Path, mustExist: Boolean) {
+            if (path == watched) gaps += "deleted"
+            super.delete(path, mustExist)
+        }
+    }
+
+    @Test
+    fun `replacing never leaves the target missing`() {
+        val target = dir / "file"
+        val watching = WatchingFileSystem(fs, target)
+        watching.atomicWriteUtf8(target, "old")
+        fs.write(dir / "file.bak") { writeUtf8("stale") }
+
+        watching.atomicWriteUtf8(target, "new")
+        watching.atomicWriteUtf8(target, "newer")
+
+        assertEquals("newer", fs.readUtf8OrNull(target))
+        assertEquals(emptyList(), watching.gaps)
+    }
+
+    @Test
+    fun `replacing still works where a move cannot overwrite`() {
+        val target = dir / "file"
+        val watching = WatchingFileSystem(fs, target).apply { cannotReplace = true }
+        watching.atomicWriteUtf8(target, "old")
+        watching.atomicWriteUtf8(target, "new")
+
+        assertEquals("new", fs.readUtf8OrNull(target))
+        assertTrue(fs.list(dir).none { it.name.contains(".tmp") })
+    }
+
+    @Test
+    fun `overlapping writes do not share a temp file`() {
+        val target = dir / "file"
+        fs.atomicWrite(target) { outer ->
+            outer.writeUtf8("first")
+            fs.atomicWriteUtf8(target, "second")
+        }
+
+        assertEquals("first", fs.readUtf8OrNull(target))
+        assertTrue(fs.list(dir).none { it.name.contains(".tmp") })
     }
 
     @Test

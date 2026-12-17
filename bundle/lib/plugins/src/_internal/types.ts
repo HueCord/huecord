@@ -45,6 +45,7 @@ export interface InternalPluginMeta {
     linkedDependencies: Set<string>
     options: PluginOptions<any>
     optionsFactory?: PluginOptionsFactory<any>
+    optionsRetried?: boolean
     status: number
     readonly flags: number
     nativeErrors: readonly PluginSystemErrorPayload[]

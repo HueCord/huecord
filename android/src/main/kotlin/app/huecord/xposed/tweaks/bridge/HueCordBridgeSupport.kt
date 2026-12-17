@@ -5,7 +5,6 @@ import app.huecord.bridge.HueCordBridge
 import app.huecord.logger
 import app.huecord.xposed.*
 import app.huecord.xposed.tweaks.bridge.HueCordBridgeRegistry.dispatchScope
-import app.huecord.xposed.tweaks.bridge.HueCordBridgeRegistry.jsCallableLock
 import app.huecord.xposed.tweaks.bridge.HueCordBridgeRegistry.toNativeObject
 import de.robv.android.xposed.XposedBridge.hookAllConstructors
 import de.robv.android.xposed.XposedHelpers.getStaticObjectField
@@ -23,7 +22,7 @@ object HueCordBridgeRegistry : HueCordBridge {
     private val methods: MutableMap<String, MethodCallback> = ConcurrentHashMap()
     private val asyncMethods: MutableMap<String, AsyncMethodCallback> = ConcurrentHashMap()
 
-    private val jsCallableReturnQueue = ArrayDeque<CompletableDeferred<Any?>>()
+    private val jsCallReturns = JSCallReturns()
     private val jsCallableLock = Any()
 
     private val dispatchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -44,6 +43,8 @@ object HueCordBridgeRegistry : HueCordBridge {
     private var readableMapToHashMap: Method? = null
 
     internal const val JS_CALLABLE_MODULE_NAME = "HueCordBridge"
+
+    private const val JS_CALL_ID_KEY = "__huecordCallId"
     internal const val NATIVE_CALL_DATA_KEY = "huecord"
     internal const val NATIVE_METHOD_NAME_KEY = "method"
     internal const val NATIVE_METHOD_ARGS_KEY = "args"
@@ -71,18 +72,26 @@ object HueCordBridgeRegistry : HueCordBridge {
         val instance = reactInstance?.get()
             ?: error("Bridge not ready; no captured ReactInstance")
 
-        val deferred = CompletableDeferred<Any?>()
-
-        synchronized(jsCallableLock) {
-            jsCallableReturnQueue.addLast(deferred)
+        val (id, deferred) = synchronized(jsCallableLock) {
+            val call = jsCallReturns.register()
             try {
-                callFn.invoke(instance, JS_CALLABLE_MODULE_NAME, name, args.toNativeObject())
+                callFn.invoke(
+                    instance,
+                    JS_CALLABLE_MODULE_NAME,
+                    name,
+                    (args + mapOf(JS_CALL_ID_KEY to call.first.toDouble())).toNativeObject(),
+                )
             } catch (e: Throwable) {
-                jsCallableReturnQueue.remove(deferred)
+                jsCallReturns.forget(call.first)
                 throw e
             }
+            call
         }
-        return deferred.await()
+        try {
+            return deferred.await()
+        } finally {
+            if (!deferred.isCompleted) jsCallReturns.forget(id)
+        }
     }
 
     internal fun clearMethods() {
@@ -166,14 +175,7 @@ object HueCordBridgeRegistry : HueCordBridge {
         return true
     }
 
-    internal fun completeNextJSCallable(result: Any?, error: Any?) {
-        val deferred = synchronized(jsCallableLock) { jsCallableReturnQueue.removeFirstOrNull() } ?: return
-        if (error != null) {
-            deferred.completeExceptionally(Error("JS returned error: $error"))
-        } else {
-            deferred.complete(result)
-        }
-    }
+    internal fun completeJSCallable(id: Long?, result: Any?, error: Any?) = jsCallReturns.complete(id, result, error)
 
     internal fun Any?.toNativeObject(): Any? {
         val value = if (this == Unit) null else this
@@ -246,7 +248,8 @@ val huecordBridgeSupport by tweak {
     HueCordBridgeRegistry.registerMethod("huecord.__callableReturn") { args ->
         @Suppress("UNCHECKED_CAST")
         val data = args.firstOrNull() as? Map<String, Any?> ?: emptyMap()
-        HueCordBridgeRegistry.completeNextJSCallable(
+        HueCordBridgeRegistry.completeJSCallable(
+            id = (data["id"] as? Number)?.toLong(),
             result = data["result"],
             error = data["error"],
         )

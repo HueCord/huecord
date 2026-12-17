@@ -206,8 +206,9 @@ object PluginStatesStore {
     @Volatile
     private var loaded = false
 
-    @Volatile
-    private var isBatchSaving = false
+    private val saveLock = Lock()
+
+    private var batchDepth = 0
 
     val isDefaultsBoot: Boolean get() = bootSlotId == DEFAULTS_SLOT
 
@@ -297,9 +298,9 @@ object PluginStatesStore {
         }
     }
 
-    fun writeNow() {
-        if (isBatchSaving) return
-        for (slot in slots.values) {
+    fun writeNow() = saveLock.withLock {
+        if (batchDepth > 0) return@withLock
+        for (slot in slots.values.toList()) {
             if (!slot.persistent) continue
             try {
                 slot.save()
@@ -310,11 +311,11 @@ object PluginStatesStore {
     }
 
     fun <T> batchSave(block: () -> T): T {
-        isBatchSaving = true
+        saveLock.withLock { batchDepth++ }
         try {
             return block()
         } finally {
-            isBatchSaving = false
+            saveLock.withLock { batchDepth-- }
             writeNow()
         }
     }

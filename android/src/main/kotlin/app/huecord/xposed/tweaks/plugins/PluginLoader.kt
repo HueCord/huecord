@@ -36,10 +36,6 @@ val pluginLoader by tweak {
 
     pluginRegistry.recordDiscoveryFailures(discovery.failures)
 
-    for ((id, failure) in discovery.failures) {
-        if (failure.isPluginFault) clearBootSlotFlags(failure.manifest?.id ?: id)
-    }
-
     for (factory in known + external) pluginRegistry.add(factory)
 
     PluginStatesStore.batchSave {

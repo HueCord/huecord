@@ -102,18 +102,35 @@ export function registerJSMethod(name: string, method: AnyFunction) {
     ExposedJSMethods[name] = _wrapJSMethod(method)
 }
 
+const CallIdKey = '__huecordCallId'
+
+function _splitCallId(args: any[]): [number | undefined, any[]] {
+    const last = args[args.length - 1]
+    if (
+        last &&
+        typeof last === 'object' &&
+        typeof last[CallIdKey] === 'number' &&
+        Object.keys(last).length === 1
+    )
+        return [last[CallIdKey], args.slice(0, -1)]
+    return [undefined, args]
+}
+
 function _wrapJSMethod(method: AnyFunction) {
-    return (...args: any[]) => {
+    return (...rawArgs: any[]) => {
+        const [id, args] = _splitCallId(rawArgs)
+        const reply = (payload: object) =>
+            _returnJSCall(id === undefined ? payload : { id, ...payload })
         try {
             const ret = method(...args)
             if (ret instanceof Promise)
                 ret.then(
-                    result => _returnJSCall({ result: result ?? null }),
-                    error => _returnJSCall({ error: getErrorStack(error) }),
+                    result => reply({ result: result ?? null }),
+                    error => reply({ error: getErrorStack(error) }),
                 )
-            else _returnJSCall({ result: ret ?? null })
+            else reply({ result: ret ?? null })
         } catch (error) {
-            _returnJSCall({ error: getErrorStack(error) })
+            reply({ error: getErrorStack(error) })
         }
     }
 }
@@ -129,9 +146,9 @@ RN$registerCallableModule(
             get(target, prop: string) {
                 const method = target[prop]
                 if (!method)
-                    return () => {
+                    return _wrapJSMethod(() => {
                         throw new Error(`JS method not found: ${prop}`)
-                    }
+                    })
                 return method
             },
         }),

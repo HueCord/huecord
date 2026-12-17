@@ -28,7 +28,6 @@ import {
 } from './errors'
 import { callPluginSystemMethod } from './native'
 import {
-    isPluginEnabled,
     isPluginErrored,
     isPluginEssential,
     isPluginStopped,
@@ -65,41 +64,54 @@ export async function handlePluginError(
 
     plugin.api?.logger?.error('Plugin encountered an error', e)
 
-    if (
-        critical &&
-        !isPluginEssential(getInternalPluginMeta(plugin)) &&
-        isPluginEnabled(plugin)
-    )
-        await plugin.disable()
+    const meta = getInternalPluginMeta(plugin)
+    if (!critical || isPluginEssential(meta)) return
+
+    addPluginFlags(plugin, PluginFlags.Failed)
+    if (meta.status && !(meta.status & Status.Stopping))
+        await stopPlugin(plugin).catch(() => {})
 }
 
-function resolvePluginOptions(plugin: AnyPlugin, meta: InternalPluginMeta) {
+function resolvePluginOptions(
+    plugin: AnyPlugin,
+    meta: InternalPluginMeta,
+): boolean {
     const { optionsFactory } = meta
-    if (!optionsFactory) return
-
-    meta.optionsFactory = undefined
+    if (!optionsFactory) return true
 
     try {
         const options = optionsFactory()
 
+        meta.optionsFactory = undefined
         meta.options = options
         plugin.lifecycles.preInit = options.preInit
         plugin.lifecycles.init = options.init
         plugin.lifecycles.start = options.start
         plugin.lifecycles.stop = options.stop
         plugin.SettingsComponent = options.SettingsComponent
+        return true
     } catch (e) {
-        meta.handleError(e)
+        if (!meta.optionsRetried) {
+            meta.optionsRetried = true
+            nativeLoggingHook(
+                `\u001b[33mPlugin "${plugin.manifest.id}" could not load yet, retrying in the next stage: ${getErrorStack(e)}\u001b[0m`,
+                1,
+            )
+            return false
+        }
+        meta.optionsFactory = undefined
+        void meta.handleError(e)
+        return false
     }
 }
 
-function tryPreparePluginPreInit(plugin: AnyPlugin) {
+function tryPreparePluginPreInit(plugin: AnyPlugin): boolean {
     const meta = getInternalPluginMeta(plugin)
-    if (meta.apiLevel >= PluginApiLevel.PreInit) return
+    if (meta.apiLevel >= PluginApiLevel.PreInit) return true
+
+    if (!resolvePluginOptions(plugin, meta)) return false
 
     plugin.errors = []
-
-    resolvePluginOptions(plugin, meta)
 
     plugin.api = {
         cleanup: (...items) => {
@@ -114,6 +126,7 @@ function tryPreparePluginPreInit(plugin: AnyPlugin) {
 
     decoratePluginApi(pDecoratorsPreInit, plugin, meta)
     meta.apiLevel = PluginApiLevel.PreInit
+    return true
 }
 
 function tryPreparePluginInit(plugin: AnyPlugin) {
@@ -239,7 +252,7 @@ export async function preInitPlugin(plugin: AnyPlugin) {
             `Plugin preInit lifecycle for "${id}" is already running`,
         )
 
-    tryPreparePluginPreInit(plugin)
+    if (!tryPreparePluginPreInit(plugin)) return
 
     const { lifecycles } = plugin
     const { promises, handleError } = getInternalPluginMeta(plugin)
@@ -280,7 +293,7 @@ export async function initPlugin(plugin: AnyPlugin) {
     if (meta.status & (Status.Initing | Status.Inited))
         throw new Error(`Plugin init lifecycle for "${id}" is already running`)
 
-    tryPreparePluginPreInit(plugin)
+    if (!tryPreparePluginPreInit(plugin)) return
     tryPreparePluginInit(plugin)
 
     const { lifecycles } = plugin
@@ -322,7 +335,7 @@ export async function startPlugin(plugin: AnyPlugin) {
     if (meta.status & (Status.Starting | Status.Started))
         throw new Error(`Plugin start lifecycle for "${id}" is already running`)
 
-    tryPreparePluginPreInit(plugin)
+    if (!tryPreparePluginPreInit(plugin)) return
     tryPreparePluginInit(plugin)
     tryPreparePluginStart(plugin)
 

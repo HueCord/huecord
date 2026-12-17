@@ -20,6 +20,7 @@ import {
     showPluginRelinkAlert,
     showPluginUnusedDependenciesAlert,
 } from './alerts'
+import { pluginToggles } from './busy'
 import { installPlugins } from './repos'
 import { messageOf } from './strings'
 import type { AnyPlugin } from '@huecord/plugins/_'
@@ -33,9 +34,11 @@ export async function handleEnablePlugin(plugin: AnyPlugin) {
         }))
 
         showPluginMissingDependenciesAlert(plugin, deps, () => {
-            installPlugins(missing).then(async installed => {
-                if (installed) await handleEnablePlugin(plugin)
-            })
+            installPlugins(missing)
+                .then(async installed => {
+                    if (installed) await handleEnablePlugin(plugin)
+                })
+                .catch(e => showErrorToast(messageOf(e), 'INSTALL_ERROR'))
         })
         return
     }
@@ -45,7 +48,9 @@ export async function handleEnablePlugin(plugin: AnyPlugin) {
         dep => !isPluginEnabledInActiveSlot(dep),
     )
 
-    async function action() {
+    const action = () => pluginToggles.run(plugin.manifest.id, enable)
+
+    async function enable() {
         try {
             await enablePluginInActiveSlot(plugin, true)
         } catch (e) {
@@ -62,10 +67,9 @@ export async function handleEnablePlugin(plugin: AnyPlugin) {
                     relinkable
                         .filter(dep => restart.has(dep.manifest.id))
                         .map(dep =>
-                            stopPlugin(dep).then(
-                                () => runPluginLate(dep),
-                                noop,
-                            ),
+                            stopPlugin(dep)
+                                .then(() => runPluginLate(dep))
+                                .catch(noop),
                         ),
                 )
             })
@@ -80,7 +84,10 @@ export async function handleDisablePlugin(plugin: AnyPlugin) {
     const optionals = getLinkedOptionalDependents(plugin)
     const required = getPluginDependents(plugin)
 
-    const action = async (keepRunning: Set<string>) => {
+    const action = (keepRunning: Set<string>) =>
+        pluginToggles.run(plugin.manifest.id, () => disable(keepRunning))
+
+    const disable = async (keepRunning: Set<string>) => {
         await disablePluginInActiveSlot(plugin)
 
         await Promise.all(

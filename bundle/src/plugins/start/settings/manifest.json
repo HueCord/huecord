@@ -2,6 +2,12 @@
   "id": "huecord.settings",
   "name": "Configurações",
   "description": "Interface de configurações do HueCord.",
+  "i18n": {
+    "en": {
+      "name": "Settings",
+      "description": "HueCord's settings interface."
+    }
+  },
   "author": {
     "name": "HueCord"
   },

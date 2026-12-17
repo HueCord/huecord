@@ -88,6 +88,12 @@ export interface PluginManifest {
     icon?: string
     dependencies?: Record<string, PluginDependencyConstraint>
     version: PluginVersion
+    i18n?: Record<string, PluginLocalizedText>
+}
+
+export interface PluginLocalizedText {
+    name?: string | null
+    description?: string | null
 }
 
 export interface PluginVersion {

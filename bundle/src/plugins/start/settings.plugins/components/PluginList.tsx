@@ -33,6 +33,7 @@ export const pluginCardDataOf = ({ manifest }: AnyPlugin): PluginCardData => ({
     name: manifest.name,
     description: manifest.description,
     icon: manifest.icon,
+    i18n: manifest.i18n,
 })
 
 export type PluginCardExtras = Omit<PluginCardProps, 'info'>
@@ -170,6 +171,7 @@ export interface BrowseEntry {
     channel: string
     size: number
     installed?: readonly [AnyPlugin, InternalPluginMeta]
+    fresh?: boolean
 }
 
 export function BrowsePluginMasonryFlashList({

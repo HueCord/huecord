@@ -38,11 +38,14 @@ import {
     matchInfoOfManifest,
     usePluginClaimsVersion,
 } from '../claims'
+import LanguageToggle from '../components/LanguageToggle'
 import { InstalledPluginSectionList } from '../components/PluginList'
 import PluginTooltipsProvider from '../components/TooltipProvider'
 import { RouteNames, Setting } from '../constants'
 import { hasSettings } from '../utils/knownSettings'
+import { localize } from '../utils/language'
 import { QuickFilters, summarizePlugins } from '../utils/overview'
+import { usePluginLanguage } from '../utils/preferences'
 import { pluralize } from '../utils/strings'
 import type { ReactNavigationParamList } from '@huecord/externals/react-navigation'
 import type { AnyPlugin, InternalPluginMeta } from '@huecord/plugins/_'
@@ -390,9 +393,13 @@ function QuickFilterChips({
                     onPress={() => onChange(key)}
                 />
             ))}
+            <View style={quickDividerStyle} />
+            <LanguageToggle />
         </ScrollView>
     )
 }
+
+const quickDividerStyle = { width: 8 }
 
 function snapshotPlugins() {
     return [...pList.values()].map(
@@ -411,6 +418,7 @@ function Screen({ match, onBrowse }: Partial<PluginsPageProps>) {
         >()
 
     const [search, setSearch] = useState('')
+    const language = usePluginLanguage()
     const debouncedSetSearch = useCallback(
         debounce(setSearch, SearchDebounceTime),
         [],
@@ -486,13 +494,17 @@ function Screen({ match, onBrowse }: Partial<PluginsPageProps>) {
                     return filter.some(f => Filters[f].filter(plugin, meta))
                 })
                 .filter(([plugin]) => {
-                    const { name, description, author } = plugin.manifest
+                    const { manifest } = plugin
                     const query = search.toLowerCase()
-                    return (
-                        name.toLowerCase().includes(query) ||
-                        description.toLowerCase().includes(query) ||
-                        author.toLowerCase().includes(query)
-                    )
+                    if (!query) return true
+                    const shown = localize(manifest, language)
+                    return [
+                        shown.name,
+                        shown.description,
+                        manifest.name,
+                        manifest.description,
+                        manifest.author,
+                    ].some(text => text.toLowerCase().includes(query))
                 })
                 .sort(([a], [b]) => {
                     const result = Sorts[sort as keyof typeof Sorts][1](a, b)
@@ -507,6 +519,7 @@ function Screen({ match, onBrowse }: Partial<PluginsPageProps>) {
             search,
             quick,
             statesVersion,
+            language,
         ],
     )
 

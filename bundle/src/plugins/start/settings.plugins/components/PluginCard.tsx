@@ -5,7 +5,6 @@ import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
 import {
     getInternalPluginMeta,
-    isPluginEnabled,
     isPluginErrored,
     isPluginEssential,
     isPluginFailed,
@@ -20,13 +19,14 @@ import {
     usePluginSource,
     usePluginStatus,
 } from '@huecord/plugins/_/react'
-import { parsePluginContributor } from '@huecord/plugins/utils'
+import { formatVersion, parsePluginContributor } from '@huecord/plugins/utils'
 import { memo, useCallback, useMemo, useState } from 'react'
 import { Image, Pressable, View } from 'react-native'
 import { handleDisablePlugin, handleEnablePlugin } from '../utils/actions'
 import { openPluginSettings, showErrorToast } from '../utils/alerts'
 import { usePluginToggleBusy } from '../utils/busy'
 import { hasSettings } from '../utils/knownSettings'
+import { useLocalized } from '../utils/preferences'
 import {
     showBrowsePluginActionSheet,
     showPluginContributorsActionSheet,
@@ -38,21 +38,23 @@ import { PluginIcon } from './PluginIcon'
 import { PluginTooltip, usePluginTooltip } from './TooltipProvider'
 import type { AnyPlugin, InternalPluginMeta } from '@huecord/plugins/_'
 import type { ReactNode } from 'react'
+import type { Localizable } from '../utils/language'
 import type { PluginRef } from '../utils/repos'
 import type { BrowseEntry } from './PluginList'
 
-const { Card, Text, Stack, IconButton, Button, createStyles } = Design
+const { Card, Text, Stack, Button, createStyles } = Design
 
 const SettingsIcon = getAssetIdByName('SettingsIcon', 'png')!
 const DownloadIcon = getAssetIdByName('DownloadIcon', 'png')!
 
-export const PLUGIN_CARD_ESTIMATED_SIZE = 116
+export const PLUGIN_CARD_ESTIMATED_SIZE = 168
 
 export const PLUGIN_CARD_HALF_GUTTER = 6
 
 export interface PluginInfoData {
     name: string
     description: string
+    i18n?: Localizable['i18n']
     icon?: string | null
     version?: string
     size?: string
@@ -67,11 +69,12 @@ export interface PluginInfoProps {
     extraInfo?: ReactNode
     actions?: ReactNode
     footer?: ReactNode
-    aligned?: boolean
+    tags?: ReactNode
+    buttons?: ReactNode
+    compact?: boolean
 }
 
-export interface PluginCardProps
-    extends Omit<PluginInfoProps, 'author' | 'aligned'> {
+export interface PluginCardProps extends Omit<PluginInfoProps, 'compact'> {
     onPress?: () => void
     accessibilityHint?: string
 }
@@ -84,7 +87,7 @@ export const PluginCard = memo(function PluginCard({
     ...props
 }: PluginCardProps) {
     const styles_ = usePluginCardStyles()
-    const info = <PluginInfo {...props} aligned />
+    const info = <PluginInfo {...props} compact />
 
     return (
         <Card style={[styles_.card, styles.grow]}>
@@ -106,64 +109,75 @@ export const PluginCard = memo(function PluginCard({
     )
 })
 
-export const PluginInfoStatusIcon = memo(function PluginInfoStatusIcon({
-    plugin,
+export type PluginTagTone =
+    | 'positive'
+    | 'critical'
+    | 'brand'
+    | 'warning'
+    | 'muted'
+
+export interface PluginTagData {
+    key: string
+    label: string
+    tone: PluginTagTone
+}
+
+export const PluginTags = memo(function PluginTags({
+    tags,
 }: {
-    plugin: AnyPlugin
+    tags: PluginTagData[]
 }) {
     const styles_ = usePluginCardStyles()
-    const meta = getInternalPluginMeta(plugin)
+    if (!tags.length) return null
 
-    usePluginFlags(plugin)
-    usePluginStatus(plugin)
-    usePluginSource(plugin)
-
-    const icons = [
-        {
-            key: 'reload',
-            text: 'Este plugin precisa recarregar para aplicar as alterações.',
-            condition: isPluginPendingReload(plugin),
-            source: getAssetIdByName('RetryIcon')!,
-            extraStyles: [],
-        },
-        {
-            key: 'update',
-            text: 'Este plugin precisa recarregar para aplicar uma atualização.',
-            condition: isPluginPendingUpdate(plugin),
-            source: getAssetIdByName('RefreshIcon')!,
-            extraStyles: [],
-        },
-        {
-            key: 'updatePaused',
-            text: 'As atualizações deste plugin estão pausadas.',
-            condition: meta.source?.held === true,
-            source: getAssetIdByName('PauseIcon')!,
-            extraStyles: [styles_.iconWarning],
-        },
-        {
-            key: 'error',
-            text: 'Este plugin tem um erro.',
-            condition: isPluginErrored(plugin) || isPluginFailed(plugin),
-            source: getAssetIdByName('CircleErrorIcon')!,
-            extraStyles: [styles_.iconError],
-        },
-        {
-            key: 'stopped',
-            text: 'Este plugin está parado.',
-            condition: isPluginEnabled(plugin) && isPluginStopped(plugin),
-            source: getAssetIdByName('HandRequestSpeakIcon')!,
-            extraStyles: [styles_.iconWarning],
-        },
-    ].filter(it => it.condition)
-
-    return icons.map(icon => (
-        <Image
-            key={icon.key}
-            source={icon.source}
-            style={[styles_.icon, ...icon.extraStyles]}
-        />
-    ))
+    return (
+        <View style={styles_.tagRow}>
+            {tags.map(tag => (
+                <View
+                    key={tag.key}
+                    style={[styles_.tag, styles_[`${tag.tone}Border`]]}
+                >
+                    <Text
+                        variant="text-xs/semibold"
+                        style={styles_[`${tag.tone}Text`]}
+                    >
+                        {tag.label}
+                    </Text>
+                </View>
+            ))}
+        </View>
+    )
 })
+
+export function installedPluginTags(plugin: AnyPlugin, enabled: boolean) {
+    const meta = getInternalPluginMeta(plugin)
+    const errored = isPluginErrored(plugin) || isPluginFailed(plugin)
+    const pendingUpdate = isPluginPendingUpdate(plugin)
+    const tags: PluginTagData[] = []
+
+    if (errored)
+        tags.push({ key: 'error', label: 'Com erro', tone: 'critical' })
+    else if (!enabled)
+        tags.push({ key: 'off', label: 'Desativado', tone: 'muted' })
+    else if (isPluginStarted(plugin))
+        tags.push({ key: 'on', label: 'Ativo', tone: 'positive' })
+    else if (isPluginStopped(plugin))
+        tags.push({ key: 'stopped', label: 'Parado', tone: 'warning' })
+
+    if (pendingUpdate)
+        tags.push({ key: 'update', label: 'Atualização', tone: 'brand' })
+    else if (isPluginPendingReload(plugin))
+        tags.push({ key: 'reload', label: 'Recarregar', tone: 'warning' })
+
+    if (meta.source?.held === true)
+        tags.push({
+            key: 'held',
+            label: 'Atualizações pausadas',
+            tone: 'muted',
+        })
+
+    return tags
+}
 
 const GlobeEarthIcon = getAssetIdByName('GlobeEarthIcon', 'png')!
 
@@ -176,11 +190,14 @@ export const PluginAuthor = memo(function PluginAuthor({
     pluginName,
     author,
     contributors: rawContributors = [],
+    small,
 }: {
     pluginName: string
     author: string
     contributors?: string[]
+    small?: boolean
 }) {
+    const variant = small ? 'text-sm/medium' : 'heading-md/medium'
     const styles_ = usePluginCardStyles()
     const parsed = parsePluginContributor(author)
 
@@ -189,11 +206,7 @@ export const PluginAuthor = memo(function PluginAuthor({
         !(parsed.ids.length || parsed.links.length || rawContributors.length)
     )
         return (
-            <Text
-                color="text-subtle"
-                style={styles_.author}
-                variant="heading-md/medium"
-            >
+            <Text color="text-subtle" style={styles_.author} variant={variant}>
                 {parsed?.name ?? author}
             </Text>
         )
@@ -245,10 +258,7 @@ export const PluginAuthor = memo(function PluginAuthor({
                 })
             }
         >
-            <Text
-                variant="heading-md/medium"
-                style={styles_.authorClickableText}
-            >
+            <Text variant={variant} style={styles_.authorClickableText}>
                 {parsed.name}
                 {count
                     ? contributorNames
@@ -265,8 +275,9 @@ export const PluginAuthor = memo(function PluginAuthor({
 
 export const PluginInfo = memo(function PluginInfo({
     info: {
-        name,
-        description,
+        name: rawName,
+        description: rawDescription,
+        i18n,
         icon,
         version,
         size,
@@ -278,30 +289,63 @@ export const PluginInfo = memo(function PluginInfo({
     extraInfo,
     actions,
     footer,
-    aligned,
+    tags,
+    buttons,
+    compact,
 }: PluginInfoProps) {
     const styles_ = usePluginCardStyles()
+    const { name, description } = useLocalized({
+        name: rawName,
+        description: rawDescription,
+        i18n,
+    })
+    const versionText = version && !size ? `v${version}` : undefined
 
     return (
-        <Stack spacing={6}>
+        <Stack spacing={10}>
             <Stack
                 direction="horizontal"
+                spacing={12}
                 style={[styles.grow, styles_.topContainer]}
             >
-                <Stack
-                    direction="horizontal"
-                    spacing={8}
-                    style={[styles_.topContainer, styles.flex]}
-                >
-                    <PluginIcon icon={icon ?? undefined} />
+                <View style={styles_.iconTile}>
+                    <PluginIcon icon={icon ?? undefined} size={24} />
+                </View>
+                <Stack spacing={2} style={styles.flex}>
                     <Text
-                        variant="heading-lg/semibold"
+                        variant="heading-md/bold"
                         color="text-strong"
-                        textBreakStrategy="balanced"
-                        style={styles.flex}
+                        lineClamp={2}
                     >
                         {name}
                     </Text>
+                    {author ? (
+                        <Stack
+                            direction="horizontal"
+                            spacing={0}
+                            align="baseline"
+                            style={styles_.byline}
+                        >
+                            <Text color="text-subtle" variant="text-sm/medium">
+                                por{' '}
+                            </Text>
+                            {author}
+                            {versionText ? (
+                                <Text
+                                    color="text-subtle"
+                                    variant="text-sm/medium"
+                                >
+                                    {` \u2022 ${versionText}`}
+                                </Text>
+                            ) : null}
+                        </Stack>
+                    ) : (
+                        versionText && (
+                            <Text color="text-subtle" variant="text-sm/medium">
+                                {versionText}
+                            </Text>
+                        )
+                    )}
                 </Stack>
                 {extraInfo}
                 {size &&
@@ -318,74 +362,44 @@ export const PluginInfo = memo(function PluginInfo({
                     ))}
                 {actions}
             </Stack>
-            <Stack
-                spacing={4}
-                style={[aligned && styles_.alignedContainer, styles.grow]}
-            >
-                {author ? (
-                    <Stack
-                        direction="horizontal"
-                        spacing={0}
-                        align="baseline"
-                        style={[styles_.byline, styles.grow]}
-                    >
-                        <Text color="text-subtle" variant="heading-md/medium">
-                            por{' '}
-                        </Text>
-                        {author}
-                        {version && !size ? (
-                            <Text
-                                color="text-subtle"
-                                variant="heading-md/medium"
-                            >
-                                {` \u2022 ${version}`}
-                            </Text>
-                        ) : null}
-                    </Stack>
+            {repository &&
+                (onPressRepository ? (
+                    <View style={styles_.pillRow}>
+                        <Pill
+                            label={repository}
+                            icon={GlobeEarthIcon}
+                            accessibilityLabel={`Mudar o repositório de ${name}`}
+                            onPress={onPressRepository}
+                        />
+                    </View>
                 ) : (
-                    version &&
-                    !size && (
-                        <Text color="text-subtle" variant="heading-md/medium">
-                            {version}
-                        </Text>
-                    )
-                )}
-                {repository &&
-                    (onPressRepository ? (
-                        <View style={styles_.pillRow}>
-                            <Pill
-                                label={repository}
-                                icon={GlobeEarthIcon}
-                                accessibilityLabel={`Mudar o repositório de ${name}`}
-                                onPress={onPressRepository}
-                            />
-                        </View>
-                    ) : (
-                        <Stack
-                            direction="horizontal"
-                            spacing={4}
-                            align="center"
+                    <Stack direction="horizontal" spacing={4} align="center">
+                        <Image
+                            source={GlobeEarthIcon}
+                            style={styles_.repositoryIcon}
+                        />
+                        <Text
+                            color="text-subtle"
+                            variant="text-sm/medium"
+                            lineClamp={1}
                         >
-                            <Image
-                                source={GlobeEarthIcon}
-                                style={styles_.repositoryIcon}
-                            />
-                            <Text
-                                color="text-subtle"
-                                variant="text-sm/medium"
-                                lineClamp={1}
-                            >
-                                {repository}
-                            </Text>
-                        </Stack>
-                    ))}
-                {Boolean(description) && (
-                    <Text style={styles.grow} variant="text-md/medium">
-                        {description}
-                    </Text>
-                )}
-                {footer}
-            </Stack>
+                            {repository}
+                        </Text>
+                    </Stack>
+                ))}
+            {Boolean(description) && (
+                <Text
+                    style={styles.grow}
+                    variant="text-md/medium"
+                    color="text-default"
+                    lineClamp={compact ? 4 : undefined}
+                >
+                    {description}
+                </Text>
+            )}
+            {tags}
+            {footer}
+            {buttons ? <View style={styles_.buttonRow}>{buttons}</View> : null}
         </Stack>
     )
 })
@@ -398,18 +412,18 @@ export const InstalledPluginCard = memo(function InstalledPluginCard({
     meta: InternalPluginMeta
 }) {
     const savedEnabled = usePluginEnabledInActiveSlot(plugin)
-
-    const {
-        manifest: { name, description, icon },
-    } = plugin
+    const { manifest } = plugin
+    const { name, description, icon, i18n, author, contributors } = manifest
+    const version = formatVersion(manifest.version)
 
     const info = useMemo(
-        () => ({ name, description, icon }),
-        [name, description, icon],
+        () => ({ name, description, icon, i18n, version }),
+        [name, description, icon, i18n, version],
     )
 
     usePluginFlags(plugin)
     usePluginStatus(plugin)
+    usePluginSource(plugin)
 
     const essential = isPluginEssential(meta)
     const started = isPluginStarted(plugin)
@@ -428,45 +442,56 @@ export const InstalledPluginCard = memo(function InstalledPluginCard({
     return (
         <PluginCard
             info={info}
-            extraInfo={<PluginInfoStatusIcon plugin={plugin} />}
+            author={
+                <PluginAuthor
+                    pluginName={name}
+                    author={author}
+                    contributors={contributors}
+                    small
+                />
+            }
+            tags={
+                <PluginTags tags={installedPluginTags(plugin, savedEnabled)} />
+            }
             accessibilityHint="Abre as opções do plugin"
             onPress={() => {
                 showPluginOptionsActionSheet(plugin)
             }}
             actions={
-                <>
-                    {hasSettings(plugin) && (
-                        <Pressable
-                            onPress={() => {
-                                if (!started) showStartTooltip()
-                            }}
-                        >
-                            <IconButton
-                                key={started ? 'started' : 'stopped'}
-                                ref={settingsRef}
-                                size="sm"
-                                variant="secondary"
-                                icon={SettingsIcon}
-                                disabled={!started}
-                                onPress={() => {
-                                    openPluginSettings(plugin)
-                                }}
-                            />
-                        </Pressable>
-                    )}
+                <Pressable
+                    onPress={() => {
+                        if (toggleDisabled) showToggleTooltip()
+                    }}
+                    ref={switchRef}
+                >
+                    <InstalledPluginSwitch
+                        plugin={plugin}
+                        enabled={savedEnabled}
+                        toggleDisabled={toggleDisabled}
+                    />
+                </Pressable>
+            }
+            buttons={
+                hasSettings(plugin) ? (
                     <Pressable
+                        ref={settingsRef}
                         onPress={() => {
-                            if (toggleDisabled) showToggleTooltip()
+                            if (!started) showStartTooltip()
                         }}
-                        ref={switchRef}
                     >
-                        <InstalledPluginSwitch
-                            plugin={plugin}
-                            enabled={savedEnabled}
-                            toggleDisabled={toggleDisabled}
+                        <Button
+                            key={started ? 'started' : 'stopped'}
+                            size="sm"
+                            variant="secondary"
+                            text="Configurar"
+                            icon={SettingsIcon}
+                            disabled={!started}
+                            onPress={() => {
+                                openPluginSettings(plugin)
+                            }}
                         />
                     </Pressable>
-                </>
+                ) : undefined
             }
         />
     )
@@ -507,6 +532,11 @@ export const BrowsePluginCard = memo(function BrowsePluginCard({
     const [installing, setInstalling] = useState(false)
     const { listing } = entry
 
+    const info = useMemo(
+        () => ({ ...listing, version: entry.version || undefined }),
+        [listing, entry.version],
+    )
+
     const install = useCallback(
         (repo: string, ref: PluginRef) => {
             setInstalling(true)
@@ -521,13 +551,22 @@ export const BrowsePluginCard = memo(function BrowsePluginCard({
 
     return (
         <PluginCard
-            info={listing}
+            info={info}
+            author={
+                <PluginAuthor
+                    pluginName={listing.name}
+                    author={listing.author}
+                    contributors={listing.contributors}
+                    small
+                />
+            }
+            tags={entry.fresh ? <PluginTags tags={[NewTag]} /> : undefined}
             accessibilityHint="Abre as opções de instalação"
             onPress={showSheet}
-            actions={
+            buttons={
                 <Button
                     size="sm"
-                    text="Instalar"
+                    text={installing ? 'Instalando...' : 'Instalar'}
                     icon={DownloadIcon}
                     loading={installing}
                     disabled={installing}
@@ -546,6 +585,8 @@ export const BrowsePluginCard = memo(function BrowsePluginCard({
     )
 })
 
+const NewTag: PluginTagData = { key: 'new', label: 'Novo', tone: 'brand' }
+
 const usePluginCardStyles = createStyles({
     card: {
         padding: 0,
@@ -553,15 +594,18 @@ const usePluginCardStyles = createStyles({
         overflow: 'hidden',
     },
     cardContent: {
-        paddingVertical: 12,
-        paddingHorizontal: 12,
-        gap: 4,
+        padding: 14,
     },
     topContainer: {
         alignItems: 'center',
     },
-    alignedContainer: {
-        paddingLeft: 28,
+    iconTile: {
+        width: 44,
+        height: 44,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: Tokens.default.colors.BACKGROUND_MOD_SUBTLE,
     },
     byline: {
         flexWrap: 'wrap',
@@ -573,17 +617,6 @@ const usePluginCardStyles = createStyles({
         color: Tokens.default.colors.TEXT_BRAND,
         fontWeight: 'bold',
     },
-    icon: {
-        tintColor: Tokens.default.colors.TEXT_BRAND,
-        width: 20,
-        height: 20,
-    },
-    iconWarning: {
-        tintColor: Tokens.default.colors.TEXT_FEEDBACK_WARNING,
-    },
-    iconError: {
-        tintColor: Tokens.default.colors.TEXT_FEEDBACK_CRITICAL,
-    },
     repositoryIcon: {
         tintColor: Tokens.default.colors.TEXT_MUTED,
         width: 14,
@@ -592,4 +625,34 @@ const usePluginCardStyles = createStyles({
     pillRow: {
         flexDirection: 'row',
     },
+    tagRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 6,
+    },
+    tag: {
+        borderRadius: 999,
+        borderWidth: 1,
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+    },
+    buttonRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
+    },
+    positiveBorder: {
+        borderColor: Tokens.default.colors.TEXT_FEEDBACK_POSITIVE,
+    },
+    positiveText: { color: Tokens.default.colors.TEXT_FEEDBACK_POSITIVE },
+    criticalBorder: {
+        borderColor: Tokens.default.colors.TEXT_FEEDBACK_CRITICAL,
+    },
+    criticalText: { color: Tokens.default.colors.TEXT_FEEDBACK_CRITICAL },
+    brandBorder: { borderColor: Tokens.default.colors.TEXT_BRAND },
+    brandText: { color: Tokens.default.colors.TEXT_BRAND },
+    warningBorder: { borderColor: Tokens.default.colors.TEXT_FEEDBACK_WARNING },
+    warningText: { color: Tokens.default.colors.TEXT_FEEDBACK_WARNING },
+    mutedBorder: { borderColor: Tokens.default.colors.TEXT_MUTED },
+    mutedText: { color: Tokens.default.colors.TEXT_MUTED },
 })

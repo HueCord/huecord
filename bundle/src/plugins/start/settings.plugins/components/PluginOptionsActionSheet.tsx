@@ -59,9 +59,10 @@ import {
 } from '../utils/strings'
 import {
     InstalledPluginSwitch,
+    installedPluginTags,
     PluginAuthor,
     PluginInfo,
-    PluginInfoStatusIcon,
+    PluginTags,
 } from './PluginCard'
 import { openPluginRefPickerActionSheet } from './PluginRefPickerActionSheet'
 import { openPluginRepositoryPickerActionSheet } from './PluginRepositoryPickerActionSheet'
@@ -128,6 +129,7 @@ function PluginOptions({ plugin, sheetKey }: PluginOptionsActionSheetProps) {
                     name,
                     description,
                     icon,
+                    i18n: plugin.manifest.i18n,
                     version: formatVersion(version),
                 }}
                 author={
@@ -137,7 +139,11 @@ function PluginOptions({ plugin, sheetKey }: PluginOptionsActionSheetProps) {
                         contributors={contributors}
                     />
                 }
-                extraInfo={<PluginInfoStatusIcon plugin={plugin} />}
+                tags={
+                    <PluginTags
+                        tags={installedPluginTags(plugin, savedEnabled)}
+                    />
+                }
                 actions={
                     !essential && (
                         <Pressable

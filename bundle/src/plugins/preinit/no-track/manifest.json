@@ -2,6 +2,12 @@
   "id": "huecord.no-track",
   "name": "Sem rastreamento",
   "description": "Desativa as análises do Discord e do Sentry.",
+  "i18n": {
+    "en": {
+      "name": "No Tracking",
+      "description": "Disables Discord and Sentry analytics."
+    }
+  },
   "author": {
     "name": "HueCord"
   },

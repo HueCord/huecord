@@ -2,6 +2,12 @@
   "id": "huecord.settings.plugins",
   "name": "Configurações de plugins",
   "description": "Interface de gerenciamento de plugins do HueCord.",
+  "i18n": {
+    "en": {
+      "name": "Plugin Settings",
+      "description": "HueCord's plugin management interface."
+    }
+  },
   "author": {
     "name": "HueCord"
   },

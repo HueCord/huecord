@@ -2,6 +2,12 @@
   "id": "huecord.recovery",
   "name": "Recuperação",
   "description": "Trata erros e oferece opções de solução de problemas para o HueCord.",
+  "i18n": {
+    "en": {
+      "name": "Recovery",
+      "description": "Handles errors and offers troubleshooting options for HueCord."
+    }
+  },
   "author": {
     "name": "HueCord"
   },

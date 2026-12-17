@@ -14,8 +14,11 @@ import { debounce, noop } from '@huecord/utils/callback'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { belongsOnPage, usePluginClaimsVersion } from '../claims'
+import LanguageToggle from '../components/LanguageToggle'
 import { BrowsePluginMasonryFlashList } from '../components/PluginList'
 import PluginTooltipsProvider from '../components/TooltipProvider'
+import { localize } from '../utils/language'
+import { markFreshPlugins, usePluginLanguage } from '../utils/preferences'
 import { installPluginRef, pickChannel, versionOfChannel } from '../utils/repos'
 import type { AnyPlugin, InternalPluginMeta } from '@huecord/plugins/_'
 import type { RepoPluginListing } from '@huecord/plugins/_/repositories'
@@ -64,7 +67,11 @@ interface BrowseGroup {
     installed?: readonly [AnyPlugin, InternalPluginMeta]
 }
 
-function toEntry(group: BrowseGroup, offer: RepoOffer): BrowseEntry {
+function toEntry(
+    group: BrowseGroup,
+    offer: RepoOffer,
+    fresh: ReadonlySet<string>,
+): BrowseEntry {
     const { listing } = offer
     const channel = pickChannel(listing)
     const version = versionOfChannel(listing, channel) ?? ''
@@ -78,6 +85,7 @@ function toEntry(group: BrowseGroup, offer: RepoOffer): BrowseEntry {
         channel,
         size: listing.versions[version]?.size ?? 0,
         installed: group.installed,
+        fresh: fresh.has(group.id),
     }
 }
 
@@ -95,6 +103,8 @@ const Sorts: Record<BrowseSortKey, (a: BrowseEntry, b: BrowseEntry) => number> =
 
 function Screen({ match, empty }: Partial<BrowsePageProps>) {
     const [groups, setGroups] = useState<BrowseGroup[]>([])
+    const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set())
+    const language = usePluginLanguage()
 
     const claimsVersion = usePluginClaimsVersion()
 
@@ -152,6 +162,8 @@ function Screen({ match, empty }: Partial<BrowsePageProps>) {
         })
 
         setGroups([...byId.values()])
+        if (listings.some(list => list.length))
+            setFresh(new Set(markFreshPlugins(listings.flat().map(l => l.id))))
     }, [preinstalled, match, claimsVersion])
 
     useEffect(() => {
@@ -195,14 +207,19 @@ function Screen({ match, empty }: Partial<BrowsePageProps>) {
             const offer = group.offers.find(o => !excluded.includes(o.url))
             if (!offer) return []
 
-            const entry = toEntry(group, offer)
+            const entry = toEntry(group, offer, fresh)
             if (!query) return [entry]
 
-            const { name, description, author, id } = entry.listing
-            return name.toLowerCase().includes(query) ||
-                description.toLowerCase().includes(query) ||
-                author.toLowerCase().includes(query) ||
-                id.toLowerCase().includes(query)
+            const { listing } = entry
+            const shown = localize(listing, language)
+            return [
+                shown.name,
+                shown.description,
+                listing.name,
+                listing.description,
+                listing.author,
+                listing.id,
+            ].some(text => text.toLowerCase().includes(query))
                 ? [entry]
                 : []
         })
@@ -211,7 +228,7 @@ function Screen({ match, empty }: Partial<BrowsePageProps>) {
         if (reverse) result.reverse()
 
         return result
-    }, [groups, excluded, search, sort, reverse])
+    }, [groups, excluded, search, sort, reverse, fresh, language])
 
     return (
         <>
@@ -251,6 +268,9 @@ function Screen({ match, empty }: Partial<BrowsePageProps>) {
                         )
                     }
                 />
+            </Stack>
+            <Stack direction="horizontal" spacing={8}>
+                <LanguageToggle />
             </Stack>
             <BrowsePluginMasonryFlashList
                 entries={visible}

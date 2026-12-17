@@ -1,10 +1,12 @@
 package app.huecord.plugins.external
 
+import app.huecord.plugins.LocalizedText
 import app.huecord.plugins.PluginDependency
 import app.huecord.plugins.PluginManifest
 import app.huecord.plugins.RESERVED_DEPENDENCY_IDS
 import app.huecord.plugins.Version
 import app.huecord.plugins.VersionRange
+import app.huecord.plugins.sanitizedTranslations
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -24,6 +26,7 @@ data class ExternalManifest(
     val version: String,
     val dependencies: Map<String, ExternalDependency> = emptyMap(),
     val dist: ExternalDist? = null,
+    val i18n: Map<String, LocalizedText> = emptyMap(),
 ) {
     fun toPluginManifest() = PluginManifest(
         id = id,
@@ -40,6 +43,7 @@ data class ExternalManifest(
             )
         },
         version = Version.parse(version),
+        i18n = i18n.sanitizedTranslations(),
     )
 }
 

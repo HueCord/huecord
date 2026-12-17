@@ -2,6 +2,12 @@
   "id": "huecord.logging",
   "name": "Registros",
   "description": "Registros que ajudam os desenvolvedores do HueCord.",
+  "i18n": {
+    "en": {
+      "name": "Logging",
+      "description": "Logs that help the HueCord developers."
+    }
+  },
   "author": {
     "name": "HueCord"
   },

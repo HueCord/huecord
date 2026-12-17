@@ -130,6 +130,9 @@ val pluginRepos by tweak {
                 "author" to plugin.author,
                 "contributors" to plugin.contributors,
                 "icon" to plugin.icon,
+                "i18n" to plugin.i18n.mapValues { (_, text) ->
+                    mapOf("name" to text.name, "description" to text.description)
+                },
                 "channels" to plugin.channels,
                 "order" to plugin.versions.keys.newestFirst(),
                 "versions" to plugin.versions.mapValues { (_, v) ->

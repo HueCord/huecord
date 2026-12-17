@@ -1,6 +1,7 @@
 import { TypedEventEmitter } from '@huecord/discord/common/utils'
 import { registerJSMethod } from '@huecord/modules/native'
 import { callPluginSystemMethod } from './native'
+import type { PluginLocalizedText } from '../types'
 import type { PluginSource } from '.'
 
 export interface DownloadProgressEvent {
@@ -99,6 +100,7 @@ export interface RepoPluginListing {
     author: string
     contributors?: string[]
     icon: string | null
+    i18n?: Record<string, PluginLocalizedText>
     channels: Record<string, string>
     order: string[]
     versions: Record<

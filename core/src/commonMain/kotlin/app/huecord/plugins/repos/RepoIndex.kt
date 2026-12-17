@@ -2,11 +2,13 @@ package app.huecord.plugins.repos
 
 import app.huecord.core.HueCordJson
 import app.huecord.core.Logger
+import app.huecord.plugins.LocalizedText
 import app.huecord.plugins.Version
 import app.huecord.plugins.VersionRange
 import app.huecord.plugins.external.ExternalDependency
 import app.huecord.plugins.external.requireValidPluginId
 import app.huecord.plugins.external.validatedPluginIcon
+import app.huecord.plugins.sanitizedTranslations
 import kotlinx.serialization.Serializable
 
 const val REPO_INDEX_FORMAT = 1
@@ -29,6 +31,7 @@ data class RepoPlugin(
     val icon: String? = null,
     val channels: Map<String, String> = emptyMap(),
     val versions: Map<String, RepoVersion> = emptyMap(),
+    val i18n: Map<String, LocalizedText> = emptyMap(),
 )
 
 @Serializable
@@ -90,7 +93,12 @@ fun parseRepoIndex(json: String, repoUrl: String, log: Logger): RepoIndex {
 
             put(
                 id,
-                plugin.copy(icon = plugin.icon?.let(::validatedPluginIcon), channels = channels, versions = versions),
+                plugin.copy(
+                    icon = plugin.icon?.let(::validatedPluginIcon),
+                    channels = channels,
+                    versions = versions,
+                    i18n = plugin.i18n.sanitizedTranslations(),
+                ),
             )
         }
     }

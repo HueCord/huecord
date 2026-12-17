@@ -3,6 +3,7 @@
 
 package app.huecord.patches.discord
 
+import app.reseam.patch.PatchRuntime
 import app.reseam.patch.patch
 
 private val LAUNCHER_ICONS = listOf(
@@ -14,36 +15,53 @@ private val LAUNCHER_ICONS = listOf(
     "ic_logo_round_canary",
 )
 
-private const val BACKGROUND = "huecord_icon_background"
-private const val FOREGROUND = "huecord_icon_foreground"
+private const val HUECORD_BACKGROUND = "huecord_icon_background"
+private const val HUECORD_FOREGROUND = "huecord_icon_foreground"
+private const val DISCORD_BACKGROUND = "huecord_discord_icon_background"
 
 val huecordIcon = patch(HueCordPatchStrings.huecordIcon) {
     description(HueCordPatchStrings.huecordIconDescription)
     compatibleWith(DISCORD)
 
     execute {
-        resources.addColor(BACKGROUND, "#FF8B5CF6")
-        resources.addColor(FOREGROUND, "#FF000000")
-        for (icon in LAUNCHER_ICONS) {
-            if (!resources.exists("mipmap", icon)) continue
+        resources.addColor(HUECORD_BACKGROUND, "#FF8B5CF6")
+        resources.addColor(HUECORD_FOREGROUND, "#FF000000")
+        recolorLauncherIcons(HUECORD_BACKGROUND, HUECORD_FOREGROUND)
+    }
+}
 
-            val adaptive = resources.paths("mipmap", icon).filter { it.endsWith(".xml") }
-            check(adaptive.isNotEmpty()) { "mipmap/$icon has no adaptive icon" }
-            adaptive.forEach { path ->
-                files.editXml(path) {
-                    val background = findByTag("background").singleOrNull() ?: error("$path has no background layer")
-                    background["android:drawable"] = "@color/$BACKGROUND"
+val discordIcon = patch(HueCordPatchStrings.discordIcon) {
+    description(HueCordPatchStrings.discordIconDescription)
+    compatibleWith(DISCORD)
 
-                    val foreground = findByTag("foreground").singleOrNull() ?: error("$path has no foreground layer")
-                    val drawable = foreground["android:drawable"] ?: error("$path has no foreground drawable")
-                    foreground.removeAttribute("android:drawable")
-                    foreground.appendChild(
-                        createElement("bitmap").apply {
-                            this["android:src"] = drawable
-                            this["android:tint"] = "@color/$FOREGROUND"
-                        },
-                    )
-                }
+    execute {
+        resources.addColor(DISCORD_BACKGROUND, "#FF5865F2")
+        recolorLauncherIcons(DISCORD_BACKGROUND, foreground = null)
+    }
+}
+
+private fun PatchRuntime.recolorLauncherIcons(background: String, foreground: String?) {
+    for (icon in LAUNCHER_ICONS) {
+        if (!resources.exists("mipmap", icon)) continue
+
+        val adaptive = resources.paths("mipmap", icon).filter { it.endsWith(".xml") }
+        check(adaptive.isNotEmpty()) { "mipmap/$icon has no adaptive icon" }
+        adaptive.forEach { path ->
+            files.editXml(path) {
+                val backgroundLayer = findByTag("background").singleOrNull() ?: error("$path has no background layer")
+                backgroundLayer["android:drawable"] = "@color/$background"
+
+                if (foreground == null) return@editXml
+
+                val foregroundLayer = findByTag("foreground").singleOrNull() ?: error("$path has no foreground layer")
+                val drawable = foregroundLayer["android:drawable"] ?: error("$path has no foreground drawable")
+                foregroundLayer.removeAttribute("android:drawable")
+                foregroundLayer.appendChild(
+                    createElement("bitmap").apply {
+                        this["android:src"] = drawable
+                        this["android:tint"] = "@color/$foreground"
+                    },
+                )
             }
         }
     }

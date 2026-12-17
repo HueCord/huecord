@@ -18,6 +18,7 @@ import { lazyModule } from '@huecord/utils/modules/lazy'
 import { useReRender } from '@huecord/utils/react'
 import { cloneElement, useEffect } from 'react'
 import manifest from './manifest.json'
+import { cleanSections } from './sections'
 import type { SettingsSection } from '@huecord/discord/modules/settings'
 import type { AnyFunction, KeyWithType } from '@huecord/utils/types'
 import type {
@@ -164,7 +165,7 @@ function patchSettingsOverviewScreen(exports: SettingsOverviewScreenModule) {
         const [prop, node] = entry
 
         if (shouldRefresh() || lastNode !== node) {
-            const sections = [...node.sections]
+            const sections = cleanSections(node.sections)
 
             for (const section of Object.values(sSections))
                 if (section.index) sections.splice(section.index, 0, section)

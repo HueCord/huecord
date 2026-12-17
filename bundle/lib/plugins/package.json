@@ -24,6 +24,9 @@
     "./_": {
       "default": "./src/_internal/index.ts"
     },
+    "./_/errors": {
+      "default": "./src/_internal/errors.ts"
+    },
     "./_/react": {
       "default": "./src/_internal/react.ts"
     },

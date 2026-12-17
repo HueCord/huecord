@@ -1,56 +1,27 @@
 import { ToastActionCreators } from '@huecord/discord/actions'
-import {
-    isPluginSystemErrorPayload,
-    PluginErrorCodes,
-    registerInternalPlugin,
-} from '@huecord/plugins/_'
-import { updatePlugins } from '@huecord/plugins/_/repositories'
+import { registerInternalPlugin } from '@huecord/plugins/_'
+import { refreshAllRepos, updatePlugins } from '@huecord/plugins/_/repositories'
 import { sleep } from '@huecord/utils/promise'
 import apiManifest from '../../preinit/api.themes/manifest.json'
 import { messageOf } from '../settings.plugins/utils/strings'
 import manifest from './manifest.json'
-
-const MaxAttempts = 5
-const BaseRetryDelay = 1000
-
-async function updatePluginsWithRetries(ids: string[]) {
-    let result = await updatePlugins(ids)
-
-    for (let attempt = 1; attempt < MaxAttempts; attempt++) {
-        const retryable = result.errors.filter(
-            ({ error }) =>
-                isPluginSystemErrorPayload(error) &&
-                error.code === PluginErrorCodes.InstallFailed,
-        )
-        if (!retryable.length) break
-
-        await sleep(BaseRetryDelay * 2 ** (attempt - 1))
-
-        const retry = await updatePlugins(retryable.map(e => e.id))
-        result = {
-            installed: [...result.installed, ...retry.installed],
-            pending: [...result.pending, ...retry.pending],
-            errors: [
-                ...result.errors.filter(e => !retryable.includes(e)),
-                ...retry.errors,
-            ],
-        }
-    }
-
-    return result
-}
+import { updateWithRetries } from './update'
 
 registerInternalPlugin(manifest, {
     start({ plugin }) {
         ToastActionCreators.open('HUECORD_THEMES_STUB_UPDATE', {
-            text: 'Downloading and installing updates for Theme plugins...',
+            text: 'Baixando e instalando os plugins de temas...',
         })
 
-        updatePluginsWithRetries([manifest.id, apiManifest.id]).then(result => {
+        updateWithRetries([manifest.id, apiManifest.id], {
+            update: ids => updatePlugins(ids),
+            refresh: refreshAllRepos,
+            wait: sleep,
+        }).then(result => {
             if (!result.errors.length) return
 
             ToastActionCreators.open('HUECORD_THEMES_STUB_UPDATE_ERRORS', {
-                text: `Errors occurred while updating plugins: ${result.errors
+                text: `Erro ao atualizar os plugins: ${result.errors
                     .map(e => `${e.id}: ${messageOf(e.error)}`)
                     .join('\n')}`,
                 variant: 'critical',
@@ -58,7 +29,7 @@ registerInternalPlugin(manifest, {
 
             for (const error of result.errors) {
                 plugin.reportError(
-                    new Error(`Failed to update plugin ${error.id}`, {
+                    new Error(`Falha ao atualizar o plugin ${error.id}`, {
                         cause: error.error,
                     }),
                 )

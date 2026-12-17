@@ -4,16 +4,16 @@ import {
 } from '@huecord/discord/modules/settings'
 import { Setting } from './constants'
 import HermesVersionSetting from './definitions/HermesVersionSetting'
-import LoaderVersionSetting from './definitions/LoaderVersionSetting'
-import ReactNativeVersionSetting from './definitions/ReactNativeVersionSetting'
-import ReactVersionSetting from './definitions/ReactVersionSetting'
-import ReloadSetting from './definitions/ReloadSetting'
 import HueCordDeveloperModeSetting from './definitions/HueCordDeveloperModeSetting'
 import HueCordDiscordSetting from './definitions/HueCordDiscordSetting'
 import HueCordLicenseSetting from './definitions/HueCordLicenseSetting'
 import HueCordSetting from './definitions/HueCordSetting'
 import HueCordSourceRepositorySetting from './definitions/HueCordSourceRepositorySetting'
 import HueCordVersionSetting from './definitions/HueCordVersionSetting'
+import LoaderVersionSetting from './definitions/LoaderVersionSetting'
+import ReactNativeVersionSetting from './definitions/ReactNativeVersionSetting'
+import ReactVersionSetting from './definitions/ReactVersionSetting'
+import ReloadSetting from './definitions/ReloadSetting'
 
 registerSettingsItems({
     [Setting.HueCord]: HueCordSetting,

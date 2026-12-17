@@ -44,7 +44,7 @@ internal class PluginScopeImpl(tweakScope: HostScope, plugin: Plugin, val flags:
             if (!isDirectory || !canWrite()) {
                 throw PluginSystemError(
                     PluginErrorCodes.STORAGE_FAILED,
-                    "Plugin storage directory is not writable: $this",
+                    "Não é possível gravar na pasta de armazenamento do plugin: $this",
                 )
             }
         }
@@ -79,7 +79,8 @@ internal fun loadPlugin(factory: PluginFactory, late: Boolean = false): LoadedPl
     if (missing.isNotEmpty()) {
         throw PluginSystemError(
             PluginErrorCodes.DEPENDENCY_MISSING,
-            "Plugin '${manifest.id}' cannot start, required dependencies are not running: ${missing.joinToString()}",
+            "O plugin '${manifest.id}' não pode ser iniciado porque dependências obrigatórias " +
+                "não estão em execução: ${missing.joinToString()}",
         )
     }
 
@@ -193,7 +194,7 @@ internal suspend fun restartPlugin(pluginId: String) {
     if (PluginFlags.PENDING_RELOAD in PluginStatesStore.boot.flagsOf(pluginId).value) {
         throw PluginSystemError(
             PluginErrorCodes.RELOAD_REQUIRED,
-            "Plugin '$pluginId' could not stop cleanly and cannot start again before a reload",
+            "O plugin '$pluginId' não parou corretamente e só pode ser iniciado de novo depois de recarregar",
         )
     }
 
@@ -202,7 +203,7 @@ internal suspend fun restartPlugin(pluginId: String) {
     } catch (e: Throwable) {
         throw PluginSystemError(
             PluginErrorCodes.LOAD_FAILED,
-            e.message ?: "Failed to load plugin '$pluginId'",
+            e.message ?: "Não foi possível carregar o plugin '$pluginId'",
             e,
         )
     }
@@ -216,7 +217,7 @@ internal suspend fun disablePlugin(pluginId: String) {
     if (isEssential(pluginId)) {
         throw PluginSystemError(
             PluginErrorCodes.NOT_ALLOWED,
-            "Plugin $pluginId is essential and cannot be disabled",
+            "O plugin $pluginId é essencial e não pode ser desativado",
         )
     }
 
@@ -225,7 +226,8 @@ internal suspend fun disablePlugin(pluginId: String) {
         if (isEssential(dependentId)) {
             throw PluginSystemError(
                 PluginErrorCodes.NOT_ALLOWED,
-                "Plugin '$pluginId' is depended by '$dependentId' which is essential, so it cannot be disabled",
+                "O plugin '$pluginId' é uma dependência de '$dependentId', que é essencial, " +
+                    "então ele não pode ser desativado",
             )
         }
     }
@@ -284,10 +286,10 @@ internal fun clearBootSlotFlags(pluginId: String) = PluginStatesStore.boot.remov
 
 internal fun unsatisfiedDependenciesMessage(pluginId: String, problems: List<DependencyProblemPayload>): String {
     val details = problems.joinToString(", ") { p ->
-        val disabled = if (p.installed != null && !p.enabled) ", disabled" else ""
-        "\"${p.id}\" (requires ${p.required}, installed: ${p.installed ?: "none"}$disabled)"
+        val disabled = if (p.installed != null && !p.enabled) ", desativado" else ""
+        "\"${p.id}\" (requer ${p.required}, instalado: ${p.installed ?: "nenhum"}$disabled)"
     }
-    return "Cannot enable plugin \"$pluginId\": unsatisfied dependencies: $details"
+    return "Não foi possível ativar o plugin \"$pluginId\": dependências não atendidas: $details"
 }
 
 internal fun PluginFactory.dependencyProblemsToJSPayload(

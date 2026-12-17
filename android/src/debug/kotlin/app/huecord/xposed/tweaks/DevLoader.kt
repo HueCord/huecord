@@ -83,11 +83,11 @@ object DevLoader {
     fun preloads(): List<File> = preloadsDir.walk().filter { it.isFile }.sorted().toList()
 
     val recoveryOptions: List<Pair<String, () -> Unit>> = listOf(
-        "Delete Downloaded Bundle" to {
+        "Excluir o pacote baixado" to {
             if (bundle.exists()) bundle.delete()
             reloadApp()
         },
-        "Reset Loader Config" to {
+        "Redefinir a configuração do carregador" to {
             if (configFile.exists()) configFile.delete()
             reloadApp()
         },
@@ -152,13 +152,13 @@ object DevLoader {
     private fun showUpdateDialog() = withAppActivity { activity ->
         activity.runOnUiThread {
             AlertDialog.Builder(activity)
-                .setTitle("HueCord Update Downloaded")
-                .setMessage("A reload is required for changes to take effect.")
-                .setPositiveButton("Reload") { d, _ ->
+                .setTitle("Atualização do HueCord baixada")
+                .setMessage("É preciso recarregar para aplicar as mudanças.")
+                .setPositiveButton("Recarregar") { d, _ ->
                     reloadApp()
                     d.dismiss()
                 }
-                .setNegativeButton("Later") { d, _ -> d.dismiss() }
+                .setNegativeButton("Depois") { d, _ -> d.dismiss() }
                 .show()
         }
     }
@@ -166,13 +166,13 @@ object DevLoader {
     private fun showSuccessDialog() = withAppActivity { activity ->
         activity.runOnUiThread {
             AlertDialog.Builder(activity)
-                .setTitle("HueCord Update Successful")
-                .setMessage("A reload is required for changes to take effect.")
-                .setPositiveButton("Reload") { d, _ ->
+                .setTitle("HueCord atualizado")
+                .setMessage("É preciso recarregar para aplicar as mudanças.")
+                .setPositiveButton("Recarregar") { d, _ ->
                     reloadApp()
                     d.dismiss()
                 }
-                .setNegativeButton("Later") { d, _ -> d.dismiss() }
+                .setNegativeButton("Depois") { d, _ -> d.dismiss() }
                 .show()
         }
     }
@@ -180,21 +180,21 @@ object DevLoader {
     private fun showErrorDialog(e: Throwable) = withAppActivity { activity ->
         activity.runOnUiThread {
             AlertDialog.Builder(activity)
-                .setTitle("HueCord Update Failed")
+                .setTitle("Falha ao atualizar o HueCord")
                 .setMessage(
                     """
-                    Unable to download the development bundle.
+                    Não foi possível baixar o pacote de desenvolvimento.
 
-                    Error: ${e.message ?: e.stackTraceToString()}
+                    Erro: ${e.message ?: e.stackTraceToString()}
                     """.trimIndent(),
                 )
-                .setNegativeButton("Dismiss") { d, _ -> d.dismiss() }
-                .setPositiveButton("Retry Update") { d, _ ->
+                .setNegativeButton("Fechar") { d, _ -> d.dismiss() }
+                .setPositiveButton("Tentar de novo") { d, _ ->
                     downloadScript(userInitiated = true)
-                    Toast.makeText(activity, "Retrying download in background...", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(activity, "Tentando baixar de novo em segundo plano...", Toast.LENGTH_SHORT).show()
                     d.dismiss()
                 }
-                .setNeutralButton("Recovery") { d, _ ->
+                .setNeutralButton("Recuperação") { d, _ ->
                     showRecoveryAlert(activity)
                     d.dismiss()
                 }

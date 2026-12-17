@@ -64,21 +64,21 @@ fun validatedPluginIcon(icon: String): String? = when {
 
 fun ExternalManifest.validate() {
     require(format == MANIFEST_FORMAT) {
-        "Plugin '$id' has unsupported manifest format $format (supported: $MANIFEST_FORMAT)"
+        "O plugin '$id' usa o formato de manifesto $format, que não é compatível (compatível: $MANIFEST_FORMAT)"
     }
     requireValidPluginId(id)
     Version.parse(version)
 
     for (reservedId in RESERVED_DEPENDENCY_IDS) {
         require(reservedId in dependencies) {
-            "Plugin '$id' does not declare the mandatory '$reservedId' dependency"
+            "O plugin '$id' não declara a dependência obrigatória '$reservedId'"
         }
     }
     for ((depId, dep) in dependencies) {
         requireValidPluginId(depId)
         dep.version?.let(VersionRange::parse)
         require(!(dep.optional && depId in RESERVED_DEPENDENCY_IDS)) {
-            "Plugin '$id': the '$depId' dependency cannot be optional"
+            "Plugin '$id': a dependência '$depId' não pode ser opcional"
         }
     }
 }
@@ -87,6 +87,6 @@ private val PLUGIN_ID_REGEX = Regex("[a-zA-Z0-9.-]+")
 
 fun requireValidPluginId(id: String) {
     require(PLUGIN_ID_REGEX.matches(id) && ".." !in id && !id.startsWith(".")) {
-        "Invalid plugin ID: $id"
+        "ID de plugin inválido: $id"
     }
 }

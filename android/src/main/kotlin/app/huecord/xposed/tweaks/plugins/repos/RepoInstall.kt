@@ -87,15 +87,15 @@ private suspend fun download(client: HttpClient, request: ArtifactRequest, onRec
     response.refusedHttpsDowngradeTarget()?.let {
         throw PluginSystemError(
             PluginErrorCodes.INSTALL_FAILED,
-            "Failed to download ${request.action.id}@${request.action.version}: " +
-                "${request.url} redirects to insecure $it. The host should enforce HTTPS.",
+            "Não foi possível baixar ${request.action.id}@${request.action.version}: " +
+                "${request.url} redireciona para o endereço inseguro $it. O servidor deveria exigir HTTPS.",
         )
     }
 
     if (response.status != HttpStatusCode.OK) {
         throw PluginSystemError(
             PluginErrorCodes.INSTALL_FAILED,
-            "Failed to download ${request.action.id}@${request.action.version}: ${response.status}",
+            "Não foi possível baixar ${request.action.id}@${request.action.version}: ${response.status}",
         )
     }
 

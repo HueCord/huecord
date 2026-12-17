@@ -124,7 +124,7 @@ class PluginStateSlot(
                 }
             }
         } catch (t: Throwable) {
-            throw IOException("Failed to save plugin states slot '$id'", t)
+            throw IOException("Não foi possível salvar o estado dos plugins no slot '$id'", t)
         }
     }
 

@@ -63,7 +63,7 @@ class ExtractPluginZipTest {
         }
 
         assertEquals(PluginErrorCodes.INSTALL_INVALID_ZIP, e.code)
-        assertTrue("missing manifest.json" in (e.message ?: ""), "unexpected message: ${e.message}")
+        assertTrue("falta o manifest.json" in (e.message ?: ""), "unexpected message: ${e.message}")
         assertTrue(!File(root, ".test").exists(), "tmp dir shouldn't exist")
     }
 

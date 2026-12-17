@@ -14,8 +14,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 private val manifest = PluginManifest(
     id = "huecord.no-track",
-    name = "No Track",
-    description = "Disables Discord and Sentry analytics, and other tracking.",
+    name = "Sem rastreamento",
+    description = "Desativa as análises do Discord e do Sentry, além de outros rastreamentos.",
     author = "HueCord",
     icon = "AnalyticsIcon",
     version = API_VERSION,

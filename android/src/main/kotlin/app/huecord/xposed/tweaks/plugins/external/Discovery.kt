@@ -48,7 +48,7 @@ internal fun discoverExternalPlugins(
                 listOf(
                     PluginError(
                         PluginErrorCodes.MANIFEST_INVALID,
-                        "Failed to read plugin manifest: ${e.message}",
+                        "Não foi possível ler o manifesto do plugin: ${e.message}",
                     ),
                 ),
             )
@@ -66,7 +66,7 @@ internal fun discoverExternalPlugins(
         failures.sessionSkip(
             id,
             plugin.manifest.toPluginManifest(),
-            problems.map { PluginError(it.code, "Unsatisfied dependency: ${it.reason}") },
+            problems.map { PluginError(it.code, "Dependência não atendida: ${it.reason}") },
         )
     }
 
@@ -75,7 +75,7 @@ internal fun discoverExternalPlugins(
         failures.sessionSkip(
             id,
             plugin.manifest.toPluginManifest(),
-            listOf(PluginError(PluginErrorCodes.DEPENDENCY_CYCLE, "Dependency cycle")),
+            listOf(PluginError(PluginErrorCodes.DEPENDENCY_CYCLE, "Ciclo de dependências")),
         )
     }
 
@@ -91,7 +91,7 @@ internal fun discoverExternalPlugins(
                 id,
                 plugin.manifest.toPluginManifest(),
                 failedRequired.map {
-                    PluginError(PluginErrorCodes.DEPENDENCY_FAILED, "Dependency '$it' failed to load")
+                    PluginError(PluginErrorCodes.DEPENDENCY_FAILED, "Não foi possível carregar a dependência '$it'")
                 },
             )
             continue
@@ -103,7 +103,7 @@ internal fun discoverExternalPlugins(
             failed += id
             failures[id] = DiscoveryFailure(
                 plugin.manifest.toPluginManifest(),
-                listOf(PluginError(PluginErrorCodes.LOAD_FAILED, "Failed to load: ${e.message}")),
+                listOf(PluginError(PluginErrorCodes.LOAD_FAILED, "Falha ao carregar: ${e.message}")),
             )
             pluginLog.e("Failed to load external plugin '$id'", e)
         }

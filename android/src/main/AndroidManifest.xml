@@ -13,7 +13,7 @@
                 android:value="true"/>
         <meta-data
                 android:name="xposeddescription"
-                android:value="⚛️ Supercharge your Discord experience. HueCord is a client modification for Discord mobile."/>
+                android:value="⚛️ Turbine sua experiência no Discord. O HueCord é uma modificação do Discord para celular."/>
         <meta-data
                 android:name="xposedminversion"
                 android:value="82"/>

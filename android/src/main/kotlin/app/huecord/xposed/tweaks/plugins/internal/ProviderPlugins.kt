@@ -12,8 +12,8 @@ internal var DISCORD_VERSION: Version
 internal val apiProviderPlugin = internalPlugin(
     PluginManifest(
         id = API_DEPENDENCY_ID,
-        name = "HueCord Plugin API",
-        description = "Provides the HueCord plugin API.",
+        name = "API de plugins",
+        description = "Fornece a API de plugins do HueCord.",
         author = "HueCord",
         version = API_VERSION,
     ),
@@ -25,7 +25,7 @@ internal val discordProviderPlugin by lazy {
         PluginManifest(
             id = DISCORD_DEPENDENCY_ID,
             name = "Discord",
-            description = "Provides the host Discord app version.",
+            description = "Fornece a versão do app Discord em uso.",
             author = "Discord",
             version = DISCORD_VERSION,
         ),

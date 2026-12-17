@@ -56,13 +56,16 @@ val pluginRepos by tweak {
 
     pluginSystemAsyncMethod("huecord.plugins.repos.set") { args ->
         val config = args.firstOrNull() as? List<*>
-            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected a config array of { url, enabled }")
+            ?: throw PluginSystemError(
+                PluginErrorCodes.INVALID_ARGUMENT,
+                "Era esperada uma lista de configuração com { url, enabled }",
+            )
 
         val entries = config.map { entry ->
             val map = entry as? Map<*, *>
-                ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected { url, enabled } objects")
+                ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Eram esperados objetos { url, enabled }")
             val url = map["url"] as? String
-                ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Repository entry is missing 'url'")
+                ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Falta 'url' na entrada do repositório")
             val enabled = map["enabled"] as? Boolean ?: true
             UserRepo(url = url, enabled = enabled)
         }
@@ -77,7 +80,7 @@ val pluginRepos by tweak {
         if (url == INTERNAL_REPO_URL) {
             throw PluginSystemError(
                 PluginErrorCodes.NOT_ALLOWED,
-                "The internal repository cannot be refreshed",
+                "O repositório interno não pode ser atualizado",
             )
         }
 
@@ -85,7 +88,7 @@ val pluginRepos by tweak {
         val index = try {
             refreshRepo(url)
         } catch (e: Throwable) {
-            emitRepoState(url, RepoState.Error(e.message ?: "Failed to refresh repository"))
+            emitRepoState(url, RepoState.Error(e.message ?: "Não foi possível atualizar o repositório"))
             throw e
         }
         emitRepoState(url, RepoState.Ready)
@@ -110,11 +113,14 @@ val pluginRepos by tweak {
         if (RepoStore.list().none { it.url == url }) {
             throw PluginSystemError(
                 PluginErrorCodes.NOT_FOUND,
-                "Unknown repository: '$url'",
+                "Repositório desconhecido: '$url'",
             )
         }
         val index = RepoStore.cachedIndex(url)
-            ?: throw PluginSystemError(PluginErrorCodes.NOT_FOUND, "No cached index for '$url'; refresh it first")
+            ?: throw PluginSystemError(
+                PluginErrorCodes.NOT_FOUND,
+                "Não há índice salvo para '$url'; atualize o repositório primeiro",
+            )
 
         index.plugins.map { (id, plugin) ->
             mapOf(
@@ -152,7 +158,7 @@ internal fun internalRepoJSPayload(): Map<String, Any?> = mapOf(
     "enabled" to true,
     "internal" to true,
     "name" to "HueCord",
-    "description" to "Plugins built into HueCord.",
+    "description" to "Plugins integrados ao HueCord.",
     "icon" to null,
 )
 

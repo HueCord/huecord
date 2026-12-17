@@ -2,9 +2,9 @@ package app.huecord.plugins
 
 data class Version(val nums: List<Int>, val label: String? = null) : Comparable<Version> {
     init {
-        require(nums.isNotEmpty()) { "Version must have at least one numeric segment" }
-        require(nums.all { it >= 0 }) { "Version segments must be non-negative" }
-        label?.let { require(LABEL_REGEX.matches(it)) { "Invalid version label: $it" } }
+        require(nums.isNotEmpty()) { "A versão precisa ter pelo menos um segmento numérico" }
+        require(nums.all { it >= 0 }) { "Os segmentos da versão não podem ser negativos" }
+        label?.let { require(LABEL_REGEX.matches(it)) { "Rótulo de versão inválido: $it" } }
     }
 
     override fun compareTo(other: Version): Int {
@@ -28,16 +28,18 @@ data class Version(val nums: List<Int>, val label: String? = null) : Comparable<
         private val LABEL_REGEX = Regex("[a-z0-9]+")
 
         fun parse(value: String): Version {
-            require(value.isNotEmpty()) { "Version string must not be empty" }
+            require(value.isNotEmpty()) { "A versão não pode estar vazia" }
             val dash = value.indexOf('-')
             val numsPart = if (dash >= 0) value.substring(0, dash) else value
             val label = if (dash >= 0) value.substring(dash + 1) else null
 
             val nums = numsPart.split('.').map {
                 it.toIntOrNull()?.takeIf { n -> n >= 0 }
-                    ?: throw IllegalArgumentException("Invalid version numeric segment: '$it' in '$value'")
+                    ?: throw IllegalArgumentException("Segmento numérico de versão inválido: '$it' em '$value'")
             }
-            if (label != null) require(LABEL_REGEX.matches(label)) { "Invalid version label: '$label' in '$value'" }
+            if (label != null) {
+                require(LABEL_REGEX.matches(label)) { "Rótulo de versão inválido: '$label' em '$value'" }
+            }
 
             return Version(nums, label)
         }
@@ -113,13 +115,17 @@ class VersionRange private constructor(val bounds: List<Bound>) {
             if (value.trim() == "*") return ANY
 
             val tokens = value.trim().split(Regex("\\s+"))
-            require(tokens.isNotEmpty() && tokens.first().isNotEmpty()) { "Version range must not be empty" }
+            require(tokens.isNotEmpty() && tokens.first().isNotEmpty()) {
+                "O intervalo de versões não pode estar vazio"
+            }
 
             val bounds = tokens.map { token ->
                 val op = Op.entries.firstOrNull { token.startsWith(it.symbol) }
-                    ?: throw IllegalArgumentException("Invalid version range bound: '$token' in '$value'")
+                    ?: throw IllegalArgumentException("Limite de intervalo de versões inválido: '$token' em '$value'")
                 val version = Version.parse(token.removePrefix(op.symbol))
-                require(version.label == null) { "Version range bounds must not be labeled: '$token' in '$value'" }
+                require(version.label == null) {
+                    "Os limites do intervalo de versões não podem ter rótulo: '$token' em '$value'"
+                }
                 Bound(op, version)
             }
             return VersionRange(bounds)

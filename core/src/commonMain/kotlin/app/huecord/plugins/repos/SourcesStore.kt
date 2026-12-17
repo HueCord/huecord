@@ -93,7 +93,11 @@ object SourcesStore {
                 HueCordJson.encodeToString(SourcesConfig(sources = updated)),
             )
         } catch (t: Throwable) {
-            throw PluginSystemError(PluginErrorCodes.STORAGE_FAILED, "Failed to save plugin sources", t)
+            throw PluginSystemError(
+                PluginErrorCodes.STORAGE_FAILED,
+                "Não foi possível salvar as origens dos plugins",
+                t,
+            )
         }
         sources = updated
     }

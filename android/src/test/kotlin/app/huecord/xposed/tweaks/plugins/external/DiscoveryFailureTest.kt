@@ -101,7 +101,7 @@ class DiscoveryFailureTest {
         assertEquals("com.example.broken", manifest.id)
         val error = failure.errors.single()
         assertEquals(PluginErrorCodes.DEPENDENCY_MISSING, error.code)
-        assertTrue("missing dependency 'com.example.gone'" in error.message)
+        assertTrue("dependência 'com.example.gone' ausente" in error.message)
         assertTrue(!failure.isPluginFault)
     }
 
@@ -157,7 +157,7 @@ class DiscoveryFailureTest {
         assertNotNull(failure)
         val error = failure.errors.single()
         assertEquals(PluginErrorCodes.DEPENDENCY_UNSATISFIED, error.code)
-        assertTrue("does not satisfy" in error.message)
+        assertTrue("não atende" in error.message)
     }
 
     @Test
@@ -240,8 +240,8 @@ class DiscoveryFailureTest {
             PluginErrorCodes.DEPENDENCY_CYCLE,
             discovery.failures["com.example.a"]?.errors?.single()?.code,
         )
-        assertTrue(discovery.failures["com.example.a"]?.errors?.single()?.message?.contains("cycle") == true)
-        assertTrue(discovery.failures["com.example.b"]?.errors?.single()?.message?.contains("cycle") == true)
+        assertTrue(discovery.failures["com.example.a"]?.errors?.single()?.message?.contains("Ciclo") == true)
+        assertTrue(discovery.failures["com.example.b"]?.errors?.single()?.message?.contains("Ciclo") == true)
     }
 
     @Test

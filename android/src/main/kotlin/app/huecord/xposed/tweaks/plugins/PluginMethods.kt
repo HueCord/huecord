@@ -64,7 +64,7 @@ val pluginMethods by tweak {
         if (factory != null && InternalPluginFlags.INTERNAL in factory.internalFlags) {
             throw PluginSystemError(
                 PluginErrorCodes.NOT_ALLOWED,
-                "Plugin $pluginId is internal and cannot be uninstalled",
+                "O plugin $pluginId é interno e não pode ser desinstalado",
             )
         }
 
@@ -127,18 +127,18 @@ val pluginMethods by tweak {
 
     pluginSystemAsyncMethod("huecord.plugins.setHeld") { args ->
         val pluginId = args.getOrNull(0) as? String
-            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected a plugin ID")
+            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Era esperado um ID de plugin")
         val held = args.getOrNull(1) as? Boolean
-            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected a boolean")
+            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Era esperado um booleano")
 
         SourcesStore.ensureLoaded(pluginPaths(appInfo.dataDir))
 
         val factory = pluginRegistry.factories[pluginId]
-            ?: throw PluginSystemError(PluginErrorCodes.NOT_FOUND, "Unknown plugin: '$pluginId'")
+            ?: throw PluginSystemError(PluginErrorCodes.NOT_FOUND, "Plugin desconhecido: '$pluginId'")
         if (InternalPluginFlags.INTERNAL in factory.internalFlags && SourcesStore[pluginId] == null) {
             throw PluginSystemError(
                 PluginErrorCodes.NOT_ALLOWED,
-                "Plugin $pluginId is internal and updates with HueCord itself",
+                "O plugin $pluginId é interno e é atualizado junto com o HueCord",
             )
         }
 

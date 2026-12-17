@@ -48,7 +48,8 @@ private fun isAbsoluteHttpUrl(url: String) = url.startsWith("https://") || url.s
 fun parseRepoIndex(json: String, repoUrl: String, log: Logger): RepoIndex {
     val raw = HueCordJson.decodeFromString<RepoIndex>(json)
     require(raw.format == REPO_INDEX_FORMAT) {
-        "Repository '$repoUrl' has unsupported index format ${raw.format} (supported: $REPO_INDEX_FORMAT)"
+        "O repositório '$repoUrl' usa o formato de índice ${raw.format}, que não é compatível " +
+            "(compatível: $REPO_INDEX_FORMAT)"
     }
 
     fun warn(message: String) = log.w("Repository '$repoUrl': $message")

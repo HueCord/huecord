@@ -45,17 +45,17 @@ class AppliedInstall(
 
 fun parseRepoInstallAction(raw: Any?): RepoInstallAction {
     val map = raw as? Map<*, *>
-        ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected a plan action object")
+        ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Era esperado um objeto de ação do plano")
 
     fun string(key: String) = map[key] as? String
-        ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Plan action is missing '$key'")
+        ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Falta '$key' na ação do plano")
     return RepoInstallAction(
         id = string("id"),
         version = Version.parse(string("version")),
         url = string("url"),
         sha256 = string("sha256"),
         size = (map["size"] as? Number)?.toLong()
-            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Plan action is missing 'size'"),
+            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Falta 'size' na ação do plano"),
         repo = string("repo"),
         channel = (map["channel"] as? String) ?: REPO_CHANNEL_LATEST,
         hold = map["hold"] as? Boolean,
@@ -68,7 +68,7 @@ fun verifyArtifact(action: RepoInstallAction, bytes: ByteArray) {
     if (bytes.size.toLong() != action.size) {
         throw PluginSystemError(
             PluginErrorCodes.INSTALL_VERIFY_FAILED,
-            "Artifact for ${action.id}@${action.version} is ${bytes.size} bytes; the plan says ${action.size}",
+            "O arquivo de ${action.id}@${action.version} tem ${bytes.size} bytes, mas o plano indica ${action.size}",
         )
     }
 
@@ -76,7 +76,7 @@ fun verifyArtifact(action: RepoInstallAction, bytes: ByteArray) {
     if (digest != action.sha256) {
         throw PluginSystemError(
             PluginErrorCodes.INSTALL_VERIFY_FAILED,
-            "Artifact digest mismatch for ${action.id}@${action.version} (got $digest)",
+            "O hash do arquivo de ${action.id}@${action.version} não confere (recebido: $digest)",
         )
     }
 }
@@ -101,8 +101,8 @@ fun installSubmit(
             if (plugin.manifest.id != action.id || Version.parse(plugin.manifest.version) != action.version) {
                 throw PluginSystemError(
                     PluginErrorCodes.INSTALL_MISMATCH,
-                    "Artifact manifest (${plugin.manifest.id}@${plugin.manifest.version}) does not match " +
-                        "the plan (${action.id}@${action.version}); aborting the install plan",
+                    "O manifesto do arquivo (${plugin.manifest.id}@${plugin.manifest.version}) não corresponde " +
+                        "ao plano (${action.id}@${action.version}); a instalação foi cancelada",
                 )
             }
         }

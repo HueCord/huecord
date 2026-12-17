@@ -120,12 +120,12 @@ class PluginDependencyGraph(private val manifests: Map<String, PluginManifest>) 
     private fun problemOf(depId: String, dep: PluginDependency, version: Version?): DependencyProblem? = when {
         version == null -> DependencyProblem(
             PluginErrorCodes.DEPENDENCY_MISSING,
-            "missing dependency '$depId'",
+            "dependência '$depId' ausente",
         )
 
         !dep.version.satisfies(version) -> DependencyProblem(
             PluginErrorCodes.DEPENDENCY_UNSATISFIED,
-            "dependency '$depId' version $version does not satisfy '${dep.version}'",
+            "a versão $version da dependência '$depId' não atende a '${dep.version}'",
         )
 
         else -> null

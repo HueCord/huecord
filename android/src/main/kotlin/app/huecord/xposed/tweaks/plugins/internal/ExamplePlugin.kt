@@ -6,8 +6,8 @@ import app.huecord.xposed.api.registerNativeMethod
 
 private val manifest = PluginManifest(
     id = "huecord.example",
-    name = "Example Plugin",
-    description = "Example plugin.",
+    name = "Plugin de exemplo",
+    description = "Plugin de exemplo.",
     author = "HueCord",
     version = API_VERSION,
 )
@@ -22,7 +22,7 @@ internal val examplePlugin =
             }
 
             registerNativeMethod("huecord.example.test.error") {
-                errors.tryEmit(Exception("Test exception!"))
+                errors.tryEmit(Exception("Exceção de teste!"))
             }
         }
     }

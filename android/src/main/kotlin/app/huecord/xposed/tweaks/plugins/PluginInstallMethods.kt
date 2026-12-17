@@ -69,7 +69,7 @@ val pluginInstallMethods by tweak {
 
     pluginSystemAsyncMethod("huecord.plugins.confirmInstallFile") { args ->
         val token = args.getOrNull(0) as? String
-            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected an install token")
+            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Era esperado um token de instalação")
         val accepted = args.getOrNull(1) as? Boolean ?: false
 
         val outcome = confirmPluginInstall(
@@ -91,17 +91,20 @@ val pluginInstallMethods by tweak {
 
     pluginSystemAsyncMethod("huecord.plugins.planInstall") { args ->
         val id = args.getOrNull(0) as? String
-            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected a plugin ID")
+            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Era esperado um ID de plugin")
         val options = args.getOrNull(1)?.let {
             it as? Map<*, *> ?: throw PluginSystemError(
                 PluginErrorCodes.INVALID_ARGUMENT,
-                "Expected plan options or null",
+                "Eram esperadas opções do plano ou null",
             )
         }
 
         val targets = (options?.get("targets") as? Map<*, *>).orEmpty().entries.associate { (key, value) ->
             val target = value as? Map<*, *>
-                ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected a target object for '$key'")
+                ?: throw PluginSystemError(
+                    PluginErrorCodes.INVALID_ARGUMENT,
+                    "Era esperado um objeto de destino para '$key'",
+                )
             key as String to PlanTarget(
                 repo = target["repo"] as? String,
                 version = target["version"] as? String,
@@ -111,7 +114,10 @@ val pluginInstallMethods by tweak {
         }
         val filteredRepos = (options?.get("repos") as? List<*>)?.map {
             it as? String
-                ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected a list of repository URLs")
+                ?: throw PluginSystemError(
+                    PluginErrorCodes.INVALID_ARGUMENT,
+                    "Era esperada uma lista de URLs de repositórios",
+                )
         }
 
         RepoStore.ensureLoaded(pluginPaths(appInfo.dataDir))
@@ -159,7 +165,7 @@ val pluginInstallMethods by tweak {
 
     pluginSystemAsyncMethod("huecord.plugins.install") { args ->
         val planMap = args.firstOrNull() as? Map<*, *>
-            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Expected an install plan")
+            ?: throw PluginSystemError(PluginErrorCodes.INVALID_ARGUMENT, "Era esperado um plano de instalação")
         val actions = (planMap["actions"] as? List<*>).orEmpty().map(::parseRepoInstallAction)
 
         RepoStore.ensureLoaded(pluginPaths(appInfo.dataDir))
@@ -294,7 +300,7 @@ private fun requireReplaceable(id: String) {
     if (InternalPluginFlags.INTERNAL in factory.internalFlags && SourcesStore[id] == null) {
         throw PluginSystemError(
             PluginErrorCodes.NOT_ALLOWED,
-            "Plugin $id is built into HueCord and can't be replaced",
+            "O plugin $id é integrado ao HueCord e não pode ser substituído",
         )
     }
 }

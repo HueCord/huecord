@@ -35,14 +35,18 @@ fun stagePluginZip(paths: PluginPaths, tmpName: String, writeZip: (BufferedSink)
         val zip = try {
             fs.openZip(spool)
         } catch (e: Throwable) {
-            throw PluginSystemError(PluginErrorCodes.INSTALL_INVALID_ZIP, "Not a readable ZIP: ${e.message}", e)
+            throw PluginSystemError(
+                PluginErrorCodes.INSTALL_INVALID_ZIP,
+                "Não foi possível ler o ZIP: ${e.message}",
+                e,
+            )
         }
 
         val manifestEntry = "/$MANIFEST_FILE".toPath()
         if (zip.metadataOrNull(manifestEntry)?.isRegularFile != true) {
             throw PluginSystemError(
                 PluginErrorCodes.INSTALL_INVALID_ZIP,
-                "Not a HueCord plugin ZIP: missing $MANIFEST_FILE",
+                "Este ZIP não é um plugin do HueCord: falta o $MANIFEST_FILE",
             )
         }
 
@@ -54,7 +58,7 @@ fun stagePluginZip(paths: PluginPaths, tmpName: String, writeZip: (BufferedSink)
         } catch (e: PluginSystemError) {
             throw e
         } catch (e: Throwable) {
-            throw PluginSystemError(PluginErrorCodes.MANIFEST_INVALID, "Invalid $MANIFEST_FILE: ${e.message}", e)
+            throw PluginSystemError(PluginErrorCodes.MANIFEST_INVALID, "$MANIFEST_FILE inválido: ${e.message}", e)
         }
 
         extractInto(zip, tmp, fs)
@@ -79,7 +83,7 @@ private fun extractInto(zip: FileSystem, tmp: Path, fs: FileSystem) {
         if (!out.toString().startsWith("$tmp${Path.DIRECTORY_SEPARATOR}")) {
             throw PluginSystemError(
                 PluginErrorCodes.INSTALL_INVALID_ZIP,
-                "ZIP entry escapes the install directory: $relative",
+                "Um item do ZIP sai da pasta de instalação: $relative",
             )
         }
 
@@ -116,7 +120,7 @@ private fun BufferedSink.writeCapped(source: Source, budget: Long): Long {
             buffer.clear()
             throw PluginSystemError(
                 PluginErrorCodes.INSTALL_INVALID_ZIP,
-                "Plugin ZIP expands past the $MAX_EXTRACTED_ZIP_BYTES-byte limit",
+                "O ZIP do plugin passa do limite de $MAX_EXTRACTED_ZIP_BYTES bytes ao ser extraído",
             )
         }
 

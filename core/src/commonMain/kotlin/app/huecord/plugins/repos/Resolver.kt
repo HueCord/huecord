@@ -27,7 +27,7 @@ sealed class ResolveIssue {
     fun toJson(): JsonObject = JsonObject(fields() + ("message" to JsonPrimitive(message)))
 
     data class UpToDate(val id: String, val version: Version) : ResolveIssue() {
-        override val message get() = "'$id' is already at $version"
+        override val message get() = "'$id' já está na versão $version"
         override fun fields() = buildJsonObject {
             put("type", "upToDate")
             put("id", id)
@@ -36,7 +36,7 @@ sealed class ResolveIssue {
     }
 
     data class Downgrade(val id: String, val from: Version, val to: Version) : ResolveIssue() {
-        override val message get() = "Downgrading '$id' from $from to $to"
+        override val message get() = "Voltando '$id' da versão $from para a $to"
         override fun fields() = buildJsonObject {
             put("type", "downgrade")
             put("id", id)
@@ -52,7 +52,7 @@ sealed class ResolveIssue {
         val range: VersionRange,
         val fixedBy: String? = null,
     ) : ResolveIssue() {
-        override val message get() = "Installing $id@$version does not satisfy '$dependent' (requires $range)"
+        override val message get() = "Instalar $id@$version não atende a '$dependent' (requer $range)"
         override fun fields() = buildJsonObject {
             put("type", "breaks")
             put("id", id)
@@ -70,7 +70,8 @@ sealed class ResolveIssue {
         val dependentVersion: Version,
         val range: VersionRange,
     ) : ResolveIssue() {
-        override val message get() = "Planned $id@$version does not satisfy $dependent@$dependentVersion (requires $range)"
+        override val message
+            get() = "A versão planejada $id@$version não atende a $dependent@$dependentVersion (requer $range)"
         override fun fields() = buildJsonObject {
             put("type", "conflict")
             put("id", id)
@@ -94,24 +95,30 @@ sealed class ResolveIssue {
         override val message
             get() = when {
                 reason == UnresolvedReason.TARGET && optional ->
-                    "$detail; skipped optional dependency of $dependent@$dependentVersion"
+                    "$detail; dependência opcional de $dependent@$dependentVersion ignorada"
 
-                reason == UnresolvedReason.TARGET -> "$detail, required by $dependent@$dependentVersion"
+                reason == UnresolvedReason.TARGET -> "$detail, necessária para $dependent@$dependentVersion"
 
                 reason == UnresolvedReason.HELD && optional ->
-                    "Optional dependency '$id' of $dependent@$dependentVersion is held at $installed (requires $range); skipped"
+                    "A dependência opcional '$id' de $dependent@$dependentVersion está com as atualizações " +
+                        "pausadas na versão $installed (requer $range); ignorada"
 
                 reason == UnresolvedReason.HELD ->
-                    "Dependency '$id' is held at $installed, which does not satisfy $dependent@$dependentVersion " +
-                        "(requires $range); unhold '$id' to let it update"
+                    "A dependência '$id' está com as atualizações pausadas na versão $installed, " +
+                        "que não atende a $dependent@$dependentVersion (requer $range); " +
+                        "retome as atualizações de '$id' para que ela possa ser atualizada"
 
-                optional -> "Optional dependency '$id' of $dependent@$dependentVersion is unavailable (requires $range); skipped"
+                optional ->
+                    "A dependência opcional '$id' de $dependent@$dependentVersion não está disponível " +
+                        "(requer $range); ignorada"
 
                 installed != null ->
-                    "Dependency '$id' of $dependent@$dependentVersion is installed at $installed but no version satisfying $range is available"
+                    "A dependência '$id' de $dependent@$dependentVersion está instalada na versão $installed, " +
+                        "mas nenhuma versão disponível atende a $range"
 
                 else ->
-                    "Required dependency '$id' of $dependent@$dependentVersion is not installed and not available from any repository (requires $range)"
+                    "A dependência obrigatória '$id' de $dependent@$dependentVersion não está instalada " +
+                        "nem disponível em nenhum repositório (requer $range)"
             }
 
         override fun fields() = buildJsonObject {
@@ -128,7 +135,7 @@ sealed class ResolveIssue {
     }
 
     data class Held(val id: String, val version: Version) : ResolveIssue() {
-        override val message get() = "Updates of '$id' are paused at $version"
+        override val message get() = "As atualizações de '$id' estão pausadas na versão $version"
         override fun fields() = buildJsonObject {
             put("type", "held")
             put("id", id)
@@ -139,9 +146,9 @@ sealed class ResolveIssue {
     data class Unavailable(val id: String, val version: String? = null) : ResolveIssue() {
         override val message
             get() = if (version != null) {
-                "Version $version of '$id' is not available"
+                "A versão $version de '$id' não está disponível"
             } else {
-                "Plugin '$id' is not available from any repository"
+                "O plugin '$id' não está disponível em nenhum repositório"
             }
 
         override fun fields() = buildJsonObject {
@@ -283,29 +290,33 @@ fun resolveInstall(
                 val exact = Version.parse(target.version)
                 candidatesFor(id).firstOrNull { it.second == exact }
                     ?: return emptyList<Triple<String, Version, RepoVersion>>() to
-                        "Version ${target.version} of '$id' is not available"
+                        "A versão ${target.version} de '$id' não está disponível"
             }
 
             target.channel != null -> {
                 val pointer = pointerOf(id, target.channel)
                     ?: return emptyList<Triple<String, Version, RepoVersion>>() to
-                        "Channel '${target.channel}' of '$id' is not available"
+                        "O canal '${target.channel}' de '$id' não está disponível"
                 if (target.compatible) {
                     return fallbacksOf(id, pointer).filter { range.satisfies(it.second) }.let {
-                        it to if (it.isEmpty()) "No version of '$id' up to ${pointer.second} satisfies $range" else null
+                        it to if (it.isEmpty()) {
+                            "Nenhuma versão de '$id' até a ${pointer.second} atende a $range"
+                        } else {
+                            null
+                        }
                     }
                 }
                 pointer
             }
 
             else -> return ranked(candidatesFor(id).filter { range.satisfies(it.second) }).let {
-                it to if (it.isEmpty()) "No version of '$id' satisfying $range is available" else null
+                it to if (it.isEmpty()) "Nenhuma versão disponível de '$id' atende a $range" else null
             }
         }
 
         if (!range.satisfies(choice.second)) {
             return emptyList<Triple<String, Version, RepoVersion>>() to
-                "'$id'@${choice.second} does not satisfy $range"
+                "'$id'@${choice.second} não atende a $range"
         }
         return listOf(choice) to null
     }

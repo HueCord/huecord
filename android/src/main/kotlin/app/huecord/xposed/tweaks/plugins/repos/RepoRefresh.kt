@@ -15,7 +15,7 @@ internal suspend fun refreshRepo(url: String): RepoIndex {
     if (RepoStore.list().none { it.url == url }) {
         throw PluginSystemError(
             PluginErrorCodes.NOT_FOUND,
-            "Unknown repository: '$url'",
+            "Repositório desconhecido: '$url'",
         )
     }
 
@@ -30,7 +30,7 @@ internal suspend fun refreshRepo(url: String): RepoIndex {
             RepoStore.cachedIndex(url)
                 ?: throw PluginSystemError(
                     PluginErrorCodes.STORAGE_FAILED,
-                    "Repository '$url' responded 304 but the cache is unreadable",
+                    "O repositório '$url' respondeu 304, mas não foi possível ler o cache",
                 )
 
         is ETagFetchResult.Fetched -> {

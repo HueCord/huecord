@@ -8,8 +8,8 @@ import app.huecord.xposed.tweaks.DiscordBundleUpdater
 
 private val manifest = PluginManifest(
     id = "huecord.discord.prevent-ota-updates",
-    name = "Prevent OTA Updates",
-    description = "Prevents Discord from downloading and running OTA updates.",
+    name = "Bloquear atualizações OTA",
+    description = "Impede que o Discord baixe e execute atualizações OTA.",
     author = "HueCord",
     icon = "DenyIcon",
     version = API_VERSION,
@@ -22,20 +22,20 @@ internal val preventOtaUpdatesPlugin =
                 withAppActivity {
                     it.runOnUiThread {
                         AlertDialog.Builder(it)
-                            .setTitle("You may not need this plugin")
+                            .setTitle("Talvez você não precise deste plugin")
                             .setMessage(
                                 """
-                                OTA updates won't break most plugins and will provide you with bug fixes and new features.
-                                Only use this if you have a plugin that can't run with OTA updates.
+                                As atualizações OTA não quebram a maioria dos plugins e trazem correções e novidades.
+                                Só use isto se você tiver um plugin que não funciona com atualizações OTA.
                                 
-                                This won't clear downloaded OTA updates, but only prevent them from running.
+                                Isto não apaga as atualizações OTA já baixadas, só impede que sejam executadas.
                                 """.trimIndent(),
                             )
-                            .setPositiveButton("Enable anyway") { d, _ ->
+                            .setPositiveButton("Ativar mesmo assim") { d, _ ->
                                 d.dismiss()
                                 requireReload()
                             }
-                            .setNegativeButton("Cancel") { d, _ ->
+                            .setNegativeButton("Cancelar") { d, _ ->
                                 d.dismiss()
                                 disable()
                             }
@@ -59,7 +59,10 @@ internal val preventOtaUpdatesPlugin =
                 }
             }
                 ?: errors.tryEmit(
-                    ClassNotFoundException("Unable to find Discord's OTA update check, so updates will still download"),
+                    ClassNotFoundException(
+                        "Não foi possível encontrar a verificação de atualizações OTA do Discord, " +
+                            "então as atualizações ainda serão baixadas",
+                    ),
                 )
 
             updater.getBundle?.hook {
@@ -69,7 +72,10 @@ internal val preventOtaUpdatesPlugin =
                 }
             }
                 ?: errors.tryEmit(
-                    NoSuchFieldException("Unable to find Discord's OTA bundle getter, so OTA updates will still run"),
+                    NoSuchFieldException(
+                        "Não foi possível encontrar o carregamento do pacote OTA do Discord, " +
+                            "então as atualizações OTA ainda serão executadas",
+                    ),
                 )
         }
 

@@ -25,8 +25,8 @@ import app.huecord.xposed.tweaks.resetCrashCount
 
 private val manifest = PluginManifest(
     id = "huecord.recovery",
-    name = "Recovery",
-    description = "Handles errors and provides troubleshooting options for HueCord.",
+    name = "Recuperação",
+    description = "Trata erros e oferece opções de solução de problemas para o HueCord.",
     author = "HueCord",
     icon = "ShieldIcon",
     version = API_VERSION,
@@ -46,8 +46,8 @@ internal val recoveryPlugin =
 
 fun showRecoveryAlert(context: Context) {
     val options = listOf<Pair<String, () -> Unit>>(
-        "Reload" to ::reloadApp,
-        "Enter Recovery Mode" to {
+        "Recarregar" to ::reloadApp,
+        "Entrar no modo de recuperação" to {
             PluginStatesStore.setActiveSlot(
                 pluginPaths(context.dataDir.absolutePath),
                 PluginStatesStore.DEFAULTS_SLOT,
@@ -58,7 +58,7 @@ fun showRecoveryAlert(context: Context) {
     ) + DevLoader.recoveryOptions
 
     AlertDialog.Builder(context)
-        .setTitle("HueCord Recovery Options")
+        .setTitle("Opções de recuperação do HueCord")
         .setItems(options.map { it.first }.toTypedArray()) { _, which -> options[which].second() }
         .show()
 }
@@ -75,15 +75,15 @@ fun PluginScope.addBridgeMethods() {
             val errorString = "$error"
 
             val clipboard = act.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clip = ClipData.newPlainText("Stack Trace", errorString)
+            val clip = ClipData.newPlainText("Rastreamento de pilha", errorString)
 
             AlertDialog.Builder(act)
-                .setTitle("HueCord Error")
+                .setTitle("Erro do HueCord")
                 .setMessage(
                     """
                         HueCord: $version
                         Discord: ${act.versionName()} (${act.versionCode()})
-                        Device: ${Build.MANUFACTURER} ${Build.MODEL}
+                        Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}
 
 
                     """.trimIndent() + errorString,
@@ -92,10 +92,10 @@ fun PluginScope.addBridgeMethods() {
                 .setNeutralButton(android.R.string.copy) { dialog, _ ->
                     @Suppress("UsePropertyAccessSyntax")
                     clipboard.setPrimaryClip(clip)
-                    Toast.makeText(act, "Copied stack trace", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(act, "Rastreamento de pilha copiado", Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
                 }
-                .setNegativeButton("Recovery") { dialog, _ ->
+                .setNegativeButton("Recuperação") { dialog, _ ->
                     showRecoveryAlert(act)
                     dialog.dismiss()
                 }
@@ -113,10 +113,10 @@ fun recoveryHook() {
     withAppActivity {
         if (crashRecoveryTriggered) {
             AlertDialog.Builder(it)
-                .setTitle("Booted in Recovery Mode")
-                .setMessage("HueCord detected consecutive crashes and has booted into Recovery Mode.")
+                .setTitle("Iniciado no modo de recuperação")
+                .setMessage("O HueCord detectou falhas seguidas e foi iniciado no modo de recuperação.")
                 .setPositiveButton(android.R.string.ok) { d, _ -> d.dismiss() }
-                .setNeutralButton("Exit Recovery Mode") { _, _ -> reloadApp() }
+                .setNeutralButton("Sair do modo de recuperação") { _, _ -> reloadApp() }
                 .show()
         }
 
@@ -131,7 +131,7 @@ fun recoveryHook() {
                             handler.postDelayed({
                                 Toast.makeText(
                                     activity,
-                                    "Keep holding to trigger Recovery Options...",
+                                    "Continue segurando para abrir as opções de recuperação...",
                                     Toast.LENGTH_SHORT,
                                 )
                                     .show()

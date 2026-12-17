@@ -61,21 +61,21 @@ object RepoStore {
             if (!url.startsWith("https://") && !url.startsWith("http://")) {
                 throw PluginSystemError(
                     PluginErrorCodes.INVALID_ARGUMENT,
-                    "Repository URL must be absolute: '$url'",
+                    "A URL do repositório precisa ser absoluta: '$url'",
                 )
             }
 
             if (url == INTERNAL_REPO_URL) {
                 throw PluginSystemError(
                     PluginErrorCodes.NOT_ALLOWED,
-                    "Repository URL is reserved: '$url'",
+                    "Esta URL de repositório é reservada: '$url'",
                 )
             }
 
             if (!seen.add(url)) {
                 throw PluginSystemError(
                     PluginErrorCodes.INVALID_ARGUMENT,
-                    "Duplicate repository URL: '$url'",
+                    "URL de repositório duplicada: '$url'",
                 )
             }
         }
@@ -146,7 +146,11 @@ object RepoStore {
         try {
             paths.fs.atomicWriteUtf8(file, HueCordJson.encodeToString(ReposConfig(repos = entries)))
         } catch (t: Throwable) {
-            throw PluginSystemError(PluginErrorCodes.STORAGE_FAILED, "Failed to save repos config", t)
+            throw PluginSystemError(
+                PluginErrorCodes.STORAGE_FAILED,
+                "Não foi possível salvar a configuração dos repositórios",
+                t,
+            )
         }
     }
 }

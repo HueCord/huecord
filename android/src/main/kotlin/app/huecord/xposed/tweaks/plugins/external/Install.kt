@@ -78,7 +78,7 @@ internal fun promptInstallPlugin(
 
                 val token = UUID.randomUUID().toString()
                 val input = activity.contentResolver.openInputStream(uri)
-                    ?: throw PluginSystemError(PluginErrorCodes.STORAGE_FAILED, "Unable to open $uri")
+                    ?: throw PluginSystemError(PluginErrorCodes.STORAGE_FAILED, "Não foi possível abrir $uri")
 
                 val staged = input.use { stream ->
                     stagePluginZip(paths, "$CONFIRM_TMP_PREFIX$token") { it.writeAll(stream.source()) }

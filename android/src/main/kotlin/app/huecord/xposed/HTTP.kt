@@ -47,8 +47,8 @@ internal suspend fun HttpClient.getWithETag(url: String, etag: String?, timeoutM
         else -> throw ResponseException(
             response,
             response.refusedHttpsDowngradeTarget()
-                ?.let { "$url redirects to insecure $it. The host should enforce HTTPS." }
-                ?: "Received status: ${response.status}",
+                ?.let { "$url redireciona para o endereço inseguro $it. O servidor deveria exigir HTTPS." }
+                ?: "Status recebido: ${response.status}",
         )
     }
 }

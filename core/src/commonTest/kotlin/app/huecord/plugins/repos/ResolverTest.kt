@@ -126,7 +126,7 @@ class ResolverTest {
         )
 
         assertEquals(listOf("com.example.a"), plan.actions.map { it.id })
-        assertTrue(plan.warnings.any { "com.example.opt" in it.message && "skipped" in it.message })
+        assertTrue(plan.warnings.any { "com.example.opt" in it.message && "ignorada" in it.message })
     }
 
     @Test
@@ -587,7 +587,7 @@ class ResolverTest {
         )
 
         assertEquals(Version.parse("1.0.0"), plan.actions.single().version)
-        assertTrue(plan.warnings.any { "Downgrading" in it.message })
+        assertTrue(plan.warnings.any { "Voltando" in it.message })
     }
 
     @Test
@@ -631,7 +631,7 @@ class ResolverTest {
             )
         }
 
-        assertTrue("held" in error.message!!, error.message!!)
+        assertTrue("pausadas" in error.message!!, error.message!!)
     }
 
     @Test

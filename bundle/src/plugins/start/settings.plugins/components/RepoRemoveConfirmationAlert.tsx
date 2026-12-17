@@ -12,23 +12,23 @@ export default function RepoRemoveConfirmationAlert({
 }) {
     return (
         <AlertModal
-            title="Remove repository?"
+            title="Remover o repositório?"
             content={
                 <Text color="text-default">
                     <Text variant="text-md/semibold" color="text-default">
                         {repo.name ?? repo.url}
                     </Text>{' '}
-                    will be removed.
+                    será removido.
                 </Text>
             }
             actions={
                 <>
                     <AlertActionButton
                         onPress={action}
-                        text="Remove"
+                        text="Remover"
                         variant="destructive"
                     />
-                    <AlertActionButton text="Cancel" variant="secondary" />
+                    <AlertActionButton text="Cancelar" variant="secondary" />
                 </>
             }
         />

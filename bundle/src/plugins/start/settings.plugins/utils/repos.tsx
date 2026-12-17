@@ -74,7 +74,7 @@ export function installPluginRef(
         [id],
         { [id]: planTargetOf(repo, ref) },
         ref.type === 'version'
-            ? `Updates will be paused to stay on v${ref.version}. Pick a channel or turn on "Allow updates" to receive updates again.`
+            ? `As atualizações serão pausadas para ficar na v${ref.version}. Escolha um canal ou ative "Permitir atualizações" para voltar a receber atualizações.`
             : undefined,
     )
 }
@@ -95,7 +95,7 @@ export async function installPlugins(
 
         if (!plan.actions.length) {
             showErrorToast(
-                'Plugins already installed, or no versions compatible.',
+                'Os plugins já estão instalados ou não há versões compatíveis.',
                 'PLAN_NO_ACTIONS',
             )
 

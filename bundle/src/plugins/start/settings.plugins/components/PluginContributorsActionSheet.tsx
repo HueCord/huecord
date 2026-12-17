@@ -63,7 +63,7 @@ export default function PluginContributorsActionSheet({
     const styles_ = useStyles()
 
     const header = (
-        <ContributorsSheetTitle title={`Contributors of ${pluginName}`} />
+        <ContributorsSheetTitle title={`Colaboradores de ${pluginName}`} />
     )
 
     if (items.length === 1) {
@@ -127,7 +127,7 @@ function ContributorEntries({
                 />
             ) : (
                 <Text variant="text-md/medium" color="text-muted">
-                    No contact information.
+                    Nenhuma informação de contato.
                 </Text>
             )}
         </View>
@@ -144,7 +144,7 @@ function ContributorEntryRows({
     links: PluginContributor['links']
 }) {
     return (
-        <TableRowGroup hasIcons title={`Contacts for ${name}`}>
+        <TableRowGroup hasIcons title={`Contatos de ${name}`}>
             {ids.map(id => (
                 <TableRow
                     key={id}

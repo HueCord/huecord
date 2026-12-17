@@ -16,7 +16,7 @@ export const CopyableSetting = (
     onPress() {
         Clipboard.setString(description())
         ToastActionCreators.open('HUECORD_SETTING_COPIED', {
-            text: 'Copied to clipboard',
+            text: 'Copiado para a área de transferência',
             icon: CopyIcon,
         })
     },

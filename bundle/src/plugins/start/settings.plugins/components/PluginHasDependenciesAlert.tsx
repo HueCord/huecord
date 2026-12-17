@@ -2,6 +2,7 @@ import { Design } from '@huecord/discord/design'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { useAlertBodyHeight } from '../utils/dialogs'
+import { pluralize } from '../utils/strings'
 import { PLUGIN_CARD_ESTIMATED_SIZE } from './PluginCard'
 import { PluginFlashList, pluginCardDataOf } from './PluginList'
 import type { AnyPlugin } from '@huecord/plugins/_'
@@ -24,15 +25,21 @@ export default function PluginHasDependenciesAlert({
 
     return (
         <AlertModal
-            title="Plugin needs other plugins"
+            title="O plugin precisa de outros plugins"
             content={
                 <Text color="text-default">
-                    Plugin{' '}
+                    O plugin{' '}
                     <Text variant="text-md/semibold" color="text-default">
                         {plugin.manifest.name}
                     </Text>{' '}
-                    depends on {dependencies.length} other plugins to function.
-                    Continuing will also enable these plugins:
+                    depende de{' '}
+                    {pluralize(
+                        dependencies.length,
+                        'outro plugin',
+                        'outros plugins',
+                    )}{' '}
+                    para funcionar. Se continuar, estes plugins também serão
+                    ativados:
                 </Text>
             }
             extraContent={
@@ -51,10 +58,10 @@ export default function PluginHasDependenciesAlert({
                 <>
                     <AlertActionButton
                         onPress={action}
-                        text="Enable all"
+                        text="Ativar todos"
                         variant="primary"
                     />
-                    <AlertActionButton text="Cancel" variant="secondary" />
+                    <AlertActionButton text="Cancelar" variant="secondary" />
                     {actionsEnd}
                 </>
             }

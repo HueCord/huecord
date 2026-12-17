@@ -60,7 +60,7 @@ export default function BrowsePluginActionSheet({
                     actions={
                         <Button
                             size="sm"
-                            text="Install"
+                            text="Instalar"
                             icon={DownloadIcon}
                             onPress={() => {
                                 ActionSheetActionCreators.hideActionSheet(
@@ -71,7 +71,7 @@ export default function BrowsePluginActionSheet({
                         />
                     }
                 />
-                <TableRowGroup hasIcons title="Source">
+                <TableRowGroup hasIcons title="Origem">
                     <RepositoryPickerRow
                         text={formatRepository(offer.url, offer.name)}
                         onPress={() =>
@@ -93,7 +93,7 @@ export default function BrowsePluginActionSheet({
                         pluginRef={ref}
                         version={
                             ref.type === 'channel' && ref.compatible
-                                ? `up to v${version}`
+                                ? `até v${version}`
                                 : `v${version}`
                         }
                         onPress={() =>
@@ -109,7 +109,7 @@ export default function BrowsePluginActionSheet({
                         }
                     />
                 </TableRowGroup>
-                <TableRowGroup hasIcons title="Advanced">
+                <TableRowGroup hasIcons title="Avançado">
                     <IdRow id={id} />
                 </TableRowGroup>
             </Stack>

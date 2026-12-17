@@ -1,7 +1,7 @@
 {
   "id": "huecord.api.hidden",
-  "name": "Developer Mode",
-  "description": "Exposes internal HueCord APIs for debugging.",
+  "name": "Modo de desenvolvedor",
+  "description": "Expõe APIs internas do HueCord para depuração.",
   "author": {
     "name": "HueCord"
   },

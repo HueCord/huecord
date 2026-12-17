@@ -94,7 +94,7 @@ export default function PluginInstallConfirmAlert({
                                 extrasOf={item => ({
                                     actions: selectable && (
                                         <Checkbox
-                                            aria-label="Install"
+                                            aria-label="Instalar"
                                             checked={included.has(item.id)}
                                             disabled={
                                                 !isSkippable(item, included)
@@ -110,7 +110,7 @@ export default function PluginInstallConfirmAlert({
                                               )
                                         : undefined,
                                     accessibilityHint:
-                                        'Toggles installing this plugin',
+                                        'Alterna a instalação deste plugin',
                                 })}
                             />
                         )}
@@ -120,14 +120,14 @@ export default function PluginInstallConfirmAlert({
             actions={
                 <>
                     <AlertActionButton
-                        text="Install"
+                        text="Instalar"
                         variant="primary"
                         loading={busy}
                         disabled={busy}
                         onPress={() => onConfirm(included)}
                     />
                     <AlertActionButton
-                        text="Cancel"
+                        text="Cancelar"
                         variant="secondary"
                         onPress={onCancel}
                     />
@@ -147,15 +147,15 @@ export function PluginFileInstallConfirmAlert({
 
     return (
         <PluginInstallConfirmAlert
-            title={`Install ${manifest.name}?`}
+            title={`Instalar ${manifest.name}?`}
             extraContent={
                 replaces != null && (
                     <Text
                         variant="text-md/medium"
                         color="text-feedback-warning"
                     >
-                        This replaces the installed version {replaces}. The
-                        update applies after a reload.
+                        Isso substitui a versão instalada {replaces}. A
+                        atualização será aplicada ao recarregar.
                     </Text>
                 )
             }

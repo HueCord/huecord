@@ -1,7 +1,7 @@
 {
   "id": "huecord.settings.plugins",
-  "name": "Plugin Settings",
-  "description": "Plugin management UI for HueCord.",
+  "name": "Configurações de plugins",
+  "description": "Interface de gerenciamento de plugins do HueCord.",
   "author": {
     "name": "HueCord"
   },

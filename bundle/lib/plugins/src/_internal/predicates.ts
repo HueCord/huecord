@@ -64,19 +64,21 @@ export function isPluginAttached(plugin: AnyPlugin): boolean {
 
 export function requirePluginStartableState(plugin: AnyPlugin) {
     if (!isPluginAttached(plugin))
-        throw new Error(`Plugin "${plugin.manifest.id}" has no implementation`)
+        throw new Error(
+            `O plugin "${plugin.manifest.id}" não tem implementação`,
+        )
 
     if (!isPluginEnabled(plugin))
-        throw new Error(`Plugin "${plugin.manifest.id}" is not enabled`)
+        throw new Error(`O plugin "${plugin.manifest.id}" não está ativado`)
 
     if (isPluginPendingReload(plugin))
         throw new Error(
-            `Plugin "${plugin.manifest.id}" requires a reload before it can be started again`,
+            `O plugin "${plugin.manifest.id}" precisa recarregar antes de ser iniciado de novo`,
         )
 
     if (isPluginFailed(plugin))
         throw new Error(
-            `Plugin "${plugin.manifest.id}" failed to load this session (reload to retry)`,
+            `Não foi possível carregar o plugin "${plugin.manifest.id}" nesta sessão (recarregue para tentar de novo)`,
         )
 }
 

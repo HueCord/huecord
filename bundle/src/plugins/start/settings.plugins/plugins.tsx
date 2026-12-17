@@ -141,7 +141,7 @@ pEmitter.on('install', result => {
 
     if (result.pending) {
         showInstallToast(
-            `Updated ${pList.get(result.id)?.manifest.name || result.id} ${result.version}, reload to apply`,
+            `${pList.get(result.id)?.manifest.name || result.id} ${result.version} atualizado. Recarregue para aplicar`,
             result.id,
         )
         return
@@ -149,8 +149,8 @@ pEmitter.on('install', result => {
 
     showInstallToast(
         result.updated
-            ? `Updated ${result.manifest.name}`
-            : `Installed ${result.manifest.name}`,
+            ? `${result.manifest.name} atualizado`
+            : `${result.manifest.name} instalado`,
         result.manifest.id,
     )
 })

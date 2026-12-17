@@ -10,7 +10,7 @@ const LoaderVersionSetting: SettingsItem = CopyableSetting(
     {
         parent: Setting.HueCord,
         IconComponent: () => <TableRowAssetIcon name="SendMessageIcon" />,
-        useTitle: () => 'Loader',
+        useTitle: () => 'Carregador',
         usePredicate: () => Boolean(bridgeInfo),
     },
     () => `${bridgeInfo!.name} (${bridgeInfo!.version})`,

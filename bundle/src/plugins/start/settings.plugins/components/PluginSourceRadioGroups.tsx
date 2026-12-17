@@ -23,7 +23,7 @@ function describeVersion(
     const broken = constraints.candidates[version]?.breaks
     if (!broken) return constraints.reason
     if (broken.length)
-        return `Breaks ${broken.map(constraints.nameOf).join(', ')}`
+        return `Quebra ${broken.map(constraints.nameOf).join(', ')}`
     return fallback
 }
 
@@ -31,7 +31,7 @@ const isUnavailable = (version: string, constraints?: VersionConstraints) =>
     Boolean(constraints && !(version in constraints.candidates))
 
 export function RepositoryRadioGroup({
-    title = 'Repository',
+    title = 'Repositório',
     repos,
     value,
     onChange,
@@ -87,11 +87,11 @@ export function ChannelRadioGroup({
 }) {
     return (
         <TableRadioGroup
-            title={compatible ? 'Newest compatible' : 'Follow a channel'}
+            title={compatible ? 'Mais nova compatível' : 'Seguir um canal'}
             description={
                 compatible
-                    ? 'Installs the newest version of the channel that works with your setup. Updates install automatically as the channel moves.'
-                    : 'Installs exactly what the channel points to. Updates install automatically as the channel moves.'
+                    ? 'Instala a versão mais nova do canal que funciona com a sua configuração. As atualizações são instaladas automaticamente conforme o canal avança.'
+                    : 'Instala exatamente a versão para a qual o canal aponta. As atualizações são instaladas automaticamente conforme o canal avança.'
             }
             value={value}
             onChange={(channel: string | null) => {
@@ -104,7 +104,7 @@ export function ChannelRadioGroup({
                     label={channel}
                     subLabel={describeVersion(
                         version,
-                        compatible ? `Up to v${version}` : `v${version}`,
+                        compatible ? `Até v${version}` : `v${version}`,
                         constraints,
                     )}
                     value={channel}
@@ -130,8 +130,8 @@ export function VersionRadioGroup({
 }) {
     return (
         <TableRadioGroup
-            title="Stay on a version"
-            description="Pauses updates for this plugin."
+            title="Ficar em uma versão"
+            description="Pausa as atualizações deste plugin."
             value={value}
             onChange={(version: string | null) => {
                 if (version && version !== value) onChange(version)

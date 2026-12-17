@@ -150,22 +150,22 @@ export function showPluginHasDependentsAlert(
     AlertActionCreators.openAlert(
         'plugin-has-dependents',
         <PluginDependentsChoiceAlert
-            title="Plugin currently in use"
+            title="Plugin em uso"
             content={
                 <Text color="text-default">
-                    Other plugins are currently using{' '}
+                    Outros plugins estão usando{' '}
                     <Text variant="text-md/semibold" color="text-default">
                         {plugin.manifest.name}
                     </Text>
                     .{'\n'}
                     {required.length > 0 &&
-                        'Plugins that need it will be disabled. '}
+                        'Os plugins que precisam dele serão desativados. '}
                     {optional.length > 0 &&
-                        'Select which plugins to keep running. They will restart without this plugin.'}
+                        'Escolha quais plugins devem continuar rodando. Eles serão reiniciados sem este plugin.'}
                 </Text>
             }
-            confirmText="Continue"
-            toggleLabel="Keep running"
+            confirmText="Continuar"
+            toggleLabel="Continuar rodando"
             locked={required}
             selectable={optional}
             action={action}
@@ -181,20 +181,20 @@ export function showPluginUnusedDependenciesAlert(
     AlertActionCreators.openAlert(
         'plugin-unused-dependencies',
         <PluginDependentsChoiceAlert
-            title="Disable unused plugins?"
+            title="Desativar plugins sem uso?"
             content={
                 <Text color="text-default">
-                    These plugins were enabled for{' '}
+                    Estes plugins foram ativados para{' '}
                     <Text variant="text-md/semibold" color="text-default">
                         {plugin.manifest.name}
                     </Text>
-                    , and no other plugin uses them now. Select which plugins to
-                    disable.
+                    , e nenhum outro plugin os usa agora. Escolha quais plugins
+                    desativar.
                 </Text>
             }
-            confirmText="Disable"
-            cancelText="Keep all"
-            toggleLabel="Disable"
+            confirmText="Desativar"
+            cancelText="Manter todos"
+            toggleLabel="Desativar"
             locked={[]}
             selectable={dependencies}
             action={action}
@@ -210,21 +210,21 @@ export function showPluginRelinkAlert(
     AlertActionCreators.openAlert(
         'plugin-relink-dependents',
         <PluginDependentsChoiceAlert
-            title="Restart plugins for features?"
+            title="Reiniciar plugins para ganhar recursos?"
             content={
                 <Text color="text-default">
-                    These plugins started while{' '}
+                    Estes plugins foram iniciados enquanto{' '}
                     <Text variant="text-md/semibold" color="text-default">
                         {plugin.manifest.name}
                     </Text>{' '}
-                    was unavailable. You may receive new features if you restart
-                    them now.
+                    estava indisponível. Você pode ganhar novos recursos se
+                    reiniciá-los agora.
                 </Text>
             }
-            confirmText="Restart"
-            cancelText="No thanks"
+            confirmText="Reiniciar"
+            cancelText="Não, obrigado"
             confirmVariant="primary"
-            toggleLabel="Restart"
+            toggleLabel="Reiniciar"
             locked={[]}
             selectable={dependents}
             action={action}

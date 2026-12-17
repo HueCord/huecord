@@ -93,10 +93,10 @@ export default function PluginRefPickerActionSheet({
         return [
             {
                 id: 'channels',
-                label: 'Channels',
+                label: 'Canais',
                 count: channels.length,
                 page: (
-                    <RefPage empty="No channels in this repository.">
+                    <RefPage empty="Nenhum canal neste repositório.">
                         {channels.length > 0 && (
                             <Stack spacing={16}>
                                 {[true, false].map(compatible => (
@@ -127,10 +127,10 @@ export default function PluginRefPickerActionSheet({
             },
             {
                 id: 'versions',
-                label: 'Versions',
+                label: 'Versões',
                 count: versions.length,
                 page: (
-                    <RefPage empty="No versions in this repository.">
+                    <RefPage empty="Nenhuma versão neste repositório.">
                         {versions.length > 0 && (
                             <VersionRadioGroup
                                 listing={listing}
@@ -162,7 +162,7 @@ export default function PluginRefPickerActionSheet({
             scrollable
             header={
                 <SheetHeader
-                    title="Select a channel or version"
+                    title="Escolha um canal ou uma versão"
                     action={
                         <RefreshButton
                             loading={loading}
@@ -181,7 +181,7 @@ export default function PluginRefPickerActionSheet({
                 </View>
             ) : (
                 listing === null && (
-                    <RefPage empty="This repository no longer serves this plugin." />
+                    <RefPage empty="Este repositório não oferece mais este plugin." />
                 )
             )}
         </BottomSheet>

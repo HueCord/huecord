@@ -32,7 +32,7 @@ export default function HueCordSettingScreen() {
                                     ],
                                 },
                                 {
-                                    label: 'Versions',
+                                    label: 'Versões',
                                     settings: [
                                         Setting.ReactVersion,
                                         Setting.ReactNativeVersion,
@@ -40,14 +40,14 @@ export default function HueCordSettingScreen() {
                                     ],
                                 },
                                 {
-                                    label: 'Actions',
+                                    label: 'Ações',
                                     settings: [
                                         Setting.Reload,
                                         Setting.HueCordEnterRecoveryMode,
                                     ],
                                 },
                                 {
-                                    label: 'Developer',
+                                    label: 'Desenvolvedor',
                                     settings: [Setting.HueCordDeveloperMode],
                                 },
                             ],
@@ -97,11 +97,11 @@ function DonateCard() {
                                 variant="heading-lg/semibold"
                                 color="text-strong"
                             >
-                                Support HueCord
+                                Apoie o HueCord
                             </Text>
                             <Text variant="text-md/medium">
-                                You can support the development of HueCord by
-                                donating or contributing!
+                                Você pode apoiar o desenvolvimento do HueCord
+                                fazendo uma doação ou contribuindo!
                             </Text>
                         </Stack>
                         <Stack spacing={12} direction="horizontal">
@@ -109,7 +109,7 @@ function DonateCard() {
                                 <Button
                                     size="sm"
                                     icon={getAssetIdByName('HeartIcon')}
-                                    text="Donate"
+                                    text="Doar"
                                     variant="expressive"
                                     onPress={() => {
                                         Linking.openURL(__BUILD_DONATE_URL__)
@@ -119,7 +119,7 @@ function DonateCard() {
                             <Button
                                 size="sm"
                                 icon={getAssetIdByName('HandRequestSpeakIcon')}
-                                text="Contribute"
+                                text="Contribuir"
                                 variant="primary-overlay"
                                 onPress={() => {
                                     Linking.openURL(

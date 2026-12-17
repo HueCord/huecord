@@ -15,8 +15,8 @@ const {
 } = Design
 
 export const BrowseSortLabels = {
-    name: 'Name (A-Z)',
-    size: 'Size (smallest first)',
+    name: 'Nome (A-Z)',
+    size: 'Tamanho (menores primeiro)',
 } as const
 
 export type BrowseSortKey = keyof typeof BrowseSortLabels
@@ -50,8 +50,8 @@ export default function BrowseFilterAndSortActionSheet({
 
     return (
         <ActionSheet>
-            <BottomSheetTitleHeader title="Filter & Sort" />
-            <TableRowGroup hasIcons title="Filter by Repositories">
+            <BottomSheetTitleHeader title="Filtrar e ordenar" />
+            <TableRowGroup hasIcons title="Filtrar por repositórios">
                 {repos.map(repo => {
                     const isChecked = checked_.includes(repo.url)
 
@@ -75,7 +75,7 @@ export default function BrowseFilterAndSortActionSheet({
                 })}
             </TableRowGroup>
             <TableRadioGroup
-                title="Sort by"
+                title="Ordenar por"
                 defaultValue={sort}
                 onChange={v => setSort(v as BrowseSortKey)}
             >
@@ -94,7 +94,7 @@ export default function BrowseFilterAndSortActionSheet({
             </TableRadioGroup>
             <TableRowGroup>
                 <TableSwitchRow
-                    label="Reverse results"
+                    label="Inverter resultados"
                     value={reverse_}
                     onValueChange={v => {
                         setReverse(v)

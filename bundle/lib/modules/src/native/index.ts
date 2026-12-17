@@ -55,9 +55,9 @@ export async function callNativeMethod<N extends MethodName>(
             if ('result' in result) return result.result as MethodResult<N>
         }
 
-        throw 'The module did not return a valid result. The native hook must have failed.'
+        throw 'O módulo não retornou um resultado válido. O hook nativo deve ter falhado.'
     } catch (error) {
-        throw new Error(`Call failed: ${error}`)
+        throw new Error(`A chamada falhou: ${error}`)
     }
 }
 
@@ -71,9 +71,9 @@ export function callNativeMethodSync<N extends MethodName>(
         if ('error' in result) throw result.error
         if ('result' in result) return result.result as MethodResult<N>
 
-        throw 'The module did not return a valid result. The native hook must have failed.'
+        throw 'O módulo não retornou um resultado válido. O hook nativo deve ter falhado.'
     } catch (error) {
-        throw new Error(`Call failed: ${error}`)
+        throw new Error(`A chamada falhou: ${error}`)
     }
 }
 

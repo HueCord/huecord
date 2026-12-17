@@ -6,7 +6,7 @@ import type { SettingsItem } from '@huecord/discord/modules/settings'
 const HueCordSourceRepositorySetting: SettingsItem = {
     parent: Setting.HueCord,
     IconComponent: () => <TableRowAssetIcon name="PaperIcon" />,
-    useTitle: () => 'Source Code',
+    useTitle: () => 'Código-fonte',
     useDescription: () => __BUILD_SOURCE_REPOSITORY_URL__,
     onPress: () => {
         Linking.openURL(__BUILD_SOURCE_REPOSITORY_URL__)

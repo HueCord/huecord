@@ -6,7 +6,7 @@ import type { SettingsItem } from '@huecord/discord/modules/settings'
 const HueCordDiscordSetting: SettingsItem = {
     parent: Setting.HueCord,
     IconComponent: () => <TableRowAssetIcon name="Discord" />,
-    useTitle: () => 'Discord Server',
+    useTitle: () => 'Servidor do Discord',
     useDescription: () => __BUILD_DISCORD_SERVER_URL__ ?? '',
     onPress: () => {
         if (__BUILD_DISCORD_SERVER_URL__)

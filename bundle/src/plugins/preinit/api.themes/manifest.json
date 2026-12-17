@@ -1,7 +1,7 @@
 {
   "id": "huecord.api.themes",
-  "name": "Themes API",
-  "description": "This feature requires an update to be installed.",
+  "name": "API de temas",
+  "description": "Este recurso precisa que uma atualização seja instalada.",
   "author": {
     "name": "HueCord"
   },

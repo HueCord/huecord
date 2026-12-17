@@ -1,7 +1,7 @@
 {
   "id": "huecord.staff-settings",
-  "name": "Staff Settings",
-  "description": "Allows accessing Discord's Staff Settings.",
+  "name": "Configurações de staff",
+  "description": "Permite acessar as configurações de staff do Discord.",
   "author": {
     "name": "HueCord"
   },

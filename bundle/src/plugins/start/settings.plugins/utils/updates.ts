@@ -91,31 +91,31 @@ export const nameOf = (id: string) => pList.get(id)?.manifest.name ?? id
 export function describeIssue(issue: ResolveIssue): string {
     switch (issue.type) {
         case 'breaks':
-            return `Breaks ${nameOf(issue.dependent)}, which needs ${nameOf(issue.id)} ${issue.range}.${issue.fixedBy ? ' Select its update to fix this.' : ''}`
+            return `Quebra ${nameOf(issue.dependent)}, que precisa de ${nameOf(issue.id)} ${issue.range}.${issue.fixedBy ? ' Selecione a atualização dele para resolver isso.' : ''}`
         case 'conflict':
-            return `${nameOf(issue.dependent)} v${issue.dependentVersion} needs ${nameOf(issue.id)} ${issue.range}, but gets v${issue.version}.`
+            return `${nameOf(issue.dependent)} v${issue.dependentVersion} precisa de ${nameOf(issue.id)} ${issue.range}, mas recebe a v${issue.version}.`
         case 'unresolved': {
             const name = nameOf(issue.id)
             const problem =
                 issue.reason === 'held'
-                    ? `${name} is paused at v${issue.installed}, but ${issue.range} is needed. Resume its updates first.`
+                    ? `${name} está pausado na v${issue.installed}, mas é preciso ${issue.range}. Retome as atualizações dele primeiro.`
                     : issue.reason === 'target'
                       ? `${issue.detail}`
-                      : `No version of ${name} matching ${issue.range} is available`
+                      : `Nenhuma versão de ${name} que atenda a ${issue.range} está disponível`
             return issue.optional
-                ? `Skips optional ${name}. ${problem}`
+                ? `Pula o opcional ${name}. ${problem}`
                 : problem
         }
         case 'unavailable':
             return issue.version
-                ? `Version ${issue.version} is not available`
-                : 'Not available from its repository'
+                ? `A versão ${issue.version} não está disponível`
+                : 'Não está disponível no repositório'
         case 'held':
-            return `Updates are paused at v${issue.version}. Turn on "Allow updates" to update.`
+            return `As atualizações estão pausadas na v${issue.version}. Ative "Permitir atualizações" para atualizar.`
         case 'downgrade':
-            return `Downgrades from v${issue.from} to v${issue.to}`
+            return `Volta da v${issue.from} para a v${issue.to}`
         case 'upToDate':
-            return 'Already up to date'
+            return 'Já está atualizado'
     }
 }
 
@@ -138,15 +138,15 @@ export function updateNotesOf(
 
     if (update.channelVersion)
         notes.push({
-            text: `v${update.channelVersion} on ${update.channel} can't be used with your setup, so this updates to v${update.available}.`,
+            text: `A v${update.channelVersion} do canal ${update.channel} não pode ser usada com a sua configuração, então a atualização vai para a v${update.available}.`,
             warning: false,
         })
 
     for (const action of update.includes)
         notes.push({
             text: action.replaces
-                ? `Also updates ${nameOf(action.id)} to v${action.version}.`
-                : `Also installs ${nameOf(action.id)} v${action.version}.`,
+                ? `Também atualiza ${nameOf(action.id)} para a v${action.version}.`
+                : `Também instala ${nameOf(action.id)} v${action.version}.`,
             warning: false,
         })
 

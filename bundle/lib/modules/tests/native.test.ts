@@ -57,14 +57,14 @@ describe('callNativeMethodSync', () => {
     test('throws native errors', () => {
         reply = () => ({ error: 'nope' })
         expect(() => callNativeMethodSync('huecord.info', [])).toThrow(
-            'Call failed: nope',
+            'A chamada falhou: nope',
         )
     })
 
     test('throws when native returns neither', () => {
         reply = () => ({})
         expect(() => callNativeMethodSync('huecord.info', [])).toThrow(
-            'native hook must have failed',
+            'hook nativo deve ter falhado',
         )
     })
 })
@@ -78,7 +78,7 @@ describe('callNativeMethod', () => {
     test('rejects native errors', async () => {
         reply = () => ({ error: 'nope' })
         await expect(callNativeMethod('huecord.info', [])).rejects.toThrow(
-            'Call failed: nope',
+            'A chamada falhou: nope',
         )
     })
 })

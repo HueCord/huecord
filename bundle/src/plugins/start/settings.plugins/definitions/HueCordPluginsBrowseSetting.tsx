@@ -7,7 +7,7 @@ const HueCordPluginsBrowseSetting: SettingsItem = {
     parent: null,
     type: 'route',
     IconComponent: () => <TableRowAssetIcon name="PlusLargeIcon" />,
-    useTitle: () => 'Browse Plugins',
+    useTitle: () => 'Explorar plugins',
     screen: {
         route: RouteNames[Setting.HueCordPluginsBrowse],
         getComponent: () => HueCordPluginsBrowseSettingScreen.default,

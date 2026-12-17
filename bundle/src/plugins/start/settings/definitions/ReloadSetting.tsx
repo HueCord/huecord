@@ -6,7 +6,7 @@ import type { SettingsItem } from '@huecord/discord/modules/settings'
 const ReloadSetting: SettingsItem = {
     parent: Setting.HueCord,
     IconComponent: () => <TableRowAssetIcon name="RetryIcon" />,
-    useTitle: () => 'Reload App',
+    useTitle: () => 'Recarregar app',
     onPress: () => {
         reloadApp()
     },

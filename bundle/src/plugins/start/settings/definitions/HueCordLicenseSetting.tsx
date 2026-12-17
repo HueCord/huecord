@@ -10,7 +10,7 @@ import type { SettingsItem } from '@huecord/discord/modules/settings'
 const HueCordLicenseSetting: SettingsItem = {
     parent: Setting.HueCord,
     IconComponent: () => <TableRowAssetIcon name="FileIcon" />,
-    useTitle: () => 'License',
+    useTitle: () => 'Licença',
     onPress: () => {
         AlertActionCreators.openAlert('huecord-license', <LicenseAlert />)
     },
@@ -47,14 +47,14 @@ function LicenseAlert() {
                             'Failed to fetch fallback license:',
                             error,
                         )
-                        setLicense('Failed to load license.')
+                        setLicense('Não foi possível carregar a licença.')
                     })
             })
     }, [])
 
     return (
         <Design.AlertModal
-            title="License"
+            title="Licença"
             content={
                 <ScrollView
                     fadingEdgeLength={32}
@@ -66,12 +66,12 @@ function LicenseAlert() {
                         selectable
                         style={{ textAlign: 'left' }}
                     >
-                        {license ?? 'Fetching...'}
+                        {license ?? 'Carregando...'}
                     </Design.Text>
                 </ScrollView>
             }
             actions={
-                <Design.AlertActionButton text="Close" variant="secondary" />
+                <Design.AlertActionButton text="Fechar" variant="secondary" />
             }
         />
     )

@@ -1,7 +1,7 @@
 {
   "id": "huecord.message-fix",
   "name": "MessageFix",
-  "description": "Ensures every sent message has a nonce.",
+  "description": "Garante que toda mensagem enviada tenha um nonce.",
   "author": {
     "name": "HueCord"
   },

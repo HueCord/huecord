@@ -91,19 +91,19 @@ function UserRepoRow({
     const menuItems = [
         [
             {
-                label: 'Move up',
+                label: 'Mover para cima',
                 IconComponent: UpIconComponent,
                 action: () => onMove(repo, -1),
             },
             {
-                label: 'Move down',
+                label: 'Mover para baixo',
                 IconComponent: DownIconComponent,
                 action: () => onMove(repo, 1),
             },
         ],
         [
             {
-                label: 'Refresh',
+                label: 'Atualizar',
                 IconComponent: lookupGeneratedIconComponent('RefreshIcon')!,
                 action: () =>
                     refreshRepo(repo.url).catch(e => {
@@ -111,14 +111,14 @@ function UserRepoRow({
                     }),
             },
             {
-                label: 'Copy URL',
+                label: 'Copiar URL',
                 IconComponent: lookupGeneratedIconComponent('CopyIcon')!,
                 action: () => {
                     Clipboard.setString(repo.url)
                 },
             },
             {
-                label: 'Remove',
+                label: 'Remover',
                 IconComponent: TrashIconComponent,
                 variant: 'destructive' as const,
                 action: () =>
@@ -298,9 +298,9 @@ export default function HueCordPluginsAdvancedSettingScreen() {
         setError(null)
         try {
             if (!(await loadUpdates(true)))
-                setError('Failed to refresh some repositories...')
+                setError('Não foi possível atualizar alguns repositórios...')
         } catch {
-            setError('Failed to check for updates...')
+            setError('Não foi possível procurar atualizações...')
         } finally {
             refresh()
         }
@@ -309,11 +309,11 @@ export default function HueCordPluginsAdvancedSettingScreen() {
     const lastCheckedSubLabel =
         error ||
         (busy
-            ? 'Checking for updates...'
+            ? 'Procurando atualizações...'
             : updates !== null && !updates.length
-              ? 'All plugins up to date!'
+              ? 'Todos os plugins estão atualizados!'
               : settings?.lastUpdateCheck !== undefined &&
-                `Last checked: ${new Date(settings.lastUpdateCheck).toLocaleString()}`)
+                `Última verificação: ${new Date(settings.lastUpdateCheck).toLocaleString()}`)
 
     const pausedAmount = getPausedAmount()
 
@@ -324,7 +324,7 @@ export default function HueCordPluginsAdvancedSettingScreen() {
                     <Stack direction="horizontal" spacing={8}>
                         <View style={styles.grow}>
                             <TextInput
-                                label="Repository URL"
+                                label="URL do repositório"
                                 onChange={setUrl}
                                 placeholder="https://plugins.local/index.json"
                                 size="md"
@@ -335,10 +335,10 @@ export default function HueCordPluginsAdvancedSettingScreen() {
                     <Button
                         disabled={!url.trim()}
                         onPress={addRepo}
-                        text="Add repository"
+                        text="Adicionar repositório"
                         variant="primary"
                     />
-                    <TableRowGroup hasIcons title="Repositories">
+                    <TableRowGroup hasIcons title="Repositórios">
                         {repos.map(repo =>
                             repo.internal ? (
                                 <TableRow
@@ -360,24 +360,24 @@ export default function HueCordPluginsAdvancedSettingScreen() {
                         )}
                     </TableRowGroup>
                     <TableRowGroup
-                        title="Updates"
+                        title="Atualizações"
                         description={
                             pausedAmount
-                                ? `Updates are paused for ${pluralize(pausedAmount, 'plugin')}.`
+                                ? `As atualizações estão pausadas para ${pluralize(pausedAmount, 'plugin', 'plugins')}.`
                                 : undefined
                         }
                     >
                         <TableSwitchRow
-                            label="Update plugins automatically"
-                            subLabel="Check repositories and apply plugin updates after startup."
+                            label="Atualizar plugins automaticamente"
+                            subLabel="Verifica os repositórios e aplica as atualizações de plugins depois de iniciar."
                             onValueChange={autoUpdate => {
                                 api.jsonStorage.set({ autoUpdate })
                             }}
                             value={settings?.autoUpdate ?? true}
                         />
                         <TableSwitchRow
-                            label="Skip on metered networks"
-                            subLabel="Skip automatic updates on metered connections."
+                            label="Pular em redes limitadas"
+                            subLabel="Pula as atualizações automáticas em conexões limitadas."
                             disabled={!(settings?.autoUpdate ?? true)}
                             onValueChange={skipUpdatesOnExpensiveNetwork => {
                                 api.jsonStorage.set({
@@ -390,7 +390,7 @@ export default function HueCordPluginsAdvancedSettingScreen() {
                         />
                         <TableRow
                             icon={<TableRowAssetIcon name="RefreshIcon" />}
-                            label="Check for updates"
+                            label="Procurar atualizações"
                             subLabel={lastCheckedSubLabel}
                             disabled={busy || !userRepos.length}
                             onPress={checkForUpdates}
@@ -398,15 +398,19 @@ export default function HueCordPluginsAdvancedSettingScreen() {
                         {progress ? (
                             <TableRow
                                 icon={<TableRowAssetIcon name="<EMPTY>" />}
-                                label={`Downloading ${nameOf(progress.id)} ${progress.version}`}
-                                subLabel={`${formatBytes(progress.received)} / ${formatBytes(progress.total)} (${progress.index} of ${progress.count})`}
+                                label={`Baixando ${nameOf(progress.id)} ${progress.version}`}
+                                subLabel={`${formatBytes(progress.received)} / ${formatBytes(progress.total)} (${progress.index} de ${progress.count})`}
                             />
                         ) : null}
                         {updates?.length ? (
                             <TableRow
                                 icon={<TableRowAssetIcon name="DownloadIcon" />}
-                                label="View updates"
-                                subLabel={`${pluralize(updates.length, 'update')} available`}
+                                label="Ver atualizações"
+                                subLabel={pluralize(
+                                    updates.length,
+                                    'atualização disponível',
+                                    'atualizações disponíveis',
+                                )}
                                 arrow
                                 disabled={busy}
                                 onPress={() =>
@@ -419,11 +423,11 @@ export default function HueCordPluginsAdvancedSettingScreen() {
                             />
                         ) : null}
                     </TableRowGroup>
-                    <TableRowGroup hasIcons title="Advanced">
+                    <TableRowGroup hasIcons title="Avançado">
                         {Platform.OS !== 'ios' ? (
                             <TableRow
                                 icon={<TableRowAssetIcon name="DownloadIcon" />}
-                                label="Install from file"
+                                label="Instalar de um arquivo"
                                 onPress={() =>
                                     callPluginSystemMethod(
                                         'huecord.plugins.installFile',
@@ -441,7 +445,7 @@ export default function HueCordPluginsAdvancedSettingScreen() {
                         )}
                         <TableRow
                             icon={<TableRowAssetIcon name="GlobeEarthIcon" />}
-                            label="Restore default repository"
+                            label="Restaurar repositório padrão"
                             onPress={async () => {
                                 try {
                                     const restored =
@@ -450,7 +454,7 @@ export default function HueCordPluginsAdvancedSettingScreen() {
                                         ToastActionCreators.open(
                                             'HUECORD_DEFAULT_REPO_NO_ACTION',
                                             {
-                                                text: 'Nothing to restore',
+                                                text: 'Nada para restaurar',
                                                 icon: lookupGeneratedIconComponent(
                                                     'FileWarningIcon',
                                                 ),

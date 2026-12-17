@@ -14,7 +14,7 @@ export function RepositoryPickerRow({
     return (
         <TableRow
             icon={<TableRowAssetIcon name="GlobeEarthIcon" />}
-            label="Repository"
+            label="Repositório"
             subLabel={text}
             arrow={Boolean(onPress)}
             onPress={onPress}
@@ -35,13 +35,13 @@ export function RefPickerRow({
         pluginRef?.type === 'channel'
             ? pluginRef.compatible
                 ? pluginRef.channel
-                : `${pluginRef.channel} (exact)`
+                : `${pluginRef.channel} (exato)`
             : null
 
     return (
         <TableRow
             icon={<TableRowAssetIcon name="LocationIcon" />}
-            label={channel ? 'Channel' : 'Version'}
+            label={channel ? 'Canal' : 'Versão'}
             subLabel={channel ? `${channel} • ${version}` : version}
             arrow={Boolean(onPress)}
             onPress={onPress}

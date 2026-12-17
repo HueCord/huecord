@@ -36,22 +36,22 @@ export default function PluginUninstallConfirmationAlert({
         <AlertModal
             title={
                 updates
-                    ? `Uninstall updates for ${plugin.manifest.name}?`
-                    : `Uninstall ${plugin.manifest.name}?`
+                    ? `Desinstalar as atualizações de ${plugin.manifest.name}?`
+                    : `Desinstalar ${plugin.manifest.name}?`
             }
             content={
                 <Text color="text-default">
                     {updates ? (
                         <>
-                            The built-in version of{' '}
+                            A versão integrada de{' '}
                             <Text
                                 variant="text-md/semibold"
                                 color="text-default"
                             >
                                 {plugin.manifest.name}
                             </Text>{' '}
-                            will be restored. All of its data will be removed.
-                            This cannot be undone.
+                            será restaurada. Todos os dados dele serão
+                            removidos. Isso não pode ser desfeito.
                         </>
                     ) : (
                         <>
@@ -61,8 +61,8 @@ export default function PluginUninstallConfirmationAlert({
                             >
                                 {plugin.manifest.name}
                             </Text>{' '}
-                            and all of its data will be removed. This cannot be
-                            undone.
+                            e todos os dados dele serão removidos. Isso não pode
+                            ser desfeito.
                         </>
                     )}
                 </Text>
@@ -74,8 +74,8 @@ export default function PluginUninstallConfirmationAlert({
                             variant="text-md/semibold"
                             color="text-feedback-critical"
                         >
-                            This plugin is pending a reload. Uninstalling now
-                            may leave unintended side effects.
+                            Este plugin está esperando recarregar. Desinstalar
+                            agora pode causar efeitos colaterais indesejados.
                         </Text>
                     )}
                     {dependencies.length > 0 && (
@@ -84,8 +84,8 @@ export default function PluginUninstallConfirmationAlert({
                                 variant="text-md/semibold"
                                 color="text-feedback-warning"
                             >
-                                These plugins need {plugin.manifest.name}, so
-                                they will be disabled:
+                                Estes plugins precisam de {plugin.manifest.name}
+                                e serão desativados:
                             </Text>
                             <View
                                 ref={bodyRef}
@@ -105,10 +105,12 @@ export default function PluginUninstallConfirmationAlert({
                 <>
                     <AlertActionButton
                         onPress={action}
-                        text={updates ? 'Uninstall updates' : 'Uninstall'}
+                        text={
+                            updates ? 'Desinstalar atualizações' : 'Desinstalar'
+                        }
                         variant="destructive"
                     />
-                    <AlertActionButton text="Cancel" variant="secondary" />
+                    <AlertActionButton text="Cancelar" variant="secondary" />
                     {actionsEnd}
                 </>
             }

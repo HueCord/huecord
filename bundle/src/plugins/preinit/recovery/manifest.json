@@ -1,7 +1,7 @@
 {
   "id": "huecord.recovery",
-  "name": "Recovery",
-  "description": "Handles errors and provides troubleshooting options for HueCord.",
+  "name": "Recuperação",
+  "description": "Trata erros e oferece opções de solução de problemas para o HueCord.",
   "author": {
     "name": "HueCord"
   },

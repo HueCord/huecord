@@ -7,7 +7,7 @@ const HueCordPluginsAdvancedSetting: SettingsItem = {
     parent: null,
     type: 'route',
     IconComponent: () => <TableRowAssetIcon name="SettingsIcon" />,
-    useTitle: () => 'Advanced',
+    useTitle: () => 'Avançado',
     screen: {
         route: RouteNames[Setting.HueCordPluginsAdvanced],
         getComponent: () => HueCordPluginsAdvancedSettingScreen.default,

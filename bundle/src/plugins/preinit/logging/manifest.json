@@ -1,7 +1,7 @@
 {
   "id": "huecord.logging",
-  "name": "Logging",
-  "description": "Logs assisting HueCord developers.",
+  "name": "Registros",
+  "description": "Registros que ajudam os desenvolvedores do HueCord.",
   "author": {
     "name": "HueCord"
   },

@@ -165,7 +165,7 @@ export default function HueCordPluginsUpdatesSettingScreen() {
                 )
             else
                 ToastActionCreators.open('HUECORD_PLUGINS_UPDATED', {
-                    text: `Updated ${pluralize(pending.length, 'plugin')}. Reload to apply.`,
+                    text: `${pluralize(pending.length, 'plugin atualizado', 'plugins atualizados')}. Recarregue para aplicar.`,
                     icon: DownloadIconComponent,
                 })
         } catch (e) {
@@ -178,13 +178,13 @@ export default function HueCordPluginsUpdatesSettingScreen() {
     if (updates?.length === 0)
         return pendingUpdates ? (
             <EmptyState
-                title="Reload to update"
-                description={`${pluralize(pendingUpdates, 'plugin update')} will apply after reload.`}
+                title="Recarregue para atualizar"
+                description={`${pluralize(pendingUpdates, 'atualização de plugin será aplicada', 'atualizações de plugins serão aplicadas')} ao recarregar.`}
                 renderActions={buttonStyle => (
                     <Button
                         variant="primary"
                         size="lg"
-                        text="Reload"
+                        text="Recarregar"
                         grow
                         style={buttonStyle}
                         onPress={() => reloadApp()}
@@ -193,14 +193,14 @@ export default function HueCordPluginsUpdatesSettingScreen() {
             />
         ) : (
             <EmptyState
-                title="No updates"
-                description="Check back later as our developers push more exciting updates!"
+                title="Nenhuma atualização"
+                description="Volte mais tarde, nossos desenvolvedores estão sempre preparando novidades!"
                 renderActions={buttonStyle => (
                     <>
                         <Button
                             variant="primary"
                             size="lg"
-                            text="Refresh"
+                            text="Atualizar"
                             grow
                             loading={refreshing}
                             disabled={refreshing}
@@ -210,7 +210,7 @@ export default function HueCordPluginsUpdatesSettingScreen() {
                         <Button
                             variant="tertiary"
                             size="lg"
-                            text="Go back"
+                            text="Voltar"
                             grow
                             style={buttonStyle}
                             onPress={() => navigation.goBack()}
@@ -224,10 +224,10 @@ export default function HueCordPluginsUpdatesSettingScreen() {
         <Page spacing={16}>
             <Text variant="text-sm/medium" color="text-subtle">
                 {progress
-                    ? `Downloading ${nameOf(progress.id)} v${progress.version}: ${formatBytes(progress.received)} / ${formatBytes(progress.total)} (${progress.index} of ${progress.count})`
+                    ? `Baixando ${nameOf(progress.id)} v${progress.version}: ${formatBytes(progress.received)} / ${formatBytes(progress.total)} (${progress.index} de ${progress.count})`
                     : updates === null
-                      ? 'Checking for updates...'
-                      : `${selected.size} of ${pluralize(updates.length, 'update')} selected`}
+                      ? 'Procurando atualizações...'
+                      : `${selected.size} de ${pluralize(updates.length, 'atualização selecionada', 'atualizações selecionadas')}`}
             </Text>
             <PluginFlashList
                 plugins={cards}
@@ -239,7 +239,7 @@ export default function HueCordPluginsUpdatesSettingScreen() {
                     return {
                         actions: (
                             <Checkbox
-                                aria-label={`Update ${card.name}`}
+                                aria-label={`Atualizar ${card.name}`}
                                 checked={selected.has(update.id)}
                                 disabled={blocked || busy}
                                 onToggle={() => toggleUpdate(update.id)}
@@ -249,7 +249,7 @@ export default function HueCordPluginsUpdatesSettingScreen() {
                             blocked || busy
                                 ? undefined
                                 : () => toggleUpdate(update.id),
-                        accessibilityHint: 'Toggles updating this plugin',
+                        accessibilityHint: 'Alterna a atualização deste plugin',
                         footer: notes.length > 0 && (
                             <UpdateNotes notes={notes} />
                         ),
@@ -259,7 +259,7 @@ export default function HueCordPluginsUpdatesSettingScreen() {
             <FloatingActionButton
                 icon={DownloadIcon}
                 positionBottom={16 + bottom}
-                accessibilityLabel={`Update ${pluralize(selected.size, 'plugin')}`}
+                accessibilityLabel={`Atualizar ${pluralize(selected.size, 'plugin', 'plugins')}`}
                 disabled={busy || refreshing || !selected.size}
                 onPress={install}
             />

@@ -4,8 +4,8 @@ import type { ImageSourcePropType } from 'react-native'
 
 export const Badges = {
     huecord_team: {
-        label: 'HueCord Team',
-        description: 'This user is a HueCord team member.',
+        label: 'Equipe do HueCord',
+        description: 'Este usuário faz parte da equipe do HueCord.',
         icon: HueCordIcon,
         bnw: true,
         showDialog: true,

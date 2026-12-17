@@ -44,7 +44,11 @@ export function openUserProfile(userId: string) {
 
     if (showUserProfileActionSheet)
         showUserProfileActionSheet({ userId }, 'stack')
-    else showErrorToast('Could not open user profile', 'OPEN_PROFILE_ERROR')
+    else
+        showErrorToast(
+            'Não foi possível abrir o perfil do usuário',
+            'OPEN_PROFILE_ERROR',
+        )
 }
 
 export function openLink(href: string) {

@@ -49,7 +49,12 @@ import {
     pluginRefOf,
     retargetPluginRef,
 } from '../utils/repos'
-import { messageOf, useRepositoryText, versionTextOf } from '../utils/strings'
+import {
+    messageOf,
+    pluralize,
+    useRepositoryText,
+    versionTextOf,
+} from '../utils/strings'
 import {
     InstalledPluginSwitch,
     PluginAuthor,
@@ -174,14 +179,14 @@ function ErrorsSection({
             <TableRowGroup hasIcons>
                 <TableRow
                     variant="danger"
-                    label="Errors"
+                    label="Erros"
                     icon={
                         <TableRowAssetIcon
                             variant="danger"
                             name="CircleErrorIcon"
                         />
                     }
-                    subLabel={`${errors.length} errors. Tap to copy.`}
+                    subLabel={`${pluralize(errors.length, 'erro', 'erros')}. Toque para copiar.`}
                     onPress={() => {
                         Clipboard.setString(
                             errors
@@ -210,7 +215,7 @@ function AdvancedSection({
     const { id, name } = plugin.manifest
 
     return (
-        <TableRowGroup hasIcons title="Advanced">
+        <TableRowGroup hasIcons title="Avançado">
             <IdRow id={id} />
             <TableRow
                 icon={<TableRowAssetIcon name="CircleInformationIcon" />}
@@ -219,13 +224,13 @@ function AdvancedSection({
             />
             <TableRow
                 icon={<TableRowAssetIcon name="FlagIcon" />}
-                label="Flags"
+                label="Sinalizadores"
                 subLabel={bitFieldToString(PluginFlags, flags)}
             />
             {meta.iflags > 0 && (
                 <TableRow
                     icon={<TableRowAssetIcon name="FlagIcon" />}
-                    label="Internal Flags"
+                    label="Sinalizadores internos"
                     subLabel={bitFieldToString(
                         InternalPluginFlags,
                         meta.iflags,
@@ -235,15 +240,15 @@ function AdvancedSection({
             {dependencies.length > 0 && (
                 <TableRow
                     icon={<TableRowAssetIcon name="ListBulletsIcon" />}
-                    label="Dependencies"
-                    subLabel={`${name} depends on ${dependencies.length} other plugins`}
+                    label="Dependências"
+                    subLabel={`${name} depende de ${pluralize(dependencies.length, 'outro plugin', 'outros plugins')}`}
                     onPress={() => {
                         ActionSheetActionCreators.openLazy(
                             import('./PluginRelationsListActionSheet'),
                             `plugin-deps-${id}`,
                             {
-                                title: `Dependencies of ${name}`,
-                                unsatisfiedTitle: `Unsatisfied dependencies of ${name}`,
+                                title: `Dependências de ${name}`,
+                                unsatisfiedTitle: `Dependências não atendidas de ${name}`,
                                 unsatisfiedPlugins:
                                     getUnsatisfiedPluginDependencies(
                                         plugin,
@@ -259,14 +264,14 @@ function AdvancedSection({
             {dependents.length > 0 && (
                 <TableRow
                     icon={<TableRowAssetIcon name="ListBulletsIcon" />}
-                    label="Dependents"
-                    subLabel={`${dependents.length} other plugins depend on ${name}`}
+                    label="Dependentes"
+                    subLabel={`${pluralize(dependents.length, 'outro plugin depende', 'outros plugins dependem')} de ${name}`}
                     onPress={() => {
                         ActionSheetActionCreators.openLazy(
                             import('./PluginRelationsListActionSheet'),
                             `plugin-dependents-${id}`,
                             {
-                                title: `Dependents of ${name}`,
+                                title: `Dependentes de ${name}`,
                                 plugins: dependents,
                             },
                             'stack',
@@ -293,7 +298,7 @@ function UpdatesSection({
     usePluginFlags(plugin)
 
     return (
-        <TableRowGroup title="Updates">
+        <TableRowGroup title="Atualizações">
             {!isPluginInternal(meta) && (
                 <AllowUpdatesRow plugin={plugin} held={source?.held ?? false} />
             )}
@@ -355,15 +360,15 @@ function AllowUpdatesRow({
                     IconComponent={lookupGeneratedIconComponent('RefreshIcon')!}
                 />
             }
-            label="Allow updates"
+            label="Permitir atualizações"
             subLabel={
                 allowUpdates ? undefined : (
                     <Text
                         color="text-feedback-critical"
                         variant="text-xs/medium"
                     >
-                        Other plugins won't be able to update if they need a
-                        newer version of {plugin.manifest.name}
+                        Outros plugins não poderão ser atualizados se precisarem
+                        de uma versão mais nova de {plugin.manifest.name}
                     </Text>
                 )
             }
@@ -438,7 +443,7 @@ function PluginActions({
                         variant="secondary"
                         size="lg"
                         icon={SettingsIcon}
-                        label="Settings"
+                        label="Configurações"
                         disabled={!started}
                         onPress={() => {
                             openPluginSettings(plugin)
@@ -458,7 +463,7 @@ function PluginActions({
                         variant="secondary"
                         size="lg"
                         icon={running ? HandRequestSpeakIcon : PlayIcon}
-                        label={running ? 'Stop' : 'Start'}
+                        label={running ? 'Parar' : 'Iniciar'}
                         disabled={notActionable}
                         onPress={async () => {
                             try {
@@ -475,7 +480,7 @@ function PluginActions({
                 variant="secondary"
                 size="lg"
                 icon={FileWarningIcon}
-                label="Clear Data"
+                label="Limpar dados"
                 onPress={() => {
                     showPluginClearDataConfirmation(plugin, closeSheet)
                 }}
@@ -486,7 +491,9 @@ function PluginActions({
                     size="lg"
                     icon={TrashIcon}
                     label={
-                        hasPluginStub(meta) ? 'Uninstall updates' : 'Uninstall'
+                        hasPluginStub(meta)
+                            ? 'Desinstalar atualizações'
+                            : 'Desinstalar'
                     }
                     onPress={() => {
                         showPluginUninstallConfirmation(plugin, closeSheet)
@@ -501,7 +508,7 @@ const CopyIcon = lookupGeneratedIconComponent('CopyIcon')!
 
 export function showCopiedToClipboardToast() {
     ToastActionCreators.open('HUECORD_PLUGIN_SETTINGS_COPIED', {
-        text: 'Copied to clipboard',
+        text: 'Copiado para a área de transferência',
         icon: CopyIcon,
     })
 }

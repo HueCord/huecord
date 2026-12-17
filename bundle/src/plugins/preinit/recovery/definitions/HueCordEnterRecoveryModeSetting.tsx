@@ -11,11 +11,11 @@ const HueCordEnterRecoveryModeSetting: SettingsItem = {
     parent: Setting.HueCord,
     type: 'pressable',
     useIsDisabled: () => isDefaultsOnlyBoot,
-    useTitle: () => 'Enter Recovery Mode',
+    useTitle: () => 'Entrar no modo de recuperação',
     useDescription: () =>
         isDefaultsOnlyBoot
-            ? 'Currently in Recovery Mode. Reload to exit.'
-            : 'Run HueCord with default plugins only for one boot. Use if plugins are causing issues.',
+            ? 'Você está no modo de recuperação. Recarregue para sair.'
+            : 'Inicia o HueCord só com os plugins padrão uma vez. Use se algum plugin estiver causando problemas.',
     IconComponent: () => <TableRowAssetIcon name="ShieldIcon" />,
     onPress: () => {
         requestNextBootDefaultsOnly()

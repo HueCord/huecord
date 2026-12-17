@@ -21,7 +21,7 @@ function unwrap<T>(raw: unknown): T {
 
     throw new PluginSystemError({
         code: 'UNKNOWN',
-        message: `Malformed plugin system response: ${String(raw)}`,
+        message: `Resposta inválida do sistema de plugins: ${String(raw)}`,
     })
 }
 

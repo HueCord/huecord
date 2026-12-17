@@ -16,11 +16,11 @@ const HueCordDeveloperModeSetting: SettingsItem = {
     parent: Setting.HueCord,
     type: 'toggle',
     IconComponent: () => <TableRowAssetIcon name="WrenchIcon" />,
-    useTitle: () => 'Developer Mode',
+    useTitle: () => 'Modo de desenvolvedor',
     useDescription: () =>
         isDefaultsOnlyBoot
-            ? 'Unavailable in Recovery Mode. Reload to exit.'
-            : 'Exposes internal HueCord APIs for development purposes. Makes client mod detection easier. Use with caution.',
+            ? 'Indisponível no modo de recuperação. Recarregue para sair.'
+            : 'Expõe APIs internas do HueCord para desenvolvimento. Facilita a detecção do mod. Use com cuidado.',
     useIsDisabled: () => isDefaultsOnlyBoot,
     useValue: () => usePluginEnabledById(pluginHiddenApi),
     onValueChange: enabled => {
@@ -37,7 +37,7 @@ const HueCordDeveloperModeSetting: SettingsItem = {
 
 function showFailureToast(e: unknown) {
     ToastActionCreators.open('HUECORD_DEVELOPER_MODE_FAILED', {
-        text: `Failed to toggle Developer Mode: ${e instanceof Error ? e.message : String(e)}`,
+        text: `Não foi possível alternar o modo de desenvolvedor: ${e instanceof Error ? e.message : String(e)}`,
         variant: 'critical',
     })
 }

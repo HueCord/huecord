@@ -66,14 +66,14 @@ function freezeDetectionService() {
 
                 try {
                     let text =
-                        'App was unable to start. This is likely caused by a plugin.\n\n' +
-                        'You can launch Recovery Mode in the Recovery menu.'
+                        'O app não conseguiu iniciar. Provavelmente a causa é um plugin.\n\n' +
+                        'Você pode abrir o modo de recuperação no menu de recuperação.'
 
                     if (mErrorChain.length > 0) {
-                        text += `\n\nErroring modules chain: ${mErrorChain.map(([id]) => id).join(', ')}`
-                        text += `\n\nStacks:\n\n${mErrorChain.map(([id, stack]) => `[${id}] ${getErrorStack(stack)}`).join('\n\n')}`
+                        text += `\n\nCadeia de módulos com erro: ${mErrorChain.map(([id]) => id).join(', ')}`
+                        text += `\n\nPilhas:\n\n${mErrorChain.map(([id, stack]) => `[${id}] ${getErrorStack(stack)}`).join('\n\n')}`
                     } else {
-                        text += '\n\nNo erroring modules were detected.'
+                        text += '\n\nNenhum módulo com erro foi detectado.'
                     }
 
                     callNativeMethod('huecord.alertError', [text, FullVersion])

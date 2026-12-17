@@ -71,47 +71,49 @@ export function PluginsPage(props: Partial<PluginsPageProps>) {
 const SearchDebounceTime = 100
 
 const Filters: FilterAndSortActionSheetProps['filters'] = {
-    Enabled: {
+    Ativados: {
         icon: getAssetIdByName('CircleCheckIcon')!,
         filter: plugin => isPluginEnabledInActiveSlot(plugin),
     },
-    Disabled: {
+    Desativados: {
         icon: getAssetIdByName('CircleXIcon')!,
         filter: plugin => !isPluginEnabledInActiveSlot(plugin),
     },
-    'Has Errors': {
+    'Com erros': {
         icon: getAssetIdByName('CircleErrorIcon')!,
         filter: plugin => plugin.errors.length > 0,
     },
-    'Pending Reload': {
+    'Recarregamento pendente': {
         icon: getAssetIdByName('RetryIcon')!,
         filter: plugin => isPluginPendingReload(plugin),
     },
-    'Pending Update': {
+    'Atualização pendente': {
         icon: getAssetIdByName('RefreshIcon')!,
         filter: plugin => isPluginPendingUpdate(plugin),
     },
-    Configurable: {
+    Configuráveis: {
         icon: getAssetIdByName('SettingsIcon')!,
-        desc: 'Can be toggled or have settings that can be configured.',
+        desc: 'Podem ser ativados e desativados ou têm configurações ajustáveis.',
         filter: (plugin, meta) =>
             !isPluginEssential(meta) || plugin.SettingsComponent !== undefined,
     },
-    Internal: {
+    Internos: {
         icon: HueCordIcon,
-        desc: 'Included with HueCord.',
+        desc: 'Incluídos no HueCord.',
         filter: (_, meta) => isPluginInternal(meta),
     },
 } satisfies FilterAndSortActionSheetProps['filters']
-const DefaultFilters: FilterAndSortActionSheetProps['filter'] = ['Configurable']
+const DefaultFilters: FilterAndSortActionSheetProps['filter'] = [
+    'Configuráveis',
+]
 
-const DefaultSort: keyof typeof Sorts = 'Name'
+const DefaultSort: keyof typeof Sorts = 'Nome'
 const Sorts = {
-    Name: [
+    Nome: [
         getAssetIdByName('IdIcon')!,
         (a, b) => a.manifest.name.localeCompare(b.manifest.name),
     ],
-    'Enabled first': [
+    'Ativados primeiro': [
         getAssetIdByName('CircleCheckIcon')!,
         (a, b) =>
             isPluginEnabledInActiveSlot(a) === isPluginEnabledInActiveSlot(b)
@@ -151,7 +153,7 @@ function BrowseFloatingActionButton({
             disabled={disabled}
             positionBottom={16 + bottom}
             icon={PlusLargeIcon}
-            accessibilityLabel="Browse plugins"
+            accessibilityLabel="Explorar plugins"
             onPress={
                 onBrowse ??
                 (() =>
@@ -188,20 +190,21 @@ function RecoveryModeBanner() {
                         style={styles.icon}
                     />
                     <Text variant={RecoveryBannerTitleVariant}>
-                        Recovery Mode
+                        Modo de recuperação
                     </Text>
                 </Stack>
                 <Text variant="text-sm/medium">
-                    You are now running with default plugins. Additional plugins
-                    can't be started in Recovery Mode.{'\n\n'}
-                    Disable or uninstall plugins that might be causing issues,
-                    then reload the app to exit Recovery Mode.
+                    Você está usando só os plugins padrão. Outros plugins não
+                    podem ser iniciados no modo de recuperação.{'\n\n'}
+                    Desative ou desinstale os plugins que podem estar causando
+                    problemas e recarregue o app para sair do modo de
+                    recuperação.
                 </Text>
                 <Stack spacing={8}>
                     <Design.Button
                         icon={getAssetIdByName('RetryIcon')}
                         size="sm"
-                        text="Exit Recovery Mode"
+                        text="Sair do modo de recuperação"
                         onPress={() => {
                             reloadApp()
                         }}
@@ -231,8 +234,18 @@ function PendingReloadBanner() {
     if (!reloads && !updates) return null
 
     const parts: string[] = []
-    if (updates) parts.push(pluralize(updates, 'plugin update'))
-    if (reloads) parts.push(pluralize(reloads, 'plugin change'))
+    if (updates)
+        parts.push(
+            pluralize(
+                updates,
+                'atualização de plugin',
+                'atualizações de plugins',
+            ),
+        )
+    if (reloads)
+        parts.push(
+            pluralize(reloads, 'alteração de plugin', 'alterações de plugins'),
+        )
 
     return (
         <Card style={{ marginHorizontal: 6, marginVertical: 6, boxShadow: '' }}>
@@ -244,16 +257,20 @@ function PendingReloadBanner() {
                         style={styles.icon}
                     />
                     <Text variant={RecoveryBannerTitleVariant}>
-                        Reload to apply changes
+                        Recarregue para aplicar as alterações
                     </Text>
                 </Stack>
                 <Text variant="text-sm/medium">
-                    {parts.join(' and ')} will apply after a reload.
+                    {parts.join(' e ')}{' '}
+                    {updates + reloads === 1
+                        ? 'será aplicada'
+                        : 'serão aplicadas'}{' '}
+                    ao recarregar.
                 </Text>
                 <Design.Button
                     icon={RetryIcon.id}
                     size="sm"
-                    text="Reload now"
+                    text="Recarregar agora"
                     onPress={() => {
                         reloadApp()
                     }}

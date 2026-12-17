@@ -25,12 +25,13 @@ export const PluginTooltip = {
 export type PluginTooltip = (typeof PluginTooltip)[keyof typeof PluginTooltip]
 
 const Labels: Record<PluginTooltip, string> = {
-    [PluginTooltip.Start]: 'Plugin must be started first',
-    [PluginTooltip.Essential]: 'Plugin needed for HueCord to function properly',
+    [PluginTooltip.Start]: 'O plugin precisa ser iniciado primeiro',
+    [PluginTooltip.Essential]:
+        'Plugin necessário para o HueCord funcionar corretamente',
     [PluginTooltip.PendingUpdate]:
-        'Plugin has a pending update, reload to apply it',
+        'O plugin tem uma atualização pendente. Recarregue para aplicá-la',
     [PluginTooltip.ControlBlocked]:
-        'Plugin is pending a reload, or is currently being started/stopped',
+        'O plugin está esperando recarregar ou está sendo iniciado/parado',
 }
 
 interface PluginTooltipsContextValue {

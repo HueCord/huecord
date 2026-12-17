@@ -185,21 +185,21 @@ function PluginPlanConfirmAlert({
             <PluginInstallConfirmAlert
                 title={
                     roots.length === 1
-                        ? `Install ${roots[0]!.name}?`
-                        : `Install ${roots.length} plugins?`
+                        ? `Instalar ${roots[0]!.name}?`
+                        : `Instalar ${roots.length} plugins?`
                 }
                 content={
                     [
                         items.length > roots.length
                             ? hasOptional
-                                ? `${roots[0]!.name} requires extra plugins. Uncheck any optional ones you don't need.`
-                                : `${roots[0]!.name} requires extra plugins.`
+                                ? `${roots[0]!.name} precisa de plugins extras. Desmarque os opcionais de que você não precisa.`
+                                : `${roots[0]!.name} precisa de plugins extras.`
                             : undefined,
                         ...items
                             .filter(item => item.action.channelVersion)
                             .map(
                                 ({ name, action }) =>
-                                    `${name} v${action.channelVersion} doesn't work with your setup, so v${action.version} will be installed instead.`,
+                                    `${name} v${action.channelVersion} não funciona com a sua configuração, então a v${action.version} será instalada no lugar.`,
                             ),
                         note,
                     ]
@@ -254,8 +254,8 @@ function PlanTargetPage() {
     const candidates = action.candidates[action.repo] ?? {}
     const followsVersion = action.hold === true
 
-    const requirement = `Needs ${action.dependents
-        .map(d => `${d.range} for ${nameOf(d.id)}`)
+    const requirement = `Precisa de ${action.dependents
+        .map(d => `${d.range} para ${nameOf(d.id)}`)
         .join(', ')}`
 
     const constraints: VersionConstraints = {
@@ -273,8 +273,8 @@ function PlanTargetPage() {
 
     const tabItems = useMemo(
         () => [
-            { id: 'channels', label: 'Channels', count: channelCount },
-            { id: 'versions', label: 'Versions', count: versionCount },
+            { id: 'channels', label: 'Canais', count: channelCount },
+            { id: 'versions', label: 'Versões', count: versionCount },
         ],
         [channelCount, versionCount],
     )
@@ -316,7 +316,7 @@ function PlanTargetPage() {
                     size="sm"
                     variant="secondary"
                     icon={ArrowSmallLeftIcon}
-                    accessibilityLabel="Back to plugins"
+                    accessibilityLabel="Voltar para os plugins"
                     onPress={() => edit(null)}
                 />
                 <Text
@@ -324,7 +324,7 @@ function PlanTargetPage() {
                     lineClamp={1}
                     style={styles_.title}
                 >
-                    Source for {item.name}
+                    Origem de {item.name}
                 </Text>
             </Stack>
             <ScrollView nestedScrollEnabled style={styles_.scroll}>
@@ -336,7 +336,7 @@ function PlanTargetPage() {
                                 name: repoNames.get(url) ?? null,
                                 unavailable: Object.keys(ok).length
                                     ? undefined
-                                    : 'No compatible version',
+                                    : 'Nenhuma versão compatível',
                             }),
                         )}
                         value={action.repo}

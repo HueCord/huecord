@@ -10,7 +10,7 @@ export default function SearchInput(
     return (
         <Design.TextInput
             leadingIcon={MagnifyingGlassIcon}
-            placeholder="Search"
+            placeholder="Pesquisar"
             returnKeyType="search"
             size="md"
             {...props}

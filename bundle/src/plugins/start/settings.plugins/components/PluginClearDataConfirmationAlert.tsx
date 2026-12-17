@@ -12,24 +12,24 @@ export default function PluginClearDataConfirmationAlert({
 }) {
     return (
         <AlertModal
-            title="Clear plugin data?"
+            title="Limpar os dados do plugin?"
             content={
                 <Text color="text-default">
-                    All data, including files and settings for{' '}
+                    Todos os dados de{' '}
                     <Text variant="text-md/semibold" color="text-default">
                         {plugin.manifest.name}
-                    </Text>{' '}
-                    will be deleted
+                    </Text>
+                    , incluindo arquivos e configurações, serão excluídos
                 </Text>
             }
             actions={
                 <>
                     <AlertActionButton
                         onPress={action}
-                        text="Clear"
+                        text="Limpar"
                         variant="destructive"
                     />
-                    <AlertActionButton text="Cancel" variant="secondary" />
+                    <AlertActionButton text="Cancelar" variant="secondary" />
                 </>
             }
         />

@@ -27,7 +27,7 @@ interface PluginRowProps {
 }
 
 const formatDependencyRequirement = (dependency: PluginDependencyConstraint) =>
-    `(${dependency.version ?? '*'} ${dependency.optional ? 'optional' : 'required'})`
+    `(${dependency.version ?? '*'} ${dependency.optional ? 'opcional' : 'obrigatória'})`
 
 function PluginRow({
     plugin,
@@ -102,7 +102,7 @@ export default function PluginRelationsListActionSheet({
                                             />
                                         }
                                         label={plugin}
-                                        subLabel={`${plugin} (not installed) ${formatDependencyRequirement(dep)}`}
+                                        subLabel={`${plugin} (não instalado) ${formatDependencyRequirement(dep)}`}
                                         variant="danger"
                                         onPress={() =>
                                             Clipboard.setString(plugin)

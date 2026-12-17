@@ -14,15 +14,15 @@ export default function PluginMissingDependenciesAlert({
 }) {
     return (
         <AlertModal
-            title="Plugin has missing dependencies"
+            title="Faltam dependências do plugin"
             content={
                 <Text color="text-default">
-                    Plugin{' '}
+                    O plugin{' '}
                     <Text variant="text-md/semibold" color="text-default">
                         {plugin.manifest.name}
                     </Text>{' '}
-                    requires plugins that are not installed. Install them from
-                    your repositories to enable it.
+                    precisa de plugins que não estão instalados. Instale-os a
+                    partir dos seus repositórios para ativá-lo.
                 </Text>
             }
             extraContent={
@@ -31,7 +31,7 @@ export default function PluginMissingDependenciesAlert({
                         <TableRow
                             key={dep.id}
                             label={dep.id}
-                            subLabel={`Requires version ${dep.range}`}
+                            subLabel={`Requer a versão ${dep.range}`}
                         />
                     ))}
                 </TableRowGroup>
@@ -39,11 +39,11 @@ export default function PluginMissingDependenciesAlert({
             actions={
                 <>
                     <AlertActionButton
-                        text="Search for plugins"
+                        text="Pesquisar plugins"
                         variant="primary"
                         onPress={action}
                     />
-                    <AlertActionButton text="Cancel" variant="secondary" />
+                    <AlertActionButton text="Cancelar" variant="secondary" />
                 </>
             }
         />

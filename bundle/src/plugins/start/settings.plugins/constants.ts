@@ -6,8 +6,8 @@ export const Setting = {
 } as const
 
 export const RouteNames = {
-    [Setting.HueCordPlugins]: 'HueCord Plugins',
-    [Setting.HueCordPluginsAdvanced]: 'HueCord Plugins Advanced',
-    [Setting.HueCordPluginsBrowse]: 'Browse Plugins',
-    [Setting.HueCordPluginsUpdates]: 'Plugin Updates',
+    [Setting.HueCordPlugins]: 'Plugins do HueCord',
+    [Setting.HueCordPluginsAdvanced]: 'Plugins do HueCord: avançado',
+    [Setting.HueCordPluginsBrowse]: 'Explorar plugins',
+    [Setting.HueCordPluginsUpdates]: 'Atualizações de plugins',
 } as const

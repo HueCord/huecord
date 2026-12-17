@@ -1,7 +1,7 @@
 {
   "id": "huecord.api",
-  "name": "Plugin API",
-  "description": "Provides the HueCord plugin API.",
+  "name": "API de plugins",
+  "description": "Fornece a API de plugins do HueCord.",
   "author": {
     "name": "HueCord"
   },

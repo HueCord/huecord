@@ -64,17 +64,17 @@ export default function ErrorBoundaryScreen({
             style={errorBoundaryStyles.view}
         >
             <View style={additionalStyles.headerContainer}>
-                <Text variant="display-lg">Error!</Text>
+                <Text variant="display-lg">Erro!</Text>
                 <Text variant="text-md/normal">
-                    An error was thrown while rendering components. This could
-                    be caused by plugins, HueCord or Discord.
+                    Ocorreu um erro ao renderizar os componentes. A causa pode
+                    ser plugins, o HueCord ou o Discord.
                 </Text>
                 <Text variant="text-sm/semibold" color="text-muted">
                     {Client.Version} ({Client.Build}) • RN {getRNVersion()} •{' '}
                     {FullVersion}
                 </Text>
             </View>
-            <LabeledCard label="Error" rawContent={getErrorStack(error)}>
+            <LabeledCard label="Erro" rawContent={getErrorStack(error)}>
                 <Text variant="text-md/medium">{String(error)}</Text>
                 {error instanceof Error && error.stack && (
                     <ScrollView
@@ -108,7 +108,7 @@ export default function ErrorBoundaryScreen({
                 (error as RenderError).componentStack && (
                     <LabeledCard
                         scrollable
-                        label="Component Stack"
+                        label="Pilha de componentes"
                         style={styles.flex}
                         rawContent={(error as RenderError).componentStack!}
                     >
@@ -127,7 +127,7 @@ export default function ErrorBoundaryScreen({
             <Stack spacing={8} style={additionalStyles.actions}>
                 <Button
                     icon={getAssetIdByName('ShieldIcon')}
-                    text="Enter Recovery Mode"
+                    text="Entrar no modo de recuperação"
                     onPress={() => {
                         requestNextBootDefaultsOnly()
                         reloadApp()
@@ -138,14 +138,14 @@ export default function ErrorBoundaryScreen({
                         icon={getAssetIdByName('SendMessageIcon')}
                         style={styles.flex}
                         variant="secondary"
-                        text="Retry Render"
+                        text="Tentar renderizar de novo"
                         onPress={rerender}
                     />
                     <Button
                         icon={getAssetIdByName('RetryIcon')}
                         style={styles.flex}
                         variant="destructive"
-                        text="Reload"
+                        text="Recarregar"
                         onPress={reload}
                     />
                 </Stack>
@@ -178,7 +178,7 @@ export function LabeledCard(props: LabeledCardProps) {
                 {props.rawContent && (
                     <IconButton
                         icon={getAssetIdByName('CopyIcon')!}
-                        accessibilityHint="Copy"
+                        accessibilityHint="Copiar"
                         variant="secondary"
                         size="sm"
                         onPress={() => {
@@ -253,7 +253,7 @@ function parseStackTrace(stackTrace: string): StackFrame[] {
             })
         } else {
             frames.push({
-                at: 'UNABLE TO PARSE LINE',
+                at: 'NÃO FOI POSSÍVEL LER A LINHA',
                 file: line,
                 line: null,
                 column: null,

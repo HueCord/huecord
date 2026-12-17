@@ -119,35 +119,35 @@ export const PluginInfoStatusIcon = memo(function PluginInfoStatusIcon({
     const icons = [
         {
             key: 'reload',
-            text: 'This plugin requires a reload to apply changes.',
+            text: 'Este plugin precisa recarregar para aplicar as alterações.',
             condition: isPluginPendingReload(plugin),
             source: getAssetIdByName('RetryIcon')!,
             extraStyles: [],
         },
         {
             key: 'update',
-            text: 'This plugin requires a reload to apply an update.',
+            text: 'Este plugin precisa recarregar para aplicar uma atualização.',
             condition: isPluginPendingUpdate(plugin),
             source: getAssetIdByName('RefreshIcon')!,
             extraStyles: [],
         },
         {
             key: 'updatePaused',
-            text: 'Updates are paused for this plugin.',
+            text: 'As atualizações deste plugin estão pausadas.',
             condition: meta.source?.held === true,
             source: getAssetIdByName('PauseIcon')!,
             extraStyles: [styles_.iconWarning],
         },
         {
             key: 'error',
-            text: 'This plugin has an error.',
+            text: 'Este plugin tem um erro.',
             condition: isPluginErrored(plugin) || isPluginFailed(plugin),
             source: getAssetIdByName('CircleErrorIcon')!,
             extraStyles: [styles_.iconError],
         },
         {
             key: 'stopped',
-            text: 'This plugin is stopped.',
+            text: 'Este plugin está parado.',
             condition: isPluginEnabled(plugin) && isPluginStopped(plugin),
             source: getAssetIdByName('HandRequestSpeakIcon')!,
             extraStyles: [styles_.iconWarning],
@@ -232,7 +232,7 @@ export const PluginAuthor = memo(function PluginAuthor({
     return (
         <Pressable
             accessibilityRole="button"
-            accessibilityHint="Shows contacts of the author and contributors"
+            accessibilityHint="Mostra os contatos do autor e dos colaboradores"
             android_ripple={AuthorRipple}
             style={styles_.author}
             onPress={() =>
@@ -252,9 +252,9 @@ export const PluginAuthor = memo(function PluginAuthor({
                     ? contributorNames
                         ? `, ${contributorNames}` +
                           (contributorsLeft
-                              ? `, ${pluralize(contributorsLeft, 'contributor')}`
+                              ? `, ${pluralize(contributorsLeft, 'colaborador', 'colaboradores')}`
                               : '')
-                        : `, ${pluralize(count, 'contributor')}`
+                        : `, ${pluralize(count, 'colaborador', 'colaboradores')}`
                     : ''}
             </Text>
         </Pressable>
@@ -306,7 +306,7 @@ export const PluginInfo = memo(function PluginInfo({
                     (onPressVersion ? (
                         <Pill
                             label={version ? `${version} \u2022 ${size}` : size}
-                            accessibilityLabel={`Change version of ${name}`}
+                            accessibilityLabel={`Mudar a versão de ${name}`}
                             onPress={onPressVersion}
                         />
                     ) : (
@@ -328,7 +328,7 @@ export const PluginInfo = memo(function PluginInfo({
                         style={[styles_.byline, styles.grow]}
                     >
                         <Text color="text-subtle" variant="heading-md/medium">
-                            by{' '}
+                            por{' '}
                         </Text>
                         {author}
                         {version && !size ? (
@@ -354,7 +354,7 @@ export const PluginInfo = memo(function PluginInfo({
                             <Pill
                                 label={repository}
                                 icon={GlobeEarthIcon}
-                                accessibilityLabel={`Change repository of ${name}`}
+                                accessibilityLabel={`Mudar o repositório de ${name}`}
                                 onPress={onPressRepository}
                             />
                         </View>
@@ -427,7 +427,7 @@ export const InstalledPluginCard = memo(function InstalledPluginCard({
         <PluginCard
             info={info}
             extraInfo={<PluginInfoStatusIcon plugin={plugin} />}
-            accessibilityHint="Opens plugin options"
+            accessibilityHint="Abre as opções do plugin"
             onPress={() => {
                 showPluginOptionsActionSheet(plugin)
             }}
@@ -519,16 +519,16 @@ export const BrowsePluginCard = memo(function BrowsePluginCard({
     return (
         <PluginCard
             info={listing}
-            accessibilityHint="Opens install options"
+            accessibilityHint="Abre as opções de instalação"
             onPress={showSheet}
             actions={
                 <Button
                     size="sm"
-                    text="Install"
+                    text="Instalar"
                     icon={DownloadIcon}
                     loading={installing}
                     disabled={installing}
-                    accessibilityHint="Long press for install options"
+                    accessibilityHint="Pressione e segure para ver as opções de instalação"
                     onPress={() =>
                         install(entry.repoUrl, {
                             type: 'channel',

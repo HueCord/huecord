@@ -7,7 +7,7 @@ const HueCordPluginsUpdatesSetting: SettingsItem = {
     parent: null,
     type: 'route',
     IconComponent: () => <TableRowAssetIcon name="DownloadIcon" />,
-    useTitle: () => 'Plugin Updates',
+    useTitle: () => 'Atualizações de plugins',
     screen: {
         route: RouteNames[Setting.HueCordPluginsUpdates],
         getComponent: () => HueCordPluginsUpdatesSettingScreen.default,

@@ -11,10 +11,11 @@ export default function PluginsRequireReloadAlert({
 }) {
     return (
         <AlertModal
-            title="Reload Required"
+            title="É preciso recarregar"
             content={
                 <Text variant="text-md/medium" color="text-default">
-                    The following plugins require a reload to apply changes:
+                    Os seguintes plugins precisam recarregar para aplicar as
+                    alterações:
                     {'\n'}
                     {plugins.map((plugin, index) => (
                         <>
@@ -34,12 +35,12 @@ export default function PluginsRequireReloadAlert({
                 <>
                     <AlertActionButton
                         variant="destructive"
-                        text="Reload"
+                        text="Recarregar"
                         onPress={() => {
                             reloadApp()
                         }}
                     />
-                    <AlertActionButton variant="secondary" text="Not now" />
+                    <AlertActionButton variant="secondary" text="Agora não" />
                 </>
             }
         />

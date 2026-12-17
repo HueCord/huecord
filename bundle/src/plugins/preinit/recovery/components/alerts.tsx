@@ -8,15 +8,15 @@ export function RecoveryModal() {
 
     return (
         <Design.AlertModal
-            title="Recovery Mode"
+            title="Modo de recuperação"
             content={
-                "You are now running with default plugins. Additional plugins can't be started in Recovery Mode.\n\nDisable or uninstall plugins that might be causing issues, then reload the app to exit Recovery Mode."
+                'Você está usando só os plugins padrão. Outros plugins não podem ser iniciados no modo de recuperação.\n\nDesative ou desinstale os plugins que podem estar causando problemas e recarregue o app para sair do modo de recuperação.'
             }
             actions={
                 <>
                     <Design.AlertActionButton
                         variant="primary"
-                        text="View plugins"
+                        text="Ver plugins"
                         onPress={() => {
                             navigation.navigate('settings', {
                                 screen: RouteNames.HueCordPlugins,
@@ -25,7 +25,7 @@ export function RecoveryModal() {
                     />
                     <Design.AlertActionButton
                         variant="secondary"
-                        text="Got it"
+                        text="Entendi"
                     />
                 </>
             }
@@ -39,10 +39,10 @@ export function LoaderOutdatedModal() {
 
     return (
         <Design.AlertModal
-            title="Loader Outdated"
-            content={`Your loader is outdated. Update to the latest version to receive fixes and ensure compatibility with all plugins.\n\nYou're currently running ${info.name} v${info.version}`}
+            title="Carregador desatualizado"
+            content={`Seu carregador está desatualizado. Atualize para a versão mais recente para receber correções e garantir a compatibilidade com todos os plugins.\n\nVocê está usando ${info.name} v${info.version}`}
             actions={
-                <Design.AlertActionButton variant="primary" text="Got it" />
+                <Design.AlertActionButton variant="primary" text="Entendi" />
             }
         />
     )

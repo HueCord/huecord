@@ -9,8 +9,8 @@ import { noop } from '@huecord/utils/callback'
 import { useEffect, useState } from 'react'
 import type { AnyPlugin } from '@huecord/plugins/_'
 
-export const pluralize = (count: number, noun: string) =>
-    `${count} ${noun}${count === 1 ? '' : 's'}`
+export const pluralize = (count: number, singular: string, plural: string) =>
+    `${count} ${count === 1 ? singular : plural}`
 
 export const formatRepository = (url: string, name: string | null) =>
     name ? `${name} (${url})` : url
@@ -19,8 +19,8 @@ export function versionTextOf(plugin: AnyPlugin) {
     const running = formatVersion(plugin.manifest.version)
     const installed = getInternalPluginMeta(plugin).pendingVersion
     if (installed && installed !== running)
-        return `v${running} \u2192 v${installed} after reload`
-    return `v${running}${isPluginPendingUpdate(plugin) ? ' (update pending reload)' : ''}`
+        return `v${running} \u2192 v${installed} após recarregar`
+    return `v${running}${isPluginPendingUpdate(plugin) ? ' (atualização pendente até recarregar)' : ''}`
 }
 
 export function useRepositoryText(repo: string | null, builtIn: boolean) {
@@ -35,7 +35,7 @@ export function useRepositoryText(repo: string | null, builtIn: boolean) {
     }, [repo])
 
     if (repo) return formatRepository(repo, name)
-    return builtIn ? 'Built-in' : 'Sideloaded'
+    return builtIn ? 'Integrado' : 'Instalado manualmente'
 }
 
 export function messageOf(e: unknown) {

@@ -17,7 +17,7 @@ export default function RefreshButton({
             size="sm"
             variant="secondary"
             icon={RetryIcon}
-            text="Refresh"
+            text="Atualizar"
             loading={loading}
             disabled={loading}
             onPress={onPress}

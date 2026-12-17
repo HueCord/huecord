@@ -103,7 +103,7 @@ export function InstalledPluginMasonryFlashList({
 function NoPlugins() {
     return (
         <Text variant="heading-md/medium" style={{ textAlign: 'center' }}>
-            No plugins found. Try changing your query or filters.
+            Nenhum plugin encontrado. Tente mudar a pesquisa ou os filtros.
         </Text>
     )
 }
@@ -162,7 +162,7 @@ export function BrowsePluginMasonryFlashList({
 }
 
 const NoBrowsePluginsText =
-    'No plugins available.\nYou probably reached the end of the list, somehow!'
+    'Nenhum plugin disponível.\nParece que você chegou ao fim da lista!'
 
 function NoBrowsePlugins({ text }: { text: string }) {
     return (

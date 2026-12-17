@@ -18,7 +18,7 @@ registerInternalPlugin(manifest, {
 
         const showToast = () =>
             ToastActionCreators.open('HUECORD_STAFF_SETTINGS_ACTION', {
-                text: 'Navigate out of Settings to apply changes',
+                text: 'Saia das configurações para aplicar as alterações',
                 icon: CircleInformationIcon,
             })
 

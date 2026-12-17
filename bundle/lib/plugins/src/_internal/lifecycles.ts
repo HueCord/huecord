@@ -146,13 +146,13 @@ function tryPreparePluginStart(plugin: AnyPlugin) {
 
 export async function disablePluginInActiveSlot(plugin: AnyPlugin) {
     if (!isPluginEnabledInActiveSlot(plugin))
-        throw new Error(`Plugin "${plugin.manifest.id}" is not enabled`)
+        throw new Error(`O plugin "${plugin.manifest.id}" não está ativado`)
 
     const meta = getInternalPluginMeta(plugin)
 
     if (isPluginEssential(meta))
         throw new Error(
-            `Plugin "${plugin.manifest.id}" is essential and cannot be disabled`,
+            `O plugin "${plugin.manifest.id}" é essencial e não pode ser desativado`,
         )
 
     await Promise.all(
@@ -179,7 +179,7 @@ export async function enablePluginInActiveSlot(
     requiredByUser: boolean,
 ) {
     if (isPluginEnabledInActiveSlot(plugin))
-        throw new Error(`Plugin "${plugin.manifest.id}" is already enabled`)
+        throw new Error(`O plugin "${plugin.manifest.id}" já está ativado`)
 
     await Promise.all(
         getPluginDependencies(plugin).map(dep => {
@@ -196,14 +196,14 @@ export async function enablePluginInActiveSlot(
 export async function runPluginLate(plugin: AnyPlugin) {
     if (isDefaultsOnlyBoot)
         throw new Error(
-            `Cannot start plugin "${plugin.manifest.id}" while running with default plugins. Reload to apply your changes.`,
+            `Não é possível iniciar o plugin "${plugin.manifest.id}" enquanto só os plugins padrão estão em uso. Recarregue para aplicar as alterações.`,
         )
 
     requirePluginStartableState(plugin)
 
     const meta = getInternalPluginMeta(plugin)
     if (meta.status & Status.Started)
-        throw new Error(`Plugin "${plugin.manifest.id}" is already started`)
+        throw new Error(`O plugin "${plugin.manifest.id}" já foi iniciado`)
 
     pListOrdered.length = 0
     pPending.add(plugin)
@@ -361,13 +361,13 @@ export async function stopPlugin(plugin: AnyPlugin, stopNative = true) {
     const meta = getInternalPluginMeta(plugin)
 
     if (isPluginStopped(plugin))
-        throw new Error(`Plugin "${id}" is not running`)
+        throw new Error(`O plugin "${id}" não está rodando`)
 
     if (isPluginEssential(meta))
-        throw new Error(`Plugin "${id}" is essential and cannot be stopped`)
+        throw new Error(`O plugin "${id}" é essencial e não pode ser parado`)
 
     if (meta.status & Status.Stopping)
-        throw new Error(`Plugin "${id}" is already stopping`)
+        throw new Error(`O plugin "${id}" já está sendo parado`)
 
     const { lifecycles } = plugin
     const { promises, handleError } = meta
@@ -377,7 +377,7 @@ export async function stopPlugin(plugin: AnyPlugin, stopNative = true) {
             !isPluginErrored(plugin) && Promise.all(promises),
             sleepReject(
                 MaxStopWaitTime,
-                'Plugin lifecycles timed out, force stopping',
+                'O plugin demorou demais para responder e foi parado à força',
             ),
         ]).catch(e => {
             addPluginFlags(plugin, PluginFlags.PendingReload)
@@ -394,7 +394,7 @@ export async function stopPlugin(plugin: AnyPlugin, stopNative = true) {
                 lifecycles.stop.apply(plugin, [plugin.api as PluginApi]),
                 sleepReject(
                     MaxStopWaitTime,
-                    'Plugin stop lifecycle timed out, force stopping',
+                    'O plugin demorou demais para parar e foi parado à força',
                 ),
             ])
     } catch (e) {

@@ -115,7 +115,7 @@ function autoUpdateService(settings: Storage) {
                 })
         } catch (e) {
             ToastActionCreators.open('HUECORD_PLUGIN_UPDATE_CHECK_FAILED', {
-                text: 'Failed to check for plugin updates',
+                text: 'Não foi possível procurar atualizações de plugins',
                 variant: 'critical',
             })
 

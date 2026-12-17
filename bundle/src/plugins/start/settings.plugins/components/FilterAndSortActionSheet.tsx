@@ -56,8 +56,8 @@ export default function FilterAndSortActionSheet({
 
     return (
         <ActionSheet>
-            <BottomSheetTitleHeader title="Filter & Sort" />
-            <TableRowGroup hasIcons title="Filter by">
+            <BottomSheetTitleHeader title="Filtrar e ordenar" />
+            <TableRowGroup hasIcons title="Filtrar por">
                 {Object.entries(filters).map(([label, { icon, desc }]) => {
                     const checked = filter_.includes(label)
 
@@ -83,8 +83,8 @@ export default function FilterAndSortActionSheet({
             </TableRowGroup>
             <TableRowGroup>
                 <TableSwitchRow
-                    label="Match all"
-                    subLabel="Plugins must match all selected filters to show up."
+                    label="Corresponder a todos"
+                    subLabel="Os plugins precisam corresponder a todos os filtros selecionados para aparecer."
                     value={matchAll_}
                     onValueChange={v => {
                         setMatchAll(v)
@@ -93,7 +93,7 @@ export default function FilterAndSortActionSheet({
                 />
             </TableRowGroup>
             <TableRadioGroup
-                title="Sort by"
+                title="Ordenar por"
                 defaultValue={sort_}
                 onChange={v => {
                     setSort(v)
@@ -111,7 +111,7 @@ export default function FilterAndSortActionSheet({
             </TableRadioGroup>
             <TableRowGroup>
                 <TableSwitchRow
-                    label="Reverse results"
+                    label="Inverter resultados"
                     value={reverse_}
                     onValueChange={v => {
                         setReverse(v)

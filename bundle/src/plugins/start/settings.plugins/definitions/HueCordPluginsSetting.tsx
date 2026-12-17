@@ -10,9 +10,13 @@ const HueCordPluginsSetting: SettingsItem = {
     type: 'route',
     IconComponent: () => <TableRowAssetIcon name="PuzzlePieceIcon" />,
     useTitle: () => 'Plugins',
-    useTrailing: () =>
-        `${useEnabledPluginCountInActiveSlot()} enabled` +
-        (isDefaultsOnlyBoot ? ' (recovery)' : ''),
+    useTrailing: () => {
+        const count = useEnabledPluginCountInActiveSlot()
+        return (
+            `${count} ${count === 1 ? 'ativado' : 'ativados'}` +
+            (isDefaultsOnlyBoot ? ' (recuperação)' : '')
+        )
+    },
     screen: {
         route: RouteNames[Setting.HueCordPlugins],
         getComponent: () => HueCordPluginsSettingScreen.default,

@@ -12,7 +12,7 @@ export default function PluginInstallFailedAlert({
 }) {
     return (
         <AlertModal
-            title="Plugin install failed"
+            title="Falha ao instalar o plugin"
             content={
                 <Text variant="text-md/medium" color="text-feedback-critical">
                     {error.message}
@@ -20,9 +20,9 @@ export default function PluginInstallFailedAlert({
             }
             actions={
                 <>
-                    <AlertActionButton text="Got it" />
+                    <AlertActionButton text="Entendi" />
                     <AlertActionButton
-                        text="Copy details"
+                        text="Copiar detalhes"
                         variant="secondary"
                         onPress={() => {
                             Clipboard.setString(

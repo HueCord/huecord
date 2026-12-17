@@ -14,7 +14,7 @@ export default function PluginDependentsChoiceAlert({
     title,
     content,
     confirmText,
-    cancelText = 'Cancel',
+    cancelText = 'Cancelar',
     confirmVariant = 'destructive',
     toggleLabel,
     locked,
@@ -79,7 +79,7 @@ export default function PluginDependentsChoiceAlert({
             onPress: isSelectable(id)
                 ? () => toggle(id, !selected.has(id))
                 : undefined,
-            accessibilityHint: `Toggles "${toggleLabel}"`,
+            accessibilityHint: `Alterna "${toggleLabel}"`,
         }),
         [isSelectable, selected, toggleLabel, toggle],
     )

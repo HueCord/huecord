@@ -1,7 +1,7 @@
 {
   "id": "huecord.settings",
-  "name": "Settings",
-  "description": "Settings UI for HueCord.",
+  "name": "Configurações",
+  "description": "Interface de configurações do HueCord.",
   "author": {
     "name": "HueCord"
   },

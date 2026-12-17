@@ -14,10 +14,10 @@ export default function PluginsFailedToStartAlert({
 
     return (
         <AlertModal
-            title="Plugins failed to start"
+            title="Não foi possível iniciar plugins"
             content={
                 <Text variant="text-md/medium" color="text-default">
-                    The following plugins encountered errors while starting:
+                    Os seguintes plugins tiveram erros ao iniciar:
                     {'\n'}
                     {plugins.map((plugin, index) => (
                         <>
@@ -37,10 +37,10 @@ export default function PluginsFailedToStartAlert({
                 <>
                     <AlertActionButton
                         variant="primary"
-                        text="View failed plugins"
+                        text="Ver plugins com falha"
                         onPress={() => {
                             const params = {
-                                filter: ['Has Errors'],
+                                filter: ['Com erros'],
                             }
 
                             if (
@@ -55,7 +55,7 @@ export default function PluginsFailedToStartAlert({
                                 })
                         }}
                     />
-                    <AlertActionButton variant="secondary" text="Got it" />
+                    <AlertActionButton variant="secondary" text="Entendi" />
                 </>
             }
         />

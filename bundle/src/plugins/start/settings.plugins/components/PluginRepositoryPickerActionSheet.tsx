@@ -91,7 +91,7 @@ export default function PluginRepositoryPickerActionSheet({
         <BottomSheet
             header={
                 <SheetHeader
-                    title="Select repository"
+                    title="Escolha um repositório"
                     action={
                         <RefreshButton
                             loading={loading}
@@ -104,7 +104,7 @@ export default function PluginRepositoryPickerActionSheet({
             <View style={[styles_.body, { paddingBottom: 16 + bottom }]}>
                 {offers?.length ? (
                     <RepositoryRadioGroup
-                        title={`Repositories serving ${name}`}
+                        title={`Repositórios que oferecem ${name}`}
                         repos={offers}
                         value={selected}
                         onChange={url => {
@@ -125,8 +125,8 @@ export default function PluginRepositoryPickerActionSheet({
                     offers && (
                         <TableRowGroup>
                             <TableRow
-                                label="No repositories serve this plugin"
-                                subLabel="Add a repository that serves it, or refresh to check again."
+                                label="Nenhum repositório oferece este plugin"
+                                subLabel="Adicione um repositório que o ofereça ou atualize para verificar de novo."
                             />
                         </TableRowGroup>
                     )

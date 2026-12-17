@@ -42,13 +42,11 @@ val pluginMethods by tweak {
     }
 
     pluginSystemAsyncMethod("huecord.plugins.stop") { args ->
-        pluginOperations.withLock {
-            val argv = args.asDelegate()
-            val pluginId by argv.string()
+        val argv = args.asDelegate()
+        val pluginId by argv.string()
 
-            stopNativePlugin(pluginId)
-            null
-        }
+        stopNativePlugin(pluginId)
+        null
     }
 
     pluginSystemAsyncMethod("huecord.plugins.restart") { args ->

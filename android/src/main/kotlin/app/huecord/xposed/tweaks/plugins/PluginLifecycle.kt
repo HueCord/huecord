@@ -182,7 +182,7 @@ internal suspend fun stopNativePlugin(pluginId: String) {
 context(host: HostScope)
 internal suspend fun restartPlugin(pluginId: String) {
     val factory = pluginRegistry.factories[pluginId] ?: return
-    if (!isPluginEnabled(pluginId, factory)) {
+    if (!isPluginEnabled(pluginId, factory) && !PluginStatesStore.boot.isPluginEnabled(pluginId)) {
         throw PluginSystemError(
             PluginErrorCodes.NOT_ALLOWED,
             "O plugin '$pluginId' foi desativado antes de terminar de iniciar",

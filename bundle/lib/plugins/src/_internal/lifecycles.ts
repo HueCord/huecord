@@ -30,6 +30,7 @@ import { callPluginSystemMethod } from './native'
 import {
     isPluginErrored,
     isPluginEssential,
+    isPluginFailed,
     isPluginStopped,
     requirePluginStartableState,
 } from './predicates'
@@ -68,7 +69,11 @@ export async function handlePluginError(
     if (!critical || isPluginEssential(meta)) return
 
     addPluginFlags(plugin, PluginFlags.Failed)
-    if (meta.status && !(meta.status & Status.Stopping))
+    if (!meta.status)
+        await callPluginSystemMethod('huecord.plugins.stop', [
+            plugin.manifest.id,
+        ]).catch(() => {})
+    else if (!(meta.status & Status.Stopping))
         await stopPlugin(plugin).catch(() => {})
 }
 
@@ -204,6 +209,14 @@ export async function enablePluginInActiveSlot(
     await writePluginEnabledState(plugin, true, requiredByUser)
 
     adoptPluginFlags(plugin, PluginFlags.Enabled)
+
+    const { flags } = getInternalPluginMeta(plugin)
+    if (flags & PluginFlags.Failed)
+        adoptSlotFlags(
+            BootSlot,
+            plugin.manifest.id,
+            flags & ~PluginFlags.Failed,
+        )
 }
 
 export async function runPluginLate(plugin: AnyPlugin) {
@@ -252,7 +265,10 @@ export async function preInitPlugin(plugin: AnyPlugin) {
             `Plugin preInit lifecycle for "${id}" is already running`,
         )
 
-    if (!tryPreparePluginPreInit(plugin)) return
+    if (!tryPreparePluginPreInit(plugin)) {
+        if (!isPluginFailed(plugin)) meta.preInitDeferred = true
+        return
+    }
 
     const { lifecycles } = plugin
     const { promises, handleError } = getInternalPluginMeta(plugin)
@@ -292,6 +308,12 @@ export async function initPlugin(plugin: AnyPlugin) {
 
     if (meta.status & (Status.Initing | Status.Inited))
         throw new Error(`Plugin init lifecycle for "${id}" is already running`)
+
+    if (meta.preInitDeferred) {
+        meta.preInitDeferred = false
+        await preInitPlugin(plugin)
+        if (isPluginFailed(plugin)) return
+    }
 
     if (!tryPreparePluginPreInit(plugin)) return
     tryPreparePluginInit(plugin)

@@ -190,6 +190,57 @@ describe('erros de plugin', () => {
     })
 })
 
+describe('depois de uma falha', () => {
+    test('desligar e ligar de novo tenta iniciar outra vez', async () => {
+        let attempts = 0
+        const plugin = makePlugin({
+            start() {
+                if (++attempts === 1) throw new Error('falha passageira')
+            },
+        })
+        await boot(plugin)
+        expect(lib.isPluginFailed(plugin)).toBe(true)
+
+        await lib.disablePluginInActiveSlot(plugin)
+        await lib.enablePluginInActiveSlot(plugin, true)
+        await lib.runPluginLate(plugin)
+
+        expect(attempts).toBe(2)
+        expect(lib.isPluginStarted(plugin)).toBe(true)
+    })
+
+    test('o preInit roda mesmo quando o script só carrega na etapa seguinte', async () => {
+        let attempts = 0
+        const preInit = vi.fn()
+        const plugin = makePlugin(() => {
+            if (++attempts === 1) throw new Error('cedo demais')
+            return { preInit, start() {} }
+        })
+
+        await boot(plugin)
+
+        expect(preInit).toHaveBeenCalledTimes(1)
+        expect(lib.isPluginStarted(plugin)).toBe(true)
+    })
+
+    test('se o script falha de vez, a parte nativa também para', async () => {
+        const plugin = makePlugin(() => {
+            throw new Error('quebrado')
+        })
+
+        await boot(plugin).catch(() => {})
+
+        expect(lib.isPluginFailed(plugin)).toBe(true)
+        expect(
+            calls.some(
+                c =>
+                    c.method === 'huecord.plugins.stop' &&
+                    c.args[0] === plugin.manifest.id,
+            ),
+        ).toBe(true)
+    })
+})
+
 describe('ligar e desligar rápido', () => {
     test('desligar enquanto inicia não deixa o plugin rodando', async () => {
         const started = vi.fn()

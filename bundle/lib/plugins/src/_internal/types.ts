@@ -46,6 +46,7 @@ export interface InternalPluginMeta {
     options: PluginOptions<any>
     optionsFactory?: PluginOptionsFactory<any>
     optionsRetried?: boolean
+    preInitDeferred?: boolean
     status: number
     readonly flags: number
     nativeErrors: readonly PluginSystemErrorPayload[]

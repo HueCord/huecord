@@ -11,7 +11,6 @@ import {
     isPluginFailed,
     isPluginPendingReload,
     isPluginStarted,
-    isPluginStopped,
     pEmitter,
     pList,
 } from '@huecord/plugins/_'
@@ -115,13 +114,17 @@ function showErrorAlertIfNeeded() {
     )
 }
 
+const alertedFailures = new Set<string>()
+
 pEmitter.on('stateUpdate', plugin => {
     if (isPluginPendingReload(plugin)) showPendingReloadAlertIfNeeded()
-})
 
-pEmitter.on('statusUpdate', plugin => {
-    if (isPluginStopped(plugin) && isPluginFailed(plugin))
+    const { id } = plugin.manifest
+    if (!isPluginFailed(plugin)) alertedFailures.delete(id)
+    else if (!alertedFailures.has(id)) {
+        alertedFailures.add(id)
         showErrorAlertIfNeeded()
+    }
 })
 
 const pluginInstallToastKeyFor = (id: string) => `HUECORD_PLUGIN_INSTALL:${id}`

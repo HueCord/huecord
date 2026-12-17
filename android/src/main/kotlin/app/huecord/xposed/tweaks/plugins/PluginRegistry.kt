@@ -42,9 +42,9 @@ internal class PluginRegistry {
 
     val discoveryFailures = mutableMapOf<String, DiscoveryFailure>()
 
-    val bootErrors = mutableMapOf<String, PluginError>()
+    val bootErrors: MutableMap<String, PluginError> = java.util.concurrent.ConcurrentHashMap()
 
-    val loaded = mutableMapOf<String, LoadedPlugin>()
+    val loaded: MutableMap<String, LoadedPlugin> = java.util.concurrent.ConcurrentHashMap()
 
     val pendingUpdates = mutableMapOf<String, Version>()
 

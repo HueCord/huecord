@@ -58,7 +58,11 @@ export async function handleEnablePlugin(plugin: AnyPlugin) {
             return
         }
 
-        await runPluginLate(plugin).catch(noop)
+        try {
+            await runPluginLate(plugin)
+        } catch (e) {
+            showErrorToast(messageOf(e), 'START_ERROR')
+        }
 
         const relinkable = getRelinkableDependents(plugin)
         if (relinkable.length)

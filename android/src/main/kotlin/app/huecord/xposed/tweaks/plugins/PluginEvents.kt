@@ -27,6 +27,8 @@ private const val PLUGIN_STOPPING = "huecord.plugins.stopping"
 
 private val JS_STOP_TIMEOUT = 10.seconds
 
+private val JS_STATE_TIMEOUT = 5.seconds
+
 context(host: HostScope)
 internal suspend fun letJSStopPluginFirst(pluginId: String): Boolean = host.bridge.isReady && runSuspendCatching {
     withTimeout(JS_STOP_TIMEOUT) { host.callJSMethod(PLUGIN_STOPPING, listOf(pluginId)) }
@@ -56,6 +58,8 @@ internal fun emitDependencyGraphUpdate() {
 
 context(host: HostScope)
 internal suspend fun sendStateToJS(slotId: String, pluginId: String, flags: Set<PluginFlags>) {
-    runSuspendCatching { host.callJSMethod(STATE_UPDATE, listOf(slotId, pluginId, flags.toJSPayload())) }
+    runSuspendCatching {
+        withTimeout(JS_STATE_TIMEOUT) { host.callJSMethod(STATE_UPDATE, listOf(slotId, pluginId, flags.toJSPayload())) }
+    }
         .onFailure { pluginLog.e("Failed to send state of $pluginId in slot '$slotId'", it) }
 }

@@ -1,0 +1,16 @@
+{
+  "id": "huecord.themes.defaults",
+  "name": "Temas padrão",
+  "description": "Baixa as cores e as fontes do HueCord na primeira vez que o app abre.",
+  "i18n": {
+    "en": {
+      "name": "Default themes",
+      "description": "Downloads HueCord's colors and fonts the first time the app opens."
+    }
+  },
+  "author": {
+    "name": "HueCord"
+  },
+  "icon": "PaintPaletteIcon",
+  "enabledByDefault": true
+}

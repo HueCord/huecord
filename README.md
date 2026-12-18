@@ -125,10 +125,3 @@ Gostou do HueCord? Entre no nosso [Discord](https://discord.gg/AutoQuest) ou [fa
 Licenciado sob a GPL-3.0, veja [LICENSE](LICENSE). A pasta [android/patches](android/patches) é licenciada sob a AGPL-3.0, veja a [licença](android/patches/LICENSE) e o [aviso](android/patches/NOTICE) dela.
 
 O HueCord é baseado em outros projetos de código aberto, veja [CREDITS.md](CREDITS.md).
-
-<div align="center">
-<br>
-<img src="assets/logo.svg" width="48" alt="HueCord">
-<br>
-<sub>Feito com 💜 no Brasil</sub>
-</div>

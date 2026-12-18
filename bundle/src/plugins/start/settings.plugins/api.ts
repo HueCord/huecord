@@ -10,6 +10,15 @@ export interface PluginSettingsApi {
     PluginsPage: FunctionComponent<PluginsPageProps>
     BrowsePage: FunctionComponent<BrowsePageProps>
     components: PluginSettingsComponents
+    listAvailable?(match: PluginMatch): Promise<AvailablePlugin[]>
+    installAndStart?(id: string): Promise<void>
+}
+
+export interface AvailablePlugin {
+    id: string
+    name: string
+    description: string
+    size?: number
 }
 
 export interface PluginSettingsComponents {

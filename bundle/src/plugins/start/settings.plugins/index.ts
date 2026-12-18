@@ -4,6 +4,8 @@ import { NetInfo } from '@huecord/externals/react-native-community'
 import { JsonStorageUpdateMode } from '@huecord/json-storage'
 import { pList, registerInternalPlugin } from '@huecord/plugins/_'
 import {
+    listRepoPlugins,
+    listRepos,
     refreshAllRepos,
     updateAllPlugins,
 } from '@huecord/plugins/_/repositories'
@@ -16,6 +18,8 @@ import { addDefaultRepoIfNeeded } from './repos'
 import defer * as BrowseScreen from './screens/HueCordPluginsBrowseSettingScreen'
 import defer * as PluginsScreen from './screens/HueCordPluginsSettingScreen'
 import { openPluginSettings } from './utils/alerts'
+import { availablePlugins } from './utils/available'
+import { installAndStartPlugins } from './utils/install'
 import { initKnownSettings } from './utils/knownSettings'
 import { initPreferences } from './utils/preferences'
 import { showPluginOptionsActionSheet } from './utils/sheets'
@@ -80,6 +84,22 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
                 PluginsPage,
                 BrowsePage,
                 components,
+                async listAvailable(match) {
+                    const repos = (await listRepos()).filter(
+                        repo => repo.enabled,
+                    )
+                    const listings = await Promise.all(
+                        repos.map(repo =>
+                            listRepoPlugins(repo.url).catch(() => []),
+                        ),
+                    )
+                    return availablePlugins(
+                        listings,
+                        id => pList.has(id),
+                        match,
+                    )
+                },
+                installAndStart: id => installAndStartPlugins([id]),
             }
         })
 

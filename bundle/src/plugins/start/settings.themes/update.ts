@@ -18,7 +18,7 @@ export interface UpdateDeps {
 const MaxAttempts = 5
 const BaseRetryDelay = 1000
 
-function isRetryable(error: unknown) {
+export function isRetryable(error: unknown) {
     if (!isPluginSystemErrorPayload(error)) return false
     if (error.code === PluginErrorCodes.InstallFailed) return true
     if (error.code !== PluginErrorCodes.ResolveFailed) return false

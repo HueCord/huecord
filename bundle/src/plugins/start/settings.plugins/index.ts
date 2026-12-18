@@ -85,6 +85,7 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
                 BrowsePage,
                 components,
                 async listAvailable(match) {
+                    await refreshAllRepos().catch(() => {})
                     const repos = (await listRepos()).filter(
                         repo => repo.enabled,
                     )

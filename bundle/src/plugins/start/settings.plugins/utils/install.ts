@@ -5,8 +5,14 @@ import {
     resyncPluginSources,
     runPluginLate,
 } from '@huecord/plugins/_'
-import { installFromRepo, planInstall } from '@huecord/plugins/_/repositories'
+import {
+    installFromRepo,
+    planInstall,
+    refreshAllRepos,
+} from '@huecord/plugins/_/repositories'
 import { sleep } from '@huecord/utils/promise'
+import { isRetryable } from '../../settings.themes/update'
+import { installAndStart } from './install-flow'
 
 const WaitStep = 100
 const WaitLimit = 10_000
@@ -20,19 +26,23 @@ async function waitForPlugin(id: string) {
     throw new Error(`O plugin ${id} não apareceu depois de instalado`)
 }
 
-export async function installAndStartPlugins(ids: string[]) {
-    for (const id of ids) {
-        if (pList.has(id)) continue
-        const plan = await planInstall(id, { skipMissingOptionals: true })
-        await installFromRepo(plan)
-    }
+export function isInstalledAndEnabled(id: string) {
+    const plugin = pList.get(id)
+    return Boolean(plugin && isPluginEnabledInActiveSlot(plugin))
+}
 
-    await resyncPluginSources()
-
-    for (const id of ids) {
-        const plugin = await waitForPlugin(id)
-        if (isPluginEnabledInActiveSlot(plugin)) continue
-        await enablePluginInActiveSlot(plugin, true)
-        await runPluginLate(plugin)
-    }
+export function installAndStartPlugins(ids: string[]) {
+    return installAndStart(ids, {
+        get: id => pList.get(id),
+        plan: id => planInstall(id, { skipMissingOptionals: true }),
+        install: plan =>
+            installFromRepo(plan as Parameters<typeof installFromRepo>[0]),
+        refresh: refreshAllRepos,
+        isRetryable,
+        resync: resyncPluginSources,
+        waitFor: waitForPlugin,
+        isEnabled: isPluginEnabledInActiveSlot,
+        enable: plugin => enablePluginInActiveSlot(plugin, true),
+        start: runPluginLate,
+    })
 }

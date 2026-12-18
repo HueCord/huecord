@@ -1,5 +1,8 @@
-import { pList, registerInternalPlugin } from '@huecord/plugins/_'
-import { installAndStartPlugins } from '../settings.plugins/utils/install'
+import { registerInternalPlugin } from '@huecord/plugins/_'
+import {
+    installAndStartPlugins,
+    isInstalledAndEnabled,
+} from '../settings.plugins/utils/install'
 import { installDefaults } from './defaults'
 import manifest from './manifest.json'
 
@@ -17,9 +20,9 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
         const result = await installDefaults({
             done: () => settings.installed === true,
             markDone: () => {
-                api.jsonStorage.set({ installed: true })
+                api.jsonStorage.set({ installed: true }).catch(() => {})
             },
-            isInstalled: id => pList.has(id),
+            isInstalled: isInstalledAndEnabled,
             install: installAndStartPlugins,
         })
 

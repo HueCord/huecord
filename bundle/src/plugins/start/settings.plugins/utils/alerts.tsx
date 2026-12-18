@@ -19,8 +19,10 @@ import PluginHasDependenciesAlert from '../components/PluginHasDependenciesAlert
 import PluginMissingDependenciesAlert from '../components/PluginMissingDependenciesAlert'
 import PluginUninstallConfirmationAlert from '../components/PluginUninstallConfirmationAlert'
 import RepoRemoveConfirmationAlert from '../components/RepoRemoveConfirmationAlert'
+import { openSettingsRoute } from './navigation'
 import type { AnyPlugin } from '@huecord/plugins/_'
 import type { Repo } from '@huecord/plugins/_/repositories'
+import type { NavigationLike } from './navigation'
 
 const { Text } = Design
 
@@ -86,13 +88,10 @@ function getCascadeDisabledDependents(plugin: AnyPlugin) {
 export function openPluginSettings(plugin: AnyPlugin) {
     if (!plugin.SettingsComponent || !isPluginStarted(plugin)) return
 
-    const navigation = RootNavigationRef.getRootNavigationRef()
-    if (navigation.isReady()) navigation.navigate(plugin.manifest.id)
-    else
-        navigation.addListener('ready', function self() {
-            navigation.navigate(plugin.manifest.id)
-            navigation.removeListener('ready', self)
-        })
+    openSettingsRoute(
+        RootNavigationRef.getRootNavigationRef() as NavigationLike,
+        plugin.manifest.id,
+    )
 }
 
 export function showPluginHasDependenciesAlert(

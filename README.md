@@ -1,20 +1,89 @@
-<p align="center">
-    <img width="128px" src="assets/logo.svg">
-    <h1 align="center">HueCord</h1>
-    <p align="center"><strong>Deixe o Discord do seu jeito.</strong> Um cliente modificado do Discord para Android.</p>
-</p>
+<div align="center">
+
+<img src="assets/banner.svg" alt="HueCord: deixe o Discord do seu jeito" width="100%">
+
+<br>
+
+<a href="https://github.com/HueCord/huecord/releases/latest"><img src="https://img.shields.io/github/v/release/HueCord/huecord?style=for-the-badge&label=vers%C3%A3o&color=8B5CF6&labelColor=1E0B3B" alt="Versão"></a>
+<a href="https://github.com/HueCord/huecord-manager/releases/latest"><img src="https://img.shields.io/github/downloads/HueCord/huecord-manager/total?style=for-the-badge&label=downloads&color=8B5CF6&labelColor=1E0B3B" alt="Downloads"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-8B5CF6?style=for-the-badge&labelColor=1E0B3B" alt="Licença GPL-3.0"></a>
+<a href="https://discord.gg/AutoQuest"><img src="https://img.shields.io/badge/Discord-entrar-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=1E0B3B" alt="Discord"></a>
+
+<h3>Um cliente modificado do Discord para Android, com plugins, temas e mais privacidade.</h3>
+
+<a href="https://github.com/HueCord/huecord-manager/releases/latest"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Baixar%20o%20HueCord%20Manager-8B5CF6?style=for-the-badge" alt="Baixar o HueCord Manager" height="44"></a>
+
+</div>
+
+<img src="assets/divider.svg" width="100%" alt="">
 
 ## ✨ Recursos
 
-- **🔌 Plugins**: adicione novos recursos ao Discord
-- **🎨 Temas, fontes, ícones e emojis**: personalize a aparência do Discord
-- **🛡️ Sem rastreamento**: bloqueia a telemetria do Discord e do Sentry
-- **🩹 Modo de recuperação**: se um plugin quebrar o Discord, o HueCord abre em modo seguro
-- **🧪 Experimentos**: teste recursos novos do Discord antes de todo mundo
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🔌 Plugins</h3>
+      Adicione recursos novos ao Discord com um toque, direto do explorador de plugins. Eles se atualizam sozinhos.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🎨 Temas</h3>
+      Cores, fontes, ícones e emojis: mude a cara do Discord do jeito que quiser.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🛡️ Sem rastreamento</h3>
+      Bloqueia a telemetria do Discord e do Sentry.
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🩹 Modo de recuperação</h3>
+      Se um plugin quebrar o Discord, o HueCord abre em modo seguro para você consertar.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🧪 Experimentos</h3>
+      Teste recursos novos do Discord antes de todo mundo.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🇧🇷 Em português</h3>
+      Feito no Brasil, com tudo em português. Plugins também em inglês.
+    </td>
+  </tr>
+</table>
+
+### 🌟 Plugins feitos pelo HueCord
+
+| | Plugin | O que faz |
+| :---: | --- | --- |
+| 🎯 | **AutoQuest** | Faz as missões do Discord e coleta os prêmios. |
+| 🧹 | **MiniGerente** | Faxina da conta: feche DMs, saia de servidores e apague suas mensagens. |
+| 🎮 | **Rich Presence** | Crie um Rich Presence personalizado no seu perfil. |
+| 🔁 | **Status rotativo** | Troca o seu status entre várias frases. |
+| 🚫 | **Sem propaganda do Nitro** | Esconde as ofertas de Nitro. |
+
+Veja todos em **[HueCord Plugins](https://github.com/HueCord/huecord-plugins)**.
+
+<img src="assets/divider.svg" width="100%" alt="">
 
 ## ⬇️ Instalação
 
-Baixe o **HueCord Manager** em [Releases](https://github.com/HueCord/huecord-manager/releases/latest), abra o app e toque em **Instalar**.
+1. Baixe o **HueCord Manager** em [Releases](https://github.com/HueCord/huecord-manager/releases/latest) e instale.
+2. Abra o app e toque em **Instalar**.
+3. Pronto! Abra o HueCord e vá em **Configurações** > **HueCord** para conhecer os plugins.
+
+> [!TIP]
+> O Manager avisa quando sai uma versão nova do HueCord, e os plugins se atualizam sozinhos.
+
+<img src="assets/divider.svg" width="100%" alt="">
+
+## 🧩 Projetos
+
+| Projeto | Descrição |
+| --- | --- |
+| 📱 **[HueCord](https://github.com/HueCord/huecord)** | O mod, que roda dentro do Discord. |
+| 📦 **[HueCord Manager](https://github.com/HueCord/huecord-manager)** | Instala e atualiza o HueCord. |
+| 🔌 **[HueCord Plugins](https://github.com/HueCord/huecord-plugins)** | Plugins e temas oficiais. |
+
+<img src="assets/divider.svg" width="100%" alt="">
 
 ## 👷 Código
 
@@ -25,7 +94,10 @@ O repositório tem três módulos:
 - **[android](android)**: loader Android (módulo Xposed) que carrega o HueCord no Discord.
   - **[android/patches](android/patches)**: patches que o HueCord Manager aplica no Discord para carregar o módulo.
 
-### Compilar
+<details>
+<summary><b>🔨 Compilar</b></summary>
+
+<br>
 
 Requisitos: [Deno](https://deno.land/) (versão em `bundle/.dvmrc`), JDK 25 e Android SDK.
 
@@ -40,8 +112,23 @@ cd ..
 
 O bundle fica em `bundle/dist/huecord.bundle` e o APK do loader em `android/build/outputs/apk/debug`.
 
+</details>
+
+<img src="assets/divider.svg" width="100%" alt="">
+
+## 💜 Apoie
+
+Gostou do HueCord? Entre no nosso [Discord](https://discord.gg/AutoQuest) ou [faça uma doação](https://zpaysolution.com/donate/darkmode) para ajudar o projeto a continuar.
+
 ## 📄 Licença
 
 Licenciado sob a GPL-3.0, veja [LICENSE](LICENSE). A pasta [android/patches](android/patches) é licenciada sob a AGPL-3.0, veja a [licença](android/patches/LICENSE) e o [aviso](android/patches/NOTICE) dela.
 
 O HueCord é baseado em outros projetos de código aberto, veja [CREDITS.md](CREDITS.md).
+
+<div align="center">
+<br>
+<img src="assets/logo.svg" width="48" alt="HueCord">
+<br>
+<sub>Feito com 💜 no Brasil</sub>
+</div>

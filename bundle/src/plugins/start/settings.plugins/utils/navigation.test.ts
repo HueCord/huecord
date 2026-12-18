@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { openSettingsRoute } from './navigation'
+import { isInSettings, openSettingsRoute } from './navigation'
 
 function fakeNavigation(top: string | null, ready = true) {
     const calls: unknown[][] = []
@@ -54,5 +54,13 @@ describe('openSettingsRoute', () => {
         navigation.fireReady()
         expect(calls).toEqual([['settings', { screen: 'x' }]])
         expect(navigation.listeners.size).toBe(0)
+    })
+})
+
+describe('isInSettings', () => {
+    it('sabe quando as configurações estão abertas por cima', () => {
+        expect(isInSettings(fakeNavigation('settings').navigation)).toBe(true)
+        expect(isInSettings(fakeNavigation('main').navigation)).toBe(false)
+        expect(isInSettings(fakeNavigation(null).navigation)).toBe(false)
     })
 })

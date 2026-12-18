@@ -248,6 +248,7 @@ export async function runPluginLate(plugin: AnyPlugin) {
         await preInitPlugin(plugin)
         await initPlugin(plugin)
         await startPlugin(plugin)
+        if (!isPluginFailed(plugin)) pEmitter.emit('liveChange', plugin)
     }
 }
 
@@ -444,6 +445,8 @@ export async function stopPlugin(plugin: AnyPlugin, stopNative = true) {
         meta.linkedDependencies.clear()
         meta.status = 0
     }
+
+    if (!isPluginFailed(plugin)) pEmitter.emit('liveChange', plugin)
 
     if (stopNative) await callPluginSystemMethod('huecord.plugins.stop', [id])
 }

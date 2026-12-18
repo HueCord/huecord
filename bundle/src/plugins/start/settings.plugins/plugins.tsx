@@ -3,6 +3,7 @@ import {
     AlertActionCreators,
     ToastActionCreators,
 } from '@huecord/discord/actions'
+import { RootNavigationRef } from '@huecord/discord/modules/main_tabs_v2'
 import {
     refreshSettings,
     registerSettingsItem,
@@ -14,6 +15,7 @@ import {
     pEmitter,
     pList,
 } from '@huecord/plugins/_'
+import { remountApp } from '@huecord/react/native'
 import { lookupGeneratedIconComponent } from '@huecord/utils/discord'
 import { useLayoutEffect } from 'react'
 import { Setting } from '../settings/constants'
@@ -23,10 +25,13 @@ import PluginInstallFailedAlert from './components/PluginInstallFailedAlert'
 import PluginsFailedToStartAlert from './components/PluginsFailedToStartAlert'
 import PluginsRequireReloadAlert from './components/PluginsRequireReloadAlert'
 import { forgetSettings, rememberSettings } from './utils/knownSettings'
+import { isInSettings } from './utils/navigation'
+import { createRemountScheduler } from './utils/remount'
 import type { ReactNavigationParamList } from '@huecord/externals/react-navigation'
 import type { AnyPlugin } from '@huecord/plugins/_'
 import type { PluginApi } from '@huecord/plugins/types'
 import type { StackScreenProps } from '@react-navigation/stack'
+import type { NavigationLike } from './utils/navigation'
 
 const PluginsRequireReloadAlertKey = 'plugins-require-reload'
 const PluginsFailedToStartAlertKey = 'plugins-failed-to-start'
@@ -87,6 +92,27 @@ function registerPluginSettings(plugin: AnyPlugin) {
 }
 
 pEmitter.on('statusUpdate', registerPluginSettings)
+
+const remount = createRemountScheduler(remountApp)
+
+function followSettingsScreen() {
+    const navigation = RootNavigationRef.getRootNavigationRef() as
+        | (NavigationLike & {
+              addListener(event: 'state', listener: () => void): unknown
+          })
+        | undefined
+    if (!navigation) return
+
+    const update = () => remount.setInSettings(isInSettings(navigation))
+    navigation.addListener('state', update)
+    if (navigation.isReady()) update()
+}
+
+try {
+    followSettingsScreen()
+} catch {}
+
+pEmitter.on('liveChange', () => remount.request())
 
 for (const plugin of pList.values()) registerPluginSettings(plugin)
 

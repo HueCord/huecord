@@ -12,6 +12,7 @@ export const pEmitter = new TypedEventEmitter<{
     stateUpdate: [AnyPlugin]
     statusUpdate: [AnyPlugin]
     metadataUpdate: [AnyPlugin]
+    liveChange: [AnyPlugin]
     install: [PluginInstallEvent]
     installReady: [PluginInstallReadyEvent]
 }>()

@@ -13,6 +13,9 @@ function currentRoot(navigation: NavigationLike) {
     return routes[state?.index ?? routes.length - 1]?.name
 }
 
+export const isInSettings = (navigation: NavigationLike) =>
+    currentRoot(navigation) === SettingsRoute
+
 export function openSettingsRoute(navigation: NavigationLike, route: string) {
     const go = () => {
         if (currentRoot(navigation) === SettingsRoute)

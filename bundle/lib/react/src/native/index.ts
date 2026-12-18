@@ -1,4 +1,7 @@
 import { sAfterRunApplication, sBeforeRunApplication } from './_internal'
+
+export { isAppRemountable, remountApp } from './remount'
+
 import type { RunApplicationCallback } from '@huecord/react/types'
 
 export function onRunApplication(callback: RunApplicationCallback) {

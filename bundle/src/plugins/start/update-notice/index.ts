@@ -27,6 +27,14 @@ function mirrorLatestUrl() {
     return `https://${owner!.toLowerCase()}.github.io/${name}/releases/latest.json`
 }
 
+function discordVersion() {
+    try {
+        return ClientInfoModule.getConstants().Version
+    } catch {
+        return ''
+    }
+}
+
 async function fetchWithTimeout(url: string, init?: RequestInit) {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), FetchTimeout)
@@ -74,7 +82,7 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
 
                 const updates = updatesOf(latest, {
                     huecord: __BUILD_VERSION__,
-                    discord: ClientInfoModule.getConstants().Version,
+                    discord: discordVersion(),
                 })
                 if (!updates.length) return
 
@@ -86,6 +94,7 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
                     void api.jsonStorage.set({
                         snooze: { version: key, at: Date.now() },
                     })
+                later()
 
                 const { default: UpdateAlert } = await import('./UpdateAlert')
                 AlertActionCreators.dismissAlert(AlertKey)
@@ -94,8 +103,8 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
                     createElement(UpdateAlert, {
                         updates,
                         onOpenManager: () => {
-                            later()
-                            if (!openManager()) Linking.openURL(ManagerReleases)
+                            if (!openManager())
+                                Linking.openURL(ManagerReleases).catch(() => {})
                         },
                         onLater: later,
                     }),

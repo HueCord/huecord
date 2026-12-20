@@ -21,31 +21,38 @@ export interface Snooze {
     at: number
 }
 
-const VersionPattern = /^\d+(\.\d+)*$/
+const VersionPattern = /^(\d+(?:\.\d+)*)(-\S+)?(?:\s.*)?$/
 
-function numbersOf(version: string): number[] | null {
-    const core = version.split(/\s|-/)[0] ?? ''
-    return VersionPattern.test(core) ? core.split('.').map(Number) : null
+interface ParsedVersion {
+    nums: number[]
+    preview: boolean
 }
 
-const shortOf = (version: string) => version.split(/\s|-/)[0] ?? version
+function parse(version: string): ParsedVersion | null {
+    const match = VersionPattern.exec(version.trim())
+    if (!match) return null
+    return { nums: match[1]!.split('.').map(Number), preview: !!match[2] }
+}
+
+const shortOf = (version: string) => version.trim().split(/\s/)[0] ?? version
 
 export function isNewerVersion(candidate: string, current: string) {
-    const a = numbersOf(candidate)
-    const b = numbersOf(current)
+    const a = parse(candidate)
+    const b = parse(current)
     if (!a || !b) return false
-    for (let i = 0; i < Math.max(a.length, b.length); i++) {
-        const diff = (a[i] ?? 0) - (b[i] ?? 0)
+    for (let i = 0; i < Math.max(a.nums.length, b.nums.length); i++) {
+        const diff = (a.nums[i] ?? 0) - (b.nums[i] ?? 0)
         if (diff) return diff > 0
     }
-    return false
+    return !a.preview && b.preview
 }
 
 export function parseLatest(text: string): Latest | null {
     try {
         const data = JSON.parse(text)
-        if (typeof data?.tag !== 'string' || !numbersOf(data.tag)) return null
-        return typeof data.discord === 'string' && numbersOf(data.discord)
+        const tag = typeof data?.tag === 'string' ? parse(data.tag) : null
+        if (!tag || tag.preview) return null
+        return typeof data.discord === 'string' && parse(data.discord)
             ? { tag: data.tag, discord: data.discord }
             : { tag: data.tag }
     } catch {

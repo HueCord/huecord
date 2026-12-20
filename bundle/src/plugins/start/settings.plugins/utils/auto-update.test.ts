@@ -16,6 +16,16 @@ describe('autoUpdateDue', () => {
 
     test('não procura com a atualização automática desligada', () =>
         expect(autoUpdateDue({ autoUpdate: false }, now)).toBe(false))
+
+    test('uma busca que falhou espera uma hora antes de tentar de novo', () => {
+        const failed = {
+            autoUpdate: true,
+            lastUpdateCheck: now - 5 * 60 * 60_000,
+            lastUpdateAttempt: now - 10 * 60_000,
+        }
+        expect(autoUpdateDue(failed, now)).toBe(false)
+        expect(autoUpdateDue(failed, now + 51 * 60_000)).toBe(true)
+    })
 })
 
 describe('updatedText', () => {

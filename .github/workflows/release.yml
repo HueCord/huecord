@@ -195,6 +195,7 @@ jobs:
             dist/huecord.bundle dist/huecord.js dist/manifest.json
 
       - name: Mirror to GitHub Pages
+        if: ${{ !contains(inputs.versionName, '-') }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}

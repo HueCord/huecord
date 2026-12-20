@@ -22,6 +22,12 @@ describe('belongsOnPage', () => {
         expect(belongsOnPage(info('a.lib', true), undefined, true)).toBe(true)
     })
 
+    test('biblioteca com erro ou esperando recarregar aparece na lista', () => {
+        expect(belongsOnPage(info('a.lib', true), undefined, false, true)).toBe(
+            true,
+        )
+    })
+
     test('uma página própria ainda pode reunir bibliotecas', () => {
         expect(belongsOnPage(info('a.lib', true), p => p.id === 'a.lib')).toBe(
             true,

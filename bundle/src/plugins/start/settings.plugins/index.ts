@@ -40,6 +40,7 @@ export interface Storage {
     autoUpdate: boolean
     skipUpdatesOnExpensiveNetwork?: boolean
     lastUpdateCheck?: number
+    lastUpdateAttempt?: number
     defaultRepoRestored?: boolean
     pluginsWithSettings?: string[]
     language?: PluginLanguage
@@ -131,15 +132,18 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
 function autoUpdateService(settings: Storage) {
     let running = false
 
+    const live = () => (api.jsonStorage.cache ?? settings) as Storage
+
     const check = async () => {
-        if (running || !autoUpdateDue(settings, Date.now())) return
+        if (running || !autoUpdateDue(live(), Date.now())) return
         running = true
         try {
-            if (settings.skipUpdatesOnExpensiveNetwork) {
+            if (live().skipUpdatesOnExpensiveNetwork) {
                 const { details } = await NetInfo.fetch()
                 if (details?.isConnectionExpensive) return
             }
 
+            await api.jsonStorage.set({ lastUpdateAttempt: Date.now() })
             const { errors } = await refreshAllRepos()
             const result = await updateAllPlugins()
 
@@ -147,7 +151,7 @@ function autoUpdateService(settings: Storage) {
                 await api.jsonStorage.set({ lastUpdateCheck: Date.now() })
 
             const text = updatedText(
-                result.installed,
+                [...result.installed, ...result.pending],
                 id => pList.get(id)?.manifest.name ?? id,
             )
             if (text)
@@ -168,9 +172,12 @@ function autoUpdateService(settings: Storage) {
         }
     }
 
-    setTimeout(check, AUTO_UPDATE_CHECK_DELAY)
+    const first = setTimeout(check, AUTO_UPDATE_CHECK_DELAY)
     const timer = setInterval(check, AUTO_UPDATE_POLL)
-    api.cleanup(() => clearInterval(timer))
+    api.cleanup(() => {
+        clearTimeout(first)
+        clearInterval(timer)
+    })
 }
 
 async function showReloadAlert(ids: string[]) {

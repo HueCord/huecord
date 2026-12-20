@@ -43,9 +43,10 @@ export function belongsOnPage(
     plugin: PluginMatchInfo,
     match?: PluginMatch,
     showLibraries = false,
+    needsAttention = false,
 ) {
     if (match) return matches(match, plugin)
-    if (plugin.library && !showLibraries) return false
+    if (plugin.library && !showLibraries && !needsAttention) return false
     for (const claim of claims) if (matches(claim, plugin)) return false
     return true
 }

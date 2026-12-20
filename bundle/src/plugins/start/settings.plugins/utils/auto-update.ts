@@ -3,14 +3,16 @@ export const UpdateInterval = 60 * 60 * 1000
 export interface AutoUpdateSettings {
     autoUpdate: boolean
     lastUpdateCheck?: number
+    lastUpdateAttempt?: number
 }
 
 export function autoUpdateDue(settings: AutoUpdateSettings, now: number) {
     if (!settings.autoUpdate) return false
-    return (
-        settings.lastUpdateCheck === undefined ||
-        now - settings.lastUpdateCheck >= UpdateInterval
+    const last = Math.max(
+        settings.lastUpdateCheck ?? 0,
+        settings.lastUpdateAttempt ?? 0,
     )
+    return now - last >= UpdateInterval
 }
 
 export function updatedText(

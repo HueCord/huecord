@@ -20,6 +20,12 @@ describe('isNewerVersion', () => {
         expect(isNewerVersion('352.6 - Stable', '352.6 - Alpha')).toBe(false)
     })
 
+    test('versão de teste é anterior à versão final', () => {
+        expect(isNewerVersion('1.0.9', '1.0.9-beta.1')).toBe(true)
+        expect(isNewerVersion('1.0.9-beta.1', '1.0.9')).toBe(false)
+        expect(isNewerVersion('1.0.9-beta.2', '1.0.9-beta.1')).toBe(false)
+    })
+
     test('versão ilegível nunca é mais nova', () => {
         expect(isNewerVersion('', '1.0.0')).toBe(false)
         expect(isNewerVersion('abc', '1.0.0')).toBe(false)
@@ -35,6 +41,9 @@ describe('parseLatest', () => {
 
     test('aceita o formato antigo, só com a versão do HueCord', () =>
         expect(parseLatest('{"tag":"1.0.8"}')).toEqual({ tag: '1.0.8' }))
+
+    test('não oferece versões de teste', () =>
+        expect(parseLatest('{"tag":"1.0.9-beta.1"}')).toBeNull())
 
     test('recusa resposta inválida', () => {
         expect(parseLatest('<html>')).toBeNull()

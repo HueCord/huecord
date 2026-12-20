@@ -477,6 +477,9 @@ function Screen({ match, onBrowse }: Partial<PluginsPageProps>) {
                     matchInfoOfManifest(plugin.manifest),
                     match,
                     filter.includes('Bibliotecas'),
+                    plugin.errors.length > 0 ||
+                        isPluginPendingReload(plugin) ||
+                        isPluginPendingUpdate(plugin),
                 ),
             ),
         [allPlugins, match, claimsVersion, filter],

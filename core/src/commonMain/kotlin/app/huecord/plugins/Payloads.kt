@@ -25,6 +25,7 @@ constructor(
     val dependencies: Map<String, DependencyPayload>,
     val version: VersionPayload,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) val i18n: Map<String, LocalizedText> = emptyMap(),
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) val library: Boolean = false,
 )
 
 @Serializable
@@ -61,4 +62,5 @@ fun PluginManifest.toPayload(): ManifestPayload = ManifestPayload(
     },
     version = version.toPayload(),
     i18n = i18n,
+    library = library,
 )

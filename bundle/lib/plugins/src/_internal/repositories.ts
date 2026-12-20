@@ -101,6 +101,7 @@ export interface RepoPluginListing {
     contributors?: string[]
     icon: string | null
     i18n?: Record<string, PluginLocalizedText>
+    library?: boolean
     channels: Record<string, string>
     order: string[]
     versions: Record<

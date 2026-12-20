@@ -39,8 +39,13 @@ function matches(match: PluginMatch, plugin: PluginMatchInfo) {
     }
 }
 
-export function belongsOnPage(plugin: PluginMatchInfo, match?: PluginMatch) {
+export function belongsOnPage(
+    plugin: PluginMatchInfo,
+    match?: PluginMatch,
+    showLibraries = false,
+) {
     if (match) return matches(match, plugin)
+    if (plugin.library && !showLibraries) return false
     for (const claim of claims) if (matches(claim, plugin)) return false
     return true
 }
@@ -51,5 +56,12 @@ export function matchInfoOfManifest(manifest: PluginManifest): PluginMatchInfo {
         dependencies[id] = { optional: Boolean(spec.optional) }
 
     const { id, name, description, author } = manifest
-    return { id, name, description, author, dependencies }
+    return {
+        id,
+        name,
+        description,
+        author,
+        dependencies,
+        library: manifest.library === true,
+    }
 }

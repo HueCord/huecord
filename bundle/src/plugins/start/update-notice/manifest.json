@@ -1,0 +1,16 @@
+{
+  "id": "huecord.update-notice",
+  "name": "Aviso de nova versão",
+  "description": "Avisa quando sai uma nova versão do HueCord ou do Discord e explica como instalar pelo HueCord Manager.",
+  "i18n": {
+    "en": {
+      "name": "New version notice",
+      "description": "Lets you know when a new HueCord or Discord version is out and how to install it with HueCord Manager."
+    }
+  },
+  "author": {
+    "name": "HueCord"
+  },
+  "icon": "DownloadIcon",
+  "enabledByDefault": true
+}

@@ -32,6 +32,7 @@ data class RepoPlugin(
     val channels: Map<String, String> = emptyMap(),
     val versions: Map<String, RepoVersion> = emptyMap(),
     val i18n: Map<String, LocalizedText> = emptyMap(),
+    val library: Boolean = false,
 )
 
 @Serializable

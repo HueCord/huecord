@@ -1,5 +1,7 @@
 package app.huecord.xposed.tweaks.bridge
 
+import android.content.ComponentName
+import android.content.Intent
 import app.huecord.bridge.asDelegate
 import app.huecord.reloadApp
 import app.huecord.xposed.api.registerNativeMethod
@@ -7,12 +9,26 @@ import app.huecord.xposed.openFileGuarded
 import app.huecord.xposed.tweak
 import java.io.File
 
+private const val MANAGER_PACKAGE = "app.huecord.manager"
+private const val MANAGER_ACTIVITY = "app.huecord.manager.ui.activity.MainActivity"
+
 val additionalBridgeMethods by tweak {
     registerNativeMethod("huecord.app.reload") {
         reloadApp()
     }
 
     withAppContext { ctx ->
+        registerNativeMethod("huecord.app.openManager") {
+            val launch = runCatching { ctx.packageManager.getLaunchIntentForPackage(MANAGER_PACKAGE) }.getOrNull()
+            val intents = listOfNotNull(
+                launch,
+                Intent(Intent.ACTION_MAIN).setComponent(ComponentName(MANAGER_PACKAGE, MANAGER_ACTIVITY)),
+            )
+            intents.any { intent ->
+                runCatching { ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+            }
+        }
+
         registerNativeMethod("huecord.fs.getConstants") {
             mapOf(
                 "data" to ctx.dataDir.absolutePath,

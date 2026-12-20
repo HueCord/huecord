@@ -111,6 +111,12 @@ const Filters: FilterAndSortActionSheetProps['filters'] = {
         desc: 'Incluídos no HueCord.',
         filter: (_, meta) => isPluginInternal(meta),
     },
+    Bibliotecas: {
+        icon:
+            getAssetIdByName('BookCheckIcon') ?? getAssetIdByName('FileIcon')!,
+        desc: 'Complementos que outros plugins usam. Ficam fora da lista normal.',
+        filter: plugin => plugin.manifest.library === true,
+    },
 } satisfies FilterAndSortActionSheetProps['filters']
 const DefaultFilters: FilterAndSortActionSheetProps['filter'] = [
     'Configuráveis',
@@ -467,9 +473,13 @@ function Screen({ match, onBrowse }: Partial<PluginsPageProps>) {
     const pagePlugins = useMemo(
         () =>
             allPlugins.filter(([plugin]) =>
-                belongsOnPage(matchInfoOfManifest(plugin.manifest), match),
+                belongsOnPage(
+                    matchInfoOfManifest(plugin.manifest),
+                    match,
+                    filter.includes('Bibliotecas'),
+                ),
             ),
-        [allPlugins, match, claimsVersion],
+        [allPlugins, match, claimsVersion, filter],
     )
 
     const toggleable = useMemo(

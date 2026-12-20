@@ -12,6 +12,7 @@ data class PluginManifest(
     val dependencies: Map<String, PluginDependency> = emptyMap(),
     val version: Version,
     val i18n: Map<String, LocalizedText> = emptyMap(),
+    val library: Boolean = false,
 )
 
 data class PluginDependency(val version: VersionRange = VersionRange.ANY, val optional: Boolean = false)

@@ -89,6 +89,7 @@ export interface PluginManifest {
     dependencies?: Record<string, PluginDependencyConstraint>
     version: PluginVersion
     i18n?: Record<string, PluginLocalizedText>
+    library?: boolean
 }
 
 export interface PluginLocalizedText {

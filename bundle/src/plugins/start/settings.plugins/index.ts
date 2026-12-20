@@ -1,4 +1,7 @@
-import { ToastActionCreators } from '@huecord/discord/actions'
+import {
+    AlertActionCreators,
+    ToastActionCreators,
+} from '@huecord/discord/actions'
 import { onSettingsModulesLoaded } from '@huecord/discord/modules/settings'
 import { NetInfo } from '@huecord/externals/react-native-community'
 import { JsonStorageUpdateMode } from '@huecord/json-storage'
@@ -18,6 +21,7 @@ import { addDefaultRepoIfNeeded } from './repos'
 import defer * as BrowseScreen from './screens/HueCordPluginsBrowseSettingScreen'
 import defer * as PluginsScreen from './screens/HueCordPluginsSettingScreen'
 import { openPluginSettings } from './utils/alerts'
+import { autoUpdateDue, updatedText } from './utils/auto-update'
 import { availablePlugins } from './utils/available'
 import { installAndStartPlugins } from './utils/install'
 import { initKnownSettings } from './utils/knownSettings'
@@ -42,8 +46,8 @@ export interface Storage {
     seenPlugins?: string[]
 }
 
-const OUTDATED_THRESHOLD = 60 * 60 * 1000
 const AUTO_UPDATE_CHECK_DELAY = 10_000
+const AUTO_UPDATE_POLL = 15 * 60 * 1000
 
 registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
     jsonStorage: {
@@ -125,14 +129,11 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
 })
 
 function autoUpdateService(settings: Storage) {
-    if (!settings.autoUpdate) return
-    if (
-        settings.lastUpdateCheck !== undefined &&
-        Date.now() - settings.lastUpdateCheck <= OUTDATED_THRESHOLD
-    )
-        return
+    let running = false
 
-    setTimeout(async () => {
+    const check = async () => {
+        if (running || !autoUpdateDue(settings, Date.now())) return
+        running = true
         try {
             if (settings.skipUpdatesOnExpensiveNetwork) {
                 const { details } = await NetInfo.fetch()
@@ -140,12 +141,21 @@ function autoUpdateService(settings: Storage) {
             }
 
             const { errors } = await refreshAllRepos()
-            await updateAllPlugins()
+            const result = await updateAllPlugins()
 
             if (!errors.length)
-                await api.jsonStorage.set({
-                    lastUpdateCheck: Date.now(),
+                await api.jsonStorage.set({ lastUpdateCheck: Date.now() })
+
+            const text = updatedText(
+                result.installed,
+                id => pList.get(id)?.manifest.name ?? id,
+            )
+            if (text)
+                ToastActionCreators.open('HUECORD_PLUGINS_AUTO_UPDATED', {
+                    text,
+                    variant: 'success',
                 })
+            if (result.pending.length) showReloadAlert(result.pending)
         } catch (e) {
             ToastActionCreators.open('HUECORD_PLUGIN_UPDATE_CHECK_FAILED', {
                 text: 'Não foi possível procurar atualizações de plugins',
@@ -153,8 +163,28 @@ function autoUpdateService(settings: Storage) {
             })
 
             api.logger.warn('Failed to check for plugin updates', e)
+        } finally {
+            running = false
         }
-    }, AUTO_UPDATE_CHECK_DELAY)
+    }
+
+    setTimeout(check, AUTO_UPDATE_CHECK_DELAY)
+    const timer = setInterval(check, AUTO_UPDATE_POLL)
+    api.cleanup(() => clearInterval(timer))
+}
+
+async function showReloadAlert(ids: string[]) {
+    const plugins = [...new Set(ids)]
+        .map(id => pList.get(id))
+        .filter(plugin => plugin !== undefined)
+    if (!plugins.length) return
+    const { default: PluginsRequireReloadAlert } = await import(
+        './components/PluginsRequireReloadAlert'
+    )
+    AlertActionCreators.openAlert(
+        'plugins-auto-update-reload',
+        createElement(PluginsRequireReloadAlert, { plugins }),
+    )
 }
 
 function defaultRepoRestoreService(

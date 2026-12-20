@@ -27,6 +27,7 @@ data class ExternalManifest(
     val dependencies: Map<String, ExternalDependency> = emptyMap(),
     val dist: ExternalDist? = null,
     val i18n: Map<String, LocalizedText> = emptyMap(),
+    val library: Boolean = false,
 ) {
     fun toPluginManifest() = PluginManifest(
         id = id,
@@ -44,6 +45,7 @@ data class ExternalManifest(
         },
         version = Version.parse(version),
         i18n = i18n.sanitizedTranslations(),
+        library = library,
     )
 }
 

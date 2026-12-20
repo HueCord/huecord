@@ -47,6 +47,7 @@ export interface PluginMatchInfo {
     description: string
     author: string
     dependencies: Record<string, { optional: boolean }>
+    library: boolean
 }
 
 export type PluginMatch = (plugin: PluginMatchInfo) => boolean

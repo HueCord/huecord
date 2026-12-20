@@ -58,7 +58,14 @@ function matchInfoOfListing(listing: RepoPluginListing): PluginMatchInfo {
         dependencies[id] = { optional }
 
     const { id, name, description, author } = listing
-    return { id, name, description, author, dependencies }
+    return {
+        id,
+        name,
+        description,
+        author,
+        dependencies,
+        library: listing.library === true,
+    }
 }
 
 interface BrowseGroup {

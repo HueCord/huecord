@@ -202,7 +202,8 @@ jobs:
           site="$(mktemp -d)"
           mkdir -p "$site/releases/$VERSION_NAME"
           cp dist/app-release.apk dist/huecord.reseam dist/huecord.bundle dist/huecord.js dist/manifest.json "$site/releases/$VERSION_NAME/"
-          printf '{"tag":"%s"}\n' "$VERSION_NAME" > "$site/releases/latest.json"
+          discord=$(sed -n 's/.*"com\.discord"("\([^"]*\)").*/\1/p' android/patches/apps/discord/patch/src/main/kotlin/app/huecord/patches/discord/Discord.kt)
+          jq -cn --arg tag "$VERSION_NAME" --arg discord "$discord" '{tag: $tag} + (if $discord == "" then {} else {discord: $discord} end)' > "$site/releases/latest.json"
           touch "$site/.nojekyll"
           cd "$site"
           git init -q -b gh-pages

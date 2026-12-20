@@ -133,6 +133,7 @@ val pluginRepos by tweak {
                 "i18n" to plugin.i18n.mapValues { (_, text) ->
                     mapOf("name" to text.name, "description" to text.description)
                 },
+                "library" to plugin.library,
                 "channels" to plugin.channels,
                 "order" to plugin.versions.keys.newestFirst(),
                 "versions" to plugin.versions.mapValues { (_, v) ->

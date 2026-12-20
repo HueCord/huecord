@@ -32,6 +32,7 @@ export function availablePlugins(
                     description: listing.description,
                     author: listing.author,
                     dependencies,
+                    library: listing.library === true,
                 })
             )
                 continue

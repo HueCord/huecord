@@ -1,0 +1,59 @@
+import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
+import {
+    addSettingsItemToSection,
+    registerSettingsItems,
+} from '@huecord/discord/modules/settings'
+import { RouteNames, Setting } from './constants'
+import { useAdminSnapshot } from './hooks'
+import defer * as AdminScreen from './screens/AdminScreen'
+import defer * as AuditScreen from './screens/AuditScreen'
+import defer * as TeamScreen from './screens/TeamScreen'
+import defer * as UserScreen from './screens/UserScreen'
+import defer * as UsersScreen from './screens/UsersScreen'
+import type { SettingsItem } from '@huecord/discord/modules/settings'
+import type { FC } from 'react'
+
+const route = (
+    setting: keyof typeof RouteNames,
+    icon: string,
+    getComponent: () => FC,
+    extra: { usePredicate?: () => boolean } = {},
+): SettingsItem => ({
+    parent: null,
+    type: 'route',
+    IconComponent: () => <TableRowAssetIcon name={icon} />,
+    useTitle: () => RouteNames[setting],
+    screen: { route: RouteNames[setting], getComponent },
+    ...extra,
+})
+
+registerSettingsItems({
+    [Setting.Admin]: route(
+        Setting.Admin,
+        'ShieldUserIcon',
+        () => AdminScreen.default,
+        { usePredicate: () => useAdminSnapshot().visible },
+    ),
+    [Setting.AdminUsers]: route(
+        Setting.AdminUsers,
+        'GroupIcon',
+        () => UsersScreen.default,
+    ),
+    [Setting.AdminUser]: route(
+        Setting.AdminUser,
+        'UserIcon',
+        () => UserScreen.default,
+    ),
+    [Setting.AdminTeam]: route(
+        Setting.AdminTeam,
+        'ShieldIcon',
+        () => TeamScreen.default,
+    ),
+    [Setting.AdminAudit]: route(
+        Setting.AdminAudit,
+        'ListBulletsIcon',
+        () => AuditScreen.default,
+    ),
+})
+
+addSettingsItemToSection('HUECORD', Setting.Admin)

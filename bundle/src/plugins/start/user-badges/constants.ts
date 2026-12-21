@@ -1,8 +1,12 @@
 import HueCordIcon from '~assets/HueCordIcon'
 import Data from './data.json'
-import type { ImageSourcePropType } from 'react-native'
+import { createBadgeRegistry } from './registry'
+import type { Badge } from './registry'
 
-export const Badges = {
+export const BadgesUrl = 'https://huecord.squareweb.app/badges'
+export const RefreshInterval = 30 * 60 * 1000
+
+export const Badges: Record<string, Badge> = {
     huecord_team: {
         label: 'Equipe do HueCord',
         description: 'Este usuário faz parte da equipe do HueCord.',
@@ -10,16 +14,12 @@ export const Badges = {
         bnw: true,
         showDialog: true,
     },
-} satisfies Record<string, Badge>
-
-export const UsersWithBadges = Data as Record<string, BadgeId[]>
-
-export type Badge = {
-    label: string
-    icon: ImageSourcePropType
-    description: string
-    bnw?: boolean
-    showDialog?: boolean
 }
 
-export type BadgeId = keyof typeof Badges
+export const UsersWithBadges = Data as Record<string, string[]>
+
+export const registry = createBadgeRegistry({
+    badges: Badges,
+    users: UsersWithBadges,
+    fallbackIcon: HueCordIcon,
+})

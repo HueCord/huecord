@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest'
 import {
     actionLabel,
+    badgeIdFrom,
     expiryFromDays,
     formatDate,
     formatMoney,
+    noticeKindLabel,
     relativeTime,
     sourceLabel,
 } from './format'
@@ -43,5 +45,26 @@ describe('format', () => {
     test('dinheiro em reais', () => {
         expect(formatMoney(15)).toBe('R$ 15,00')
         expect(formatMoney(1234.5)).toBe('R$ 1.234,50')
+    })
+
+    test('ações de badge e aviso têm nome em português', () => {
+        expect(actionLabel('badge.grant')).toBe('Deu badge')
+        expect(actionLabel('badge.revoke')).toBe('Tirou badge')
+        expect(actionLabel('badge.save')).toBe('Salvou badge')
+        expect(actionLabel('badge.delete')).toBe('Apagou badge')
+        expect(actionLabel('notice.publish')).toBe('Publicou aviso')
+        expect(actionLabel('notice.delete')).toBe('Apagou aviso')
+    })
+
+    test('o ID da badge sai do nome', () => {
+        expect(badgeIdFrom('Apoiador do Mês')).toBe('apoiador-do-mes')
+        expect(badgeIdFrom('  Ação!! Especial  ')).toBe('acao-especial')
+        expect(badgeIdFrom('x'.repeat(50))).toBe('x'.repeat(32))
+        expect(badgeIdFrom('🎉')).toBe('')
+    })
+
+    test('tipo do aviso tem nome em português', () => {
+        expect(noticeKindLabel('notice')).toBe('Aviso')
+        expect(noticeKindLabel('update')).toBe('Atualização')
     })
 })

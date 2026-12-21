@@ -139,4 +139,49 @@ describe('createAdminClient', () => {
                 'Sem conexão com o servidor do HueCord. Confira a internet e tente de novo',
         })
     })
+
+    test('badges e avisos usam as rotas certas', async () => {
+        const badge = {
+            label: 'Apoiador',
+            description: 'Ajudou.',
+            icon: null,
+            link: null,
+            premium: false,
+            position: 0,
+        }
+        const { fetch, calls } = fakeFetch([
+            [200, { badges: [] }],
+            [200, { badges: [] }],
+            [200, { removed: true }],
+            [200, { badges: ['apoiador'] }],
+            [200, { removed: true }],
+            [200, { notices: [] }],
+            [200, { id: 3 }],
+            [200, { removed: true }],
+        ])
+        const client = createAdminClient('https://api.test', fetch)
+        const panel = client.panel(session.token)
+        await panel.badges()
+        await panel.saveBadge('apoiador', badge)
+        await panel.deleteBadge('apoiador')
+        await panel.grantBadge('333333333333333333', 'apoiador')
+        await panel.revokeBadge('333333333333333333', 'apoiador')
+        await client.notices(2)
+        expect(
+            await panel.publishNotice({ body: 'Oi', kind: 'notice' }),
+        ).toEqual({ id: 3 })
+        await panel.deleteNotice(3)
+        expect(calls.map(call => `${call.init.method} ${call.url}`)).toEqual([
+            'GET https://api.test/panel/badges',
+            'PUT https://api.test/panel/badges/apoiador',
+            'DELETE https://api.test/panel/badges/apoiador',
+            'PUT https://api.test/panel/users/333333333333333333/badges/apoiador',
+            'DELETE https://api.test/panel/users/333333333333333333/badges/apoiador',
+            'GET https://api.test/notices?after=2',
+            'POST https://api.test/panel/notices',
+            'DELETE https://api.test/panel/notices/3',
+        ])
+        expect(JSON.parse(calls[1]!.init.body as string)).toEqual(badge)
+        expect(calls[5]!.init.headers).toEqual({})
+    })
 })

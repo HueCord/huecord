@@ -7,6 +7,8 @@ import { RouteNames, Setting } from './constants'
 import { useAdminSnapshot } from './hooks'
 import defer * as AdminScreen from './screens/AdminScreen'
 import defer * as AuditScreen from './screens/AuditScreen'
+import defer * as BadgesScreen from './screens/BadgesScreen'
+import defer * as NoticesScreen from './screens/NoticesScreen'
 import defer * as TeamScreen from './screens/TeamScreen'
 import defer * as UserScreen from './screens/UserScreen'
 import defer * as UsersScreen from './screens/UsersScreen'
@@ -53,6 +55,16 @@ registerSettingsItems({
         Setting.AdminAudit,
         'ListBulletsIcon',
         () => AuditScreen.default,
+    ),
+    [Setting.AdminBadges]: route(
+        Setting.AdminBadges,
+        'BadgeIcon',
+        () => BadgesScreen.default,
+    ),
+    [Setting.AdminNotices]: route(
+        Setting.AdminNotices,
+        'AnnouncementsIcon',
+        () => NoticesScreen.default,
     ),
 })
 

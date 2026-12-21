@@ -5,14 +5,14 @@ import { withProps } from '@huecord/modules/finders/filters'
 import { registerInternalPlugin } from '@huecord/plugins/_'
 import { insteadJSX } from '@huecord/react/jsx-runtime'
 import { createElement, isValidElement } from 'react'
-import { Image } from 'react-native'
-import { Badges, UsersWithBadges } from './constants'
+import { Image, Linking } from 'react-native'
+import { BadgesUrl, RefreshInterval, registry } from './constants'
 import manifest from './manifest.json'
 import { styles, useBadgeStyles } from './styles'
 import { mapElementTree, patchRender } from './utils'
 import type { FC, ReactElement, ReactNode } from 'react'
 import type { ImageSourcePropType } from 'react-native'
-import type { Badge, BadgeId } from './constants'
+import type { Badge, BadgeList } from './registry'
 import type { RenderPatch } from './utils'
 
 type BadgeStyles = ReturnType<typeof useBadgeStyles>
@@ -43,8 +43,33 @@ const DummyBadges = [
     { id: DummyBadgeId },
 ] as unknown as ProfileBadgeRowsProps['badges']
 
-registerInternalPlugin(manifest, {
-    start({ cleanup }) {
+interface Storage {
+    remote: BadgeList | null
+}
+
+async function fetchBadges(): Promise<unknown> {
+    const response = await fetch(BadgesUrl)
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    return response.json()
+}
+
+registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
+    jsonStorage: { load: true, default: { remote: null } },
+    async start({ cleanup, jsonStorage }) {
+        const { remote } = await jsonStorage.get()
+        registry.update(remote)
+
+        const refresh = () =>
+            fetchBadges()
+                .then(list => {
+                    registry.update(list)
+                    return jsonStorage.set({ remote: list as BadgeList }, true)
+                })
+                .catch(() => {})
+        void refresh()
+        const timer = setInterval(refresh, RefreshInterval)
+        cleanup(() => clearInterval(timer))
+
         const unsub = getModules(
             withProps<{ ProfileBadgeRows: FC<ProfileBadgeRowsProps> }>(
                 'ProfileBadgeRows',
@@ -53,7 +78,7 @@ registerInternalPlugin(manifest, {
                 cleanup(
                     insteadJSX(ProfileBadgeRows, ([type, props, key], jsx) => {
                         if (
-                            !UsersWithBadges[props.userId] ||
+                            !registry.has(props.userId) ||
                             typeof type !== 'function'
                         )
                             return jsx(type, props, key)
@@ -91,8 +116,8 @@ const injectCustomBadges: RenderPatch<ProfileBadgeRowsProps> = (
     rendered,
     { userId },
 ) => {
-    const userBadges = UsersWithBadges[userId]
-    if (!userBadges) return rendered
+    const userBadges = registry.of(userId)
+    if (!userBadges.length) return rendered
 
     return mapElementTree(rendered, element => {
         const { children } = element.props
@@ -104,10 +129,7 @@ const injectCustomBadges: RenderPatch<ProfileBadgeRowsProps> = (
         const ProfileBadge = template.type
         const customBadges: ReactElement[] = []
 
-        for (const id of userBadges) {
-            const badge = Badges[id]
-            if (!badge) continue
-
+        for (const { id, badge } of userBadges) {
             customBadges.push(
                 createElement(
                     patchRender(ProfileBadge, patchCustomBadge, useBadgeStyles),
@@ -142,7 +164,7 @@ const patchCustomBadge: RenderPatch<ProfileBadgeProps, BadgeStyles> = (
     { id },
     badgeStyles,
 ) => {
-    const badge = Badges[id as BadgeId]
+    const badge = registry.get(id)
     if (!badge) return rendered
 
     const { bnw, showDialog } = badge
@@ -165,8 +187,7 @@ const patchCustomBadge: RenderPatch<ProfileBadgeProps, BadgeStyles> = (
         ) {
             pressablePatched = true
             return {
-                onPress: () =>
-                    openBadgeDialog(id as BadgeId, badge, badgeStyles),
+                onPress: () => openBadgeDialog(id, badge, badgeStyles),
             }
         }
 
@@ -177,8 +198,8 @@ const patchCustomBadge: RenderPatch<ProfileBadgeProps, BadgeStyles> = (
 const { AlertActionButton, AlertModal, Stack, Text } = Design
 
 function openBadgeDialog(
-    id: BadgeId,
-    { label, description, bnw, icon }: Badge,
+    id: string,
+    { label, description, bnw, icon, link }: Badge,
     badgeStyles: BadgeStyles,
 ): void {
     AlertActionCreators.openAlert(
@@ -199,7 +220,20 @@ function openBadgeDialog(
                 </Stack>
             }
             content={description}
-            actions={<AlertActionButton text="OK" />}
+            actions={
+                link ? (
+                    <>
+                        <AlertActionButton
+                            variant="primary"
+                            text="Abrir link"
+                            onPress={() => void Linking.openURL(link)}
+                        />
+                        <AlertActionButton variant="secondary" text="Fechar" />
+                    </>
+                ) : (
+                    <AlertActionButton text="OK" />
+                )
+            }
         />,
     )
 }

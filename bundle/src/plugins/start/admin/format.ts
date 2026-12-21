@@ -1,4 +1,4 @@
-import type { PremiumSource, Role } from './api'
+import type { NoticeKind, PremiumSource, Role } from './api'
 
 const Minute = 60_000
 const Hour = 60 * Minute
@@ -38,6 +38,12 @@ const ActionLabels: Record<string, string> = {
     'premium.revoke': 'Tirou Premium',
     'admin.add': 'Adicionou admin',
     'admin.remove': 'Tirou admin',
+    'badge.save': 'Salvou badge',
+    'badge.delete': 'Apagou badge',
+    'badge.grant': 'Deu badge',
+    'badge.revoke': 'Tirou badge',
+    'notice.publish': 'Publicou aviso',
+    'notice.delete': 'Apagou aviso',
 }
 
 export const actionLabel = (action: string) => ActionLabels[action] ?? action
@@ -49,3 +55,20 @@ export function formatMoney(value: number) {
     const [whole, cents] = value.toFixed(2).split('.')
     return `R$ ${whole!.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${cents}`
 }
+
+export const badgeIdFrom = (label: string) =>
+    label
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 32)
+        .replace(/-+$/, '')
+
+const NoticeKinds: Record<NoticeKind, string> = {
+    notice: 'Aviso',
+    update: 'Atualização',
+}
+
+export const noticeKindLabel = (kind: NoticeKind) => NoticeKinds[kind]

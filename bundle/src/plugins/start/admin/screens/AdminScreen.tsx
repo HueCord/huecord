@@ -4,18 +4,17 @@ import { Design } from '@huecord/discord/design'
 import { useNavigation } from '@react-navigation/native'
 import { useEffect, useRef, useState } from 'react'
 import { ScrollView } from 'react-native'
+import { AdminApiError } from '../api'
 import { RouteNames, Setting } from '../constants'
 import { formatMoney, roleLabel } from '../format'
 import { errorText, expireOn401, useLoad, usePanel } from '../hooks'
-import { AdminApiError } from '../api'
 import { client, instance } from '../instance'
 import { authorizeInApp, authorizeInBrowser } from '../login'
 import { confirm, ErrorText, Muted, Trailing, toast } from '../ui'
 import type { NavigationProp } from '@react-navigation/core'
 import type { PanelClient, Session } from '../api'
 
-const { Button, Card, Stack, TableRow, TableRowGroup, Text, TextInput } =
-    Design
+const { Button, Card, Stack, TableRow, TableRowGroup, Text, TextInput } = Design
 
 type Busy = null | 'app' | 'browser' | 'confirming'
 
@@ -30,7 +29,10 @@ function LoginView({ userId }: { userId: string | null }) {
 
     async function finish(session: Session) {
         if (session.userId !== userId) {
-            await client.panel(session.token).logout().catch(() => {})
+            await client
+                .panel(session.token)
+                .logout()
+                .catch(() => {})
             throw new Error(
                 'Você autorizou com outra conta do Discord. Entre com a conta que está aberta no app',
             )
@@ -58,7 +60,11 @@ function LoginView({ userId }: { userId: string | null }) {
                 return
             }
             setBusy('browser')
-            const ready = await authorizeInBrowser(client, config, controller.signal)
+            const ready = await authorizeInBrowser(
+                client,
+                config,
+                controller.signal,
+            )
             if (!controller.signal.aborted) setVerifier(ready)
         } catch (failure) {
             if (!controller.signal.aborted) setError(errorText(failure))
@@ -135,7 +141,11 @@ function LoginView({ userId }: { userId: string | null }) {
                                 <Button
                                     text="Confirmar"
                                     loading={busy === 'confirming'}
-                                    disabled={busy === 'confirming' || code.replace(/[^A-Za-z0-9]/g, '').length !== 8}
+                                    disabled={
+                                        busy === 'confirming' ||
+                                        code.replace(/[^A-Za-z0-9]/g, '')
+                                            .length !== 8
+                                    }
                                     onPress={() => void confirmCode()}
                                 />
                                 <Button
@@ -181,7 +191,10 @@ function Dashboard({ session }: { session: Session }) {
         panel
             .me()
             .then(me => {
-                if (me.role !== session.role || me.username !== session.username)
+                if (
+                    me.role !== session.role ||
+                    me.username !== session.username
+                )
                     instance.state?.saveSession({ ...session, ...me })
             })
             .catch(failure => expireOn401(failure, session.userId))
@@ -285,6 +298,36 @@ function Dashboard({ session }: { session: Session }) {
                                 )
                             }
                         />
+                        <TableRow
+                            icon={<TableRowAssetIcon name="BadgeIcon" />}
+                            label="Badges"
+                            subLabel={
+                                owner
+                                    ? 'Criar, editar e apagar badges do HueCord'
+                                    : 'Ver as badges do HueCord'
+                            }
+                            arrow
+                            onPress={() =>
+                                navigation.navigate(
+                                    RouteNames[Setting.AdminBadges],
+                                )
+                            }
+                        />
+                        {owner && (
+                            <TableRow
+                                icon={
+                                    <TableRowAssetIcon name="AnnouncementsIcon" />
+                                }
+                                label="Avisos"
+                                subLabel="Mandar recados e atualizações na conversa HueCord"
+                                arrow
+                                onPress={() =>
+                                    navigation.navigate(
+                                        RouteNames[Setting.AdminNotices],
+                                    )
+                                }
+                            />
+                        )}
                         {owner && (
                             <TableRow
                                 icon={<TableRowAssetIcon name="ShieldIcon" />}

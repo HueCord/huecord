@@ -58,7 +58,10 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
         const loggedOut = () => {
             const { userId, session } = state.get()
             if (userId && session) {
-                void client.panel(session.token).logout().catch(() => {})
+                void client
+                    .panel(session.token)
+                    .logout()
+                    .catch(() => {})
                 state.clearSession(userId)
             }
             state.setUser(null)

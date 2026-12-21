@@ -72,7 +72,40 @@ export interface UserDetail {
     user: Omit<AppUser, 'premium'> | null
     role: Role | null
     premium: PremiumEntry[]
+    badges: string[]
     payments?: Payment[]
+}
+
+export interface BadgeInput {
+    label: string
+    description: string
+    icon: string | null
+    link: string | null
+    premium: boolean
+    position: number
+}
+
+export interface PanelBadge extends BadgeInput {
+    id: string
+    count: number
+}
+
+export type NoticeKind = 'notice' | 'update'
+
+export interface NoticeInput {
+    title?: string
+    body: string
+    link?: string
+    kind: NoticeKind
+}
+
+export interface Notice {
+    id: number
+    title: string | null
+    body: string
+    link: string | null
+    kind: NoticeKind
+    createdAt: number
 }
 
 export interface AdminEntry {
@@ -123,6 +156,7 @@ const Messages: Record<string, string> = {
     NOT_AUTHORIZED_YET: 'Autorize no navegador primeiro',
     INVALID_USER_ID: 'ID do Discord inválido',
     INVALID_EXPIRES_AT: 'O prazo precisa ser no futuro',
+    BADGE_NOT_FOUND: 'Essa badge não existe mais',
 }
 
 export class AdminApiError extends Error {
@@ -213,6 +247,11 @@ export function createAdminClient(
             )
             return status !== 202
         },
+        notices: (after = 0) =>
+            call<{ notices: Notice[] }>(
+                'GET',
+                `/notices${query({ after: after || undefined })}`,
+            ),
         confirmBrowserLogin: (verifier: string, code: string) =>
             call<Session>('POST', '/auth/discord/confirm', {
                 body: { verifier, code },
@@ -264,6 +303,42 @@ export function createAdminClient(
                         { token },
                     ),
                 audit: () => get<{ entries: AuditEntry[] }>('/panel/audit'),
+                badges: () => get<{ badges: PanelBadge[] }>('/panel/badges'),
+                saveBadge: (id: string, badge: BadgeInput) =>
+                    call<{ badges: PanelBadge[] }>(
+                        'PUT',
+                        `/panel/badges/${encodeURIComponent(id)}`,
+                        { token, body: badge },
+                    ),
+                deleteBadge: (id: string) =>
+                    call<{ removed: boolean }>(
+                        'DELETE',
+                        `/panel/badges/${encodeURIComponent(id)}`,
+                        { token },
+                    ),
+                grantBadge: (userId: string, id: string) =>
+                    call<{ badges: string[] }>(
+                        'PUT',
+                        `/panel/users/${encodeURIComponent(userId)}/badges/${encodeURIComponent(id)}`,
+                        { token },
+                    ),
+                revokeBadge: (userId: string, id: string) =>
+                    call<{ removed: boolean }>(
+                        'DELETE',
+                        `/panel/users/${encodeURIComponent(userId)}/badges/${encodeURIComponent(id)}`,
+                        { token },
+                    ),
+                publishNotice: (notice: NoticeInput) =>
+                    call<{ id: number }>('POST', '/panel/notices', {
+                        token,
+                        body: notice,
+                    }),
+                deleteNotice: (id: number) =>
+                    call<{ removed: boolean }>(
+                        'DELETE',
+                        `/panel/notices/${id}`,
+                        { token },
+                    ),
             }
         },
     }

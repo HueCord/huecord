@@ -14,7 +14,7 @@ import {
 import { useLoad, usePanel } from '../hooks'
 import { act, confirm, ErrorText, Muted, toast } from '../ui'
 import type { RouteProp } from '@react-navigation/core'
-import type { PanelClient, PremiumEntry } from '../api'
+import type { PanelBadge, PanelClient, PremiumEntry } from '../api'
 
 const {
     Button,
@@ -34,6 +34,8 @@ const Durations: Array<[days: number, label: string]> = [
     [365, '1 ano'],
     [0, 'Para sempre'],
 ]
+
+const loadBadges = (panel: PanelClient) => panel.badges()
 
 const PaymentStatus: Record<string, string> = {
     paid: 'Pago',
@@ -60,6 +62,7 @@ export default function UserScreen() {
     const { panel, session } = usePanel()
     const loadUser = useCallback((p: PanelClient) => p.user(userId), [userId])
     const { data, error, reload } = useLoad(loadUser)
+    const badges = useLoad(loadBadges)
     const [days, setDays] = useState(30)
     const [note, setNote] = useState('')
     const [saving, setSaving] = useState(false)
@@ -115,6 +118,35 @@ export default function UserScreen() {
         )
             void reload()
     }
+
+    async function toggleBadge(badge: PanelBadge, has: boolean) {
+        if (!panel) return
+        if (
+            has &&
+            !(await confirm(
+                'Tirar a badge?',
+                `${name} perde a badge ${badge.label}.`,
+                'Tirar',
+                true,
+            ))
+        )
+            return
+        if (
+            await act(
+                () =>
+                    has
+                        ? panel.revokeBadge(userId, badge.id)
+                        : panel.grantBadge(userId, badge.id),
+                has ? 'Badge tirada' : 'Badge dada',
+                session?.userId,
+            )
+        ) {
+            void reload()
+            void badges.reload()
+        }
+    }
+
+    const manual = badges.data?.badges.filter(badge => !badge.premium) ?? []
 
     const copyId = () => {
         Clipboard.setString(userId)
@@ -231,6 +263,39 @@ export default function UserScreen() {
                                 onPress={() => void grant()}
                             />
                         </Stack>
+                    )}
+
+                    {data && manual.length > 0 && (
+                        <TableRowGroup title="Badges">
+                            {manual.map(badge => {
+                                const has = data.badges.includes(badge.id)
+                                return (
+                                    <TableRow
+                                        key={badge.id}
+                                        label={badge.label}
+                                        subLabel={
+                                            has
+                                                ? 'Tem esta badge'
+                                                : badge.description
+                                        }
+                                        trailing={
+                                            <Button
+                                                size="sm"
+                                                variant={
+                                                    has
+                                                        ? 'destructive'
+                                                        : 'secondary'
+                                                }
+                                                text={has ? 'Tirar' : 'Dar'}
+                                                onPress={() =>
+                                                    void toggleBadge(badge, has)
+                                                }
+                                            />
+                                        }
+                                    />
+                                )
+                            })}
+                        </TableRowGroup>
                     )}
 
                     {data?.payments && (

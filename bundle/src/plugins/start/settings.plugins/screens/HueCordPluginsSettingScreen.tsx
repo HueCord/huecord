@@ -35,6 +35,7 @@ import { Image, ScrollView, View } from 'react-native'
 import HueCordIcon from '~assets/HueCordIcon'
 import {
     belongsOnPage,
+    isSupportPlugin,
     matchInfoOfManifest,
     usePluginClaimsVersion,
 } from '../claims'
@@ -114,8 +115,8 @@ const Filters: FilterAndSortActionSheetProps['filters'] = {
     Bibliotecas: {
         icon:
             getAssetIdByName('BookCheckIcon') ?? getAssetIdByName('FileIcon')!,
-        desc: 'Complementos que outros plugins usam. Ficam fora da lista normal.',
-        filter: plugin => plugin.manifest.library === true,
+        desc: 'Complementos que outros plugins usam e pacotes de temas. Ficam fora da lista normal.',
+        filter: plugin => isSupportPlugin(matchInfoOfManifest(plugin.manifest)),
     },
 } satisfies FilterAndSortActionSheetProps['filters']
 const DefaultFilters: FilterAndSortActionSheetProps['filter'] = [

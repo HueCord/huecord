@@ -1,7 +1,7 @@
 {
   "id": "huecord.user-badges",
-  "name": "Insígnias de usuário",
-  "description": "Insígnias para colaboradores e apoiadores do HueCord.",
+  "name": "Insígnias do HueCord",
+  "description": "Mostra insígnias nos perfis de colaboradores e apoiadores do HueCord.",
   "i18n": {
     "en": {
       "name": "User Badges",

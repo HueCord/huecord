@@ -1,7 +1,7 @@
 {
   "id": "huecord.no-track",
   "name": "Sem rastreamento",
-  "description": "Desativa as análises do Discord e do Sentry.",
+  "description": "Desliga a coleta de dados de uso do Discord e o envio de relatórios de erro (Sentry).",
   "i18n": {
     "en": {
       "name": "No Tracking",

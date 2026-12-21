@@ -1,7 +1,7 @@
 {
   "id": "huecord.settings",
-  "name": "Configurações",
-  "description": "Interface de configurações do HueCord.",
+  "name": "Configurações do HueCord",
+  "description": "Tela de configurações do HueCord.",
   "i18n": {
     "en": {
       "name": "Settings",

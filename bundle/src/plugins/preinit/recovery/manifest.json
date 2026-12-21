@@ -1,7 +1,7 @@
 {
   "id": "huecord.recovery",
-  "name": "Recuperação",
-  "description": "Trata erros e oferece opções de solução de problemas para o HueCord.",
+  "name": "Modo de recuperação",
+  "description": "Mostra opções para resolver problemas quando o HueCord dá erro.",
   "i18n": {
     "en": {
       "name": "Recovery",

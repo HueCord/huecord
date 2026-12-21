@@ -1,7 +1,7 @@
 {
   "id": "huecord.message-fix",
-  "name": "MessageFix",
-  "description": "Garante que toda mensagem enviada tenha um nonce.",
+  "name": "Correção de envio de mensagens",
+  "description": "Garante que cada mensagem enviada tenha um identificador, evitando falhas no envio.",
   "i18n": {
     "en": {
       "name": "MessageFix",

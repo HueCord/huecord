@@ -1,7 +1,7 @@
 {
   "id": "huecord.settings.plugins",
-  "name": "Configurações de plugins",
-  "description": "Interface de gerenciamento de plugins do HueCord.",
+  "name": "Gerenciador de plugins",
+  "description": "Tela para instalar, configurar e atualizar plugins.",
   "i18n": {
     "en": {
       "name": "Plugin Settings",

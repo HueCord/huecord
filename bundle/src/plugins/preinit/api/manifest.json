@@ -1,7 +1,7 @@
 {
   "id": "huecord.api",
   "name": "API de plugins",
-  "description": "Fornece a API de plugins do HueCord.",
+  "description": "Base que os plugins usam para funcionar no HueCord.",
   "i18n": {
     "en": {
       "name": "Plugin API",

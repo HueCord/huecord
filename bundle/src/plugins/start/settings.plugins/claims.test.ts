@@ -28,6 +28,25 @@ describe('belongsOnPage', () => {
         )
     })
 
+    test('pacotes de tema ficam só na tela de Temas', () => {
+        const pack = {
+            ...info('a.icons'),
+            dependencies: { 'huecord.api.themes': { optional: false } },
+        }
+        expect(belongsOnPage(pack)).toBe(false)
+        expect(belongsOnPage(info('huecord.api.themes'))).toBe(false)
+        expect(belongsOnPage(pack, undefined, true)).toBe(true)
+        expect(belongsOnPage(pack, p => p.id === 'a.icons')).toBe(true)
+    })
+
+    test('quem usa a API de temas só se quiser continua na lista', () =>
+        expect(
+            belongsOnPage({
+                ...info('a.plugin'),
+                dependencies: { 'huecord.api.themes': { optional: true } },
+            }),
+        ).toBe(true))
+
     test('uma página própria ainda pode reunir bibliotecas', () => {
         expect(belongsOnPage(info('a.lib', true), p => p.id === 'a.lib')).toBe(
             true,

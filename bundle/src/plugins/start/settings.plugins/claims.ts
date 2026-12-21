@@ -39,6 +39,13 @@ function matches(match: PluginMatch, plugin: PluginMatchInfo) {
     }
 }
 
+const ThemesApiId = 'huecord.api.themes'
+
+export const isSupportPlugin = (plugin: PluginMatchInfo) =>
+    plugin.library ||
+    plugin.id === ThemesApiId ||
+    plugin.dependencies[ThemesApiId]?.optional === false
+
 export function belongsOnPage(
     plugin: PluginMatchInfo,
     match?: PluginMatch,
@@ -46,7 +53,8 @@ export function belongsOnPage(
     needsAttention = false,
 ) {
     if (match) return matches(match, plugin)
-    if (plugin.library && !showLibraries && !needsAttention) return false
+    if (isSupportPlugin(plugin) && !showLibraries && !needsAttention)
+        return false
     for (const claim of claims) if (matches(claim, plugin)) return false
     return true
 }

@@ -221,7 +221,7 @@ export default function HueCordPluginsUpdatesSettingScreen() {
         )
 
     return (
-        <Page spacing={16}>
+        <Page spacing={16} inset={false}>
             <Text variant="text-sm/medium" color="text-subtle">
                 {progress
                     ? `Baixando ${nameOf(progress.id)} v${progress.version}: ${formatBytes(progress.received)} / ${formatBytes(progress.total)} (${progress.index} de ${progress.count})`

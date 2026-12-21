@@ -3,6 +3,7 @@ import { getAssetIdByName } from '@huecord/assets'
 import { FormSwitch } from '@huecord/components'
 import { styles } from '@huecord/components/_'
 import Page from '@huecord/components/Page'
+import { ReactNativeSafeAreaContext } from '@huecord/externals/react-native-safe-area-context'
 import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { ToastActionCreators } from '@huecord/discord/actions'
 import { Tokens } from '@huecord/discord/common/tokens'
@@ -316,11 +317,12 @@ export default function HueCordPluginsAdvancedSettingScreen() {
                 `Última verificação: ${new Date(settings.lastUpdateCheck).toLocaleString()}`)
 
     const pausedAmount = getPausedAmount()
+    const { bottom } = ReactNativeSafeAreaContext.useSafeAreaInsets()
 
     return (
-        <Page spacing={0}>
+        <Page spacing={0} inset={false}>
             <ScrollView keyboardShouldPersistTaps="handled" style={styles.flex}>
-                <Stack spacing={16} style={{ paddingBottom: 32 }}>
+                <Stack spacing={16} style={{ paddingBottom: 32 + bottom }}>
                     <Stack direction="horizontal" spacing={8}>
                         <View style={styles.grow}>
                             <TextInput

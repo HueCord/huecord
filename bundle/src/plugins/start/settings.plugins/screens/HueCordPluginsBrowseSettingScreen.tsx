@@ -41,7 +41,7 @@ export function BrowsePage(props: Partial<BrowsePageProps>) {
     return (
         <LayerScope>
             <PluginTooltipsProvider>
-                <Page spacing={16}>
+                <Page spacing={16} inset={false}>
                     <Screen {...props} />
                 </Page>
             </PluginTooltipsProvider>

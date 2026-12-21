@@ -185,13 +185,14 @@ export function BrowsePluginMasonryFlashList({
 }) {
     const numColumns = useNumColumns()
     const hideTooltips = useHidePluginTooltips()
+    const { bottom } = ReactNativeSafeAreaContext.useSafeAreaInsets()
 
     return (
         <FlashList
             maintainVisibleContentPosition={MaintainVisibleContentPosition}
             masonry
             style={gutterCompensation}
-            contentContainerStyle={{ paddingBottom: 16, flexGrow: 1 }}
+            contentContainerStyle={{ paddingBottom: 16 + bottom, flexGrow: 1 }}
             data={entries}
             onScrollBeginDrag={hideTooltips}
             fadingEdgeLength={16}

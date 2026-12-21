@@ -1,14 +1,20 @@
 import { getAssetIdByName } from '@huecord/assets'
 import { Design } from '@huecord/discord/design'
 import { SettingListRenderer } from '@huecord/discord/modules/settings/renderer'
+import { ReactNativeSafeAreaContext } from '@huecord/externals/react-native-safe-area-context'
 import { Linking, ScrollView, View } from 'react-native'
 import { Setting } from '../constants'
 
 const { Button, Card, Stack, Text } = Design
 
 export default function HueCordSettingScreen() {
+    const { bottom } = ReactNativeSafeAreaContext.useSafeAreaInsets()
+
     return (
-        <ScrollView style={{ flex: 1 }}>
+        <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ paddingBottom: 16 + bottom }}
+        >
             <Stack spacing={0}>
                 <View style={{ padding: 16, paddingBottom: 0 }}>
                     <DonateCard />

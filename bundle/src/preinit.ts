@@ -23,6 +23,8 @@ onModuleFirstRequired(IndexModuleId, function onIndexRequired() {
         import('@huecord/assets/preinit')
         // @as-require
         import('@huecord/discord/preinit')
+        // @as-require
+        import('./patches/repair-read-state-versions')
 
         onModuleInitialized(IndexModuleId, function onIndexInitialized() {
             if (__DEV__)

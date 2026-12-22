@@ -35,6 +35,14 @@ const fakeSentryCarrier = new Proxy(
     },
 )
 
+const EmptyResponse = {
+    ok: true,
+    status: 204,
+    body: null,
+    text: '',
+    headers: {},
+}
+
 const getFakeCarrier = () => fakeSentryCarrier
 
 registerInternalPlugin(manifest, {
@@ -160,7 +168,7 @@ registerInternalPlugin(manifest, {
                     return instead(HTTP, 'post', (args, original) => {
                         const [{ url }] = args
                         if (telemetryEndpoints.has(url))
-                            return Promise.resolve()
+                            return Promise.resolve(EmptyResponse)
 
                         return original.apply(this, args)
                     })

@@ -8,19 +8,26 @@ export interface AdminSnapshot {
 
 interface Options {
     sessions: Record<string, Session>
+    staff?: string[]
     save(sessions: Record<string, Session>): void
+    saveStaff?(ids: string[]): void
 }
 
-export function createAdminState({ sessions: initial, save }: Options) {
+export function createAdminState({
+    sessions: initial,
+    staff: knownStaff = [],
+    save,
+    saveStaff,
+}: Options) {
     let sessions = { ...initial }
-    const staff = new Map<string, boolean>()
+    const staff = new Set(knownStaff)
     let userId: string | null = null
     let snapshot: AdminSnapshot = { userId, visible: false, session: null }
     const listeners = new Set<() => void>()
 
     function update() {
         const session = (userId && sessions[userId]) || null
-        const visible = Boolean(userId && (session || staff.get(userId)))
+        const visible = Boolean(userId && (session || staff.has(userId)))
         if (
             snapshot.userId === userId &&
             snapshot.visible === visible &&
@@ -29,6 +36,13 @@ export function createAdminState({ sessions: initial, save }: Options) {
             return
         snapshot = { userId, visible, session }
         for (const listener of listeners) listener()
+    }
+
+    function writeStaff(id: string, isStaff: boolean) {
+        if (staff.has(id) === isStaff) return
+        if (isStaff) staff.add(id)
+        else staff.delete(id)
+        saveStaff?.([...staff])
     }
 
     function writeSessions(next: Record<string, Session>) {
@@ -47,7 +61,7 @@ export function createAdminState({ sessions: initial, save }: Options) {
             update()
         },
         setStaff(id: string, isStaff: boolean) {
-            staff.set(id, isStaff)
+            writeStaff(id, isStaff)
             if (!isStaff && sessions[id]) {
                 const { [id]: _, ...rest } = sessions
                 writeSessions(rest)
@@ -55,7 +69,7 @@ export function createAdminState({ sessions: initial, save }: Options) {
             update()
         },
         saveSession(session: Session) {
-            staff.set(session.userId, true)
+            writeStaff(session.userId, true)
             writeSessions({ ...sessions, [session.userId]: session })
             update()
         },

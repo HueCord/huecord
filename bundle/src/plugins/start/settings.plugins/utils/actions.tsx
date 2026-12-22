@@ -21,6 +21,7 @@ import {
     showPluginUnusedDependenciesAlert,
 } from './alerts'
 import { pluginToggles } from './busy'
+import { reloadPrompt, startOrWaitForReload } from './reload'
 import { installPlugins } from './repos'
 import { messageOf } from './strings'
 import type { AnyPlugin } from '@huecord/plugins/_'
@@ -48,7 +49,8 @@ export async function handleEnablePlugin(plugin: AnyPlugin) {
         dep => !isPluginEnabledInActiveSlot(dep),
     )
 
-    const action = () => pluginToggles.run(plugin.manifest.id, enable)
+    const action = () =>
+        reloadPrompt.hold(() => pluginToggles.run(plugin.manifest.id, enable))
 
     async function enable() {
         try {
@@ -59,7 +61,7 @@ export async function handleEnablePlugin(plugin: AnyPlugin) {
         }
 
         try {
-            await runPluginLate(plugin)
+            await startOrWaitForReload(plugin)
         } catch (e) {
             showErrorToast(messageOf(e), 'START_ERROR')
         }
@@ -89,7 +91,9 @@ export async function handleDisablePlugin(plugin: AnyPlugin) {
     const required = getPluginDependents(plugin)
 
     const action = (keepRunning: Set<string>) =>
-        pluginToggles.run(plugin.manifest.id, () => disable(keepRunning))
+        reloadPrompt.hold(() =>
+            pluginToggles.run(plugin.manifest.id, () => disable(keepRunning)),
+        )
 
     const disable = async (keepRunning: Set<string>) => {
         await disablePluginInActiveSlot(plugin)

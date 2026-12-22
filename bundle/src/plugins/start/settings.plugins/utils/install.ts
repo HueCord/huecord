@@ -3,7 +3,6 @@ import {
     isPluginEnabledInActiveSlot,
     pList,
     resyncPluginSources,
-    runPluginLate,
 } from '@huecord/plugins/_'
 import {
     installFromRepo,
@@ -13,6 +12,7 @@ import {
 import { sleep } from '@huecord/utils/promise'
 import { isRetryable } from '../../settings.themes/update'
 import { installAndStart } from './install-flow'
+import { reloadPrompt, startOrWaitForReload } from './reload'
 
 const WaitStep = 100
 const WaitLimit = 10_000
@@ -32,17 +32,19 @@ export function isInstalledAndEnabled(id: string) {
 }
 
 export function installAndStartPlugins(ids: string[]) {
-    return installAndStart(ids, {
-        get: id => pList.get(id),
-        plan: id => planInstall(id, { skipMissingOptionals: true }),
-        install: plan =>
-            installFromRepo(plan as Parameters<typeof installFromRepo>[0]),
-        refresh: refreshAllRepos,
-        isRetryable,
-        resync: resyncPluginSources,
-        waitFor: waitForPlugin,
-        isEnabled: isPluginEnabledInActiveSlot,
-        enable: plugin => enablePluginInActiveSlot(plugin, true),
-        start: runPluginLate,
-    })
+    return reloadPrompt.hold(() =>
+        installAndStart(ids, {
+            get: id => pList.get(id),
+            plan: id => planInstall(id, { skipMissingOptionals: true }),
+            install: plan =>
+                installFromRepo(plan as Parameters<typeof installFromRepo>[0]),
+            refresh: refreshAllRepos,
+            isRetryable,
+            resync: resyncPluginSources,
+            waitFor: waitForPlugin,
+            isEnabled: isPluginEnabledInActiveSlot,
+            enable: plugin => enablePluginInActiveSlot(plugin, true),
+            start: startOrWaitForReload,
+        }),
+    )
 }

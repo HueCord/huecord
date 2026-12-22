@@ -12,6 +12,7 @@ import {
 } from '@huecord/plugins/_/repositories'
 import { formatVersion } from '@huecord/plugins/utils'
 import { showErrorToast } from './alerts'
+import { reloadPrompt } from './reload'
 import { messageOf } from './strings'
 import { describeIssue } from './updates'
 import type { AnyPlugin } from '@huecord/plugins/_'
@@ -114,8 +115,10 @@ export async function installPlugins(
         })
         if (!confirmed) return false
 
-        await installFromRepo(confirmed)
-        await resyncPluginSources()
+        await reloadPrompt.hold(async () => {
+            await installFromRepo(confirmed)
+            await resyncPluginSources()
+        })
         return true
     } catch (e) {
         handlePotentialPlanResolveError(e)

@@ -3,6 +3,7 @@ import { registerInternalPlugin } from '@huecord/plugins/_'
 import { refreshAllRepos, updatePlugins } from '@huecord/plugins/_/repositories'
 import { sleep } from '@huecord/utils/promise'
 import apiManifest from '../../preinit/api.themes/manifest.json'
+import { reloadPrompt } from '../settings.plugins/utils/reload'
 import { messageOf } from '../settings.plugins/utils/strings'
 import manifest from './manifest.json'
 import { updateWithRetries } from './update'
@@ -13,11 +14,14 @@ registerInternalPlugin(manifest, {
             text: 'Baixando e instalando os plugins de temas...',
         })
 
-        updateWithRetries([manifest.id, apiManifest.id], {
-            update: ids => updatePlugins(ids),
-            refresh: refreshAllRepos,
-            wait: sleep,
-        }).then(result => {
+        const update = () =>
+            updateWithRetries([manifest.id, apiManifest.id], {
+                update: ids => updatePlugins(ids),
+                refresh: refreshAllRepos,
+                wait: sleep,
+            })
+
+        reloadPrompt.hold(update).then(result => {
             if (!result.errors.length) return
 
             ToastActionCreators.open('HUECORD_THEMES_STUB_UPDATE_ERRORS', {

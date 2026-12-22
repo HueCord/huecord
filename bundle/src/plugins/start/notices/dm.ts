@@ -1,6 +1,7 @@
 import { Dispatcher } from '@huecord/discord/common/flux'
-import { onFluxEventDispatched, Stores } from '@huecord/discord/flux'
+import { getStore, onFluxEventDispatched, Stores } from '@huecord/discord/flux'
 import { withProps } from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
 import { beforeJSX } from '@huecord/react/jsx-runtime'
 import { lazyModule } from '@huecord/utils/modules/lazy'
 import HueCordIconUri from '../../../assets/HueCordIcon.webp'
@@ -12,6 +13,7 @@ import {
     noticeMessage,
     noticeMessages,
 } from './messages'
+import { withoutFakeReadStates } from './versions'
 import type { DiscordModules } from '@huecord/discord/types'
 import type { UnpatchFunction } from '@huecord/patcher/types'
 import type { FC, ReactNode } from 'react'
@@ -84,9 +86,10 @@ interface ChatInputGuardModule {
 type ChannelStore = { getChannel(id: string): unknown }
 type UserStore = { getCurrentUser(): unknown }
 type SelectedChannelStore = { getChannelId(): string | null | undefined }
+type ConnectionStore = { isConnected(): boolean }
+type ReadStateStore = { getAllReadStates(...args: unknown[]): unknown }
 
 const HttpMethodNames: HttpMethod[] = ['get', 'post', 'put', 'patch', 'del']
-const ResetEvents = ['CONNECTION_OPEN', 'CACHE_LOADED', 'CACHE_LOADED_LAZY']
 
 const GuardMessage = 'Esta é a conversa oficial do HueCord.'
 const GuardSubtext =
@@ -107,6 +110,9 @@ function store<T>(name: string): T | undefined {
 
 const isLoggedIn = () =>
     Boolean(store<UserStore>('UserStore')?.getCurrentUser())
+
+const isConnected = () =>
+    store<ConnectionStore>('GatewayConnectionStore')?.isConnected() === true
 
 const isViewing = () =>
     isFakeChannel(
@@ -165,7 +171,6 @@ export function installFakeDm(state: NoticesState): UnpatchFunction {
             messageId: ackMessageId(notices, lastReadId),
             manual: false,
             newMentionCount: unread,
-            version: Date.now(),
         })
     }
 
@@ -205,7 +210,7 @@ export function installFakeDm(state: NoticesState): UnpatchFunction {
     function sync() {
         pending = undefined
         const create = createRecord
-        if (!create || !isLoggedIn()) return
+        if (!create || !isLoggedIn() || !isConnected()) return
 
         const snapshot = state.get()
         if (!snapshot.visible) {
@@ -239,10 +244,10 @@ export function installFakeDm(state: NoticesState): UnpatchFunction {
 
     undos.push(state.subscribe(schedule))
 
-    for (const event of ResetEvents) {
-        Dispatcher.subscribe(event, reset)
-        undos.push(() => Dispatcher.unsubscribe(event, reset))
-    }
+    Dispatcher.subscribe('CONNECTION_OPEN', reset)
+    undos.push(() => Dispatcher.unsubscribe('CONNECTION_OPEN', reset))
+    Dispatcher.subscribe('CONNECTION_RESUMED', schedule)
+    undos.push(() => Dispatcher.unsubscribe('CONNECTION_RESUMED', schedule))
     Dispatcher.subscribe('CHANNEL_SELECT', selected)
     undos.push(() => Dispatcher.unsubscribe('CHANNEL_SELECT', selected))
 
@@ -368,6 +373,18 @@ export function installFakeDm(state: NoticesState): UnpatchFunction {
                 ])
             },
         ),
+    )
+
+    undos.push(
+        getStore<ReadStateStore>('ReadStateStore', readStates => {
+            undos.push(
+                instead(readStates, 'getAllReadStates', (args, original) =>
+                    withoutFakeReadStates(
+                        Reflect.apply(original, readStates, args),
+                    ),
+                ),
+            )
+        }),
     )
 
     const messagesDatabase = lazyModule(

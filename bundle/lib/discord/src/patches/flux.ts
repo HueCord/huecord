@@ -1,11 +1,11 @@
-import { Dispatcher } from '../common/flux'
+import { DiscordDispatcher } from '../common/flux'
 import type { FluxEventDispatchPatch } from '../flux/dispatcher'
 
 export const fPatchesAll: Set<FluxEventDispatchPatch<any>> = new Set()
 export const fPatches: Map<string, Set<FluxEventDispatchPatch<any>>> = new Map()
 
-const originalDispatch = Dispatcher.dispatch.bind(Dispatcher)
-Dispatcher.dispatch = payload => {
+const originalDispatch = DiscordDispatcher.dispatch.bind(DiscordDispatcher)
+DiscordDispatcher.dispatch = payload => {
     let res: typeof payload | undefined | void = payload
 
     for (const patch of fPatchesAll)

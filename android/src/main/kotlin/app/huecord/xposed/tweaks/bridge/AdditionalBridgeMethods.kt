@@ -3,10 +3,13 @@ package app.huecord.xposed.tweaks.bridge
 import android.content.ComponentName
 import android.content.Intent
 import app.huecord.bridge.asDelegate
+import app.huecord.core.atomicWriteUtf8
 import app.huecord.reloadApp
 import app.huecord.xposed.api.registerNativeMethod
 import app.huecord.xposed.openFileGuarded
 import app.huecord.xposed.tweak
+import okio.FileSystem
+import okio.Path.Companion.toPath
 import java.io.File
 
 private const val MANAGER_PACKAGE = "app.huecord.manager"
@@ -61,11 +64,8 @@ val additionalBridgeMethods by tweak {
             val argv = args.asDelegate()
             val path by argv.string()
             val contents by argv.string()
-            File(path).apply {
-                if (isDirectory) throw Error("Path is a directory: $path")
-                parentFile?.mkdirs()
-                writeText(contents)
-            }
+            if (File(path).isDirectory) throw Error("Path is a directory: $path")
+            FileSystem.SYSTEM.atomicWriteUtf8(path.toPath(), contents)
 
             null
         }

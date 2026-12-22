@@ -10,7 +10,6 @@ import {
 } from '@huecord/discord/modules/settings'
 import {
     isPluginFailed,
-    isPluginPendingReload,
     isPluginStarted,
     pEmitter,
     pList,
@@ -23,9 +22,9 @@ import defer * as NavigatorHeaderWithIcon from './components/NavigatorHeaderWith
 import { PluginFileInstallConfirmAlert } from './components/PluginInstallConfirmAlert'
 import PluginInstallFailedAlert from './components/PluginInstallFailedAlert'
 import PluginsFailedToStartAlert from './components/PluginsFailedToStartAlert'
-import PluginsRequireReloadAlert from './components/PluginsRequireReloadAlert'
 import { forgetSettings, rememberSettings } from './utils/knownSettings'
 import { isInSettings } from './utils/navigation'
+import { needsReload, reloadPrompt } from './utils/reload'
 import { createRemountScheduler } from './utils/remount'
 import type { ReactNavigationParamList } from '@huecord/externals/react-navigation'
 import type { AnyPlugin } from '@huecord/plugins/_'
@@ -33,7 +32,6 @@ import type { PluginApi } from '@huecord/plugins/types'
 import type { StackScreenProps } from '@react-navigation/stack'
 import type { NavigationLike } from './utils/navigation'
 
-const PluginsRequireReloadAlertKey = 'plugins-require-reload'
 const PluginsFailedToStartAlertKey = 'plugins-failed-to-start'
 
 const registeredSettings = new Set<string>()
@@ -116,20 +114,6 @@ pEmitter.on('liveChange', () => remount.request())
 
 for (const plugin of pList.values()) registerPluginSettings(plugin)
 
-function showPendingReloadAlertIfNeeded() {
-    const plugins = [...pList.values()].filter(plugin =>
-        isPluginPendingReload(plugin),
-    )
-
-    if (!plugins.length) return
-
-    AlertActionCreators.dismissAlert(PluginsRequireReloadAlertKey)
-    AlertActionCreators.openAlert(
-        PluginsRequireReloadAlertKey,
-        <PluginsRequireReloadAlert plugins={plugins} />,
-    )
-}
-
 function showErrorAlertIfNeeded() {
     const plugins = [...pList.values()].filter(plugin => isPluginFailed(plugin))
 
@@ -152,7 +136,7 @@ pEmitter.on('unregister', plugin => {
 })
 
 pEmitter.on('stateUpdate', plugin => {
-    if (isPluginPendingReload(plugin)) showPendingReloadAlertIfNeeded()
+    if (needsReload(plugin)) reloadPrompt.request()
 
     const { id } = plugin.manifest
     if (!isPluginFailed(plugin)) alertedFailures.delete(id)
@@ -214,4 +198,4 @@ function showInstallToast(text: string, id: string) {
 }
 
 showErrorAlertIfNeeded()
-showPendingReloadAlertIfNeeded()
+reloadPrompt.request()

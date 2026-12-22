@@ -1,7 +1,4 @@
-import {
-    AlertActionCreators,
-    ToastActionCreators,
-} from '@huecord/discord/actions'
+import { ToastActionCreators } from '@huecord/discord/actions'
 import { onSettingsModulesLoaded } from '@huecord/discord/modules/settings'
 import { NetInfo } from '@huecord/externals/react-native-community'
 import { JsonStorageUpdateMode } from '@huecord/json-storage'
@@ -156,10 +153,11 @@ function autoUpdateService(settings: Storage) {
             )
             if (text)
                 ToastActionCreators.open('HUECORD_PLUGINS_AUTO_UPDATED', {
-                    text,
+                    text: result.pending.length
+                        ? `${text}. Vale na próxima vez que o app abrir`
+                        : text,
                     variant: 'success',
                 })
-            if (result.pending.length) showReloadAlert(result.pending)
         } catch (e) {
             ToastActionCreators.open('HUECORD_PLUGIN_UPDATE_CHECK_FAILED', {
                 text: 'Não foi possível procurar atualizações de plugins',
@@ -178,20 +176,6 @@ function autoUpdateService(settings: Storage) {
         clearTimeout(first)
         clearInterval(timer)
     })
-}
-
-async function showReloadAlert(ids: string[]) {
-    const plugins = [...new Set(ids)]
-        .map(id => pList.get(id))
-        .filter(plugin => plugin !== undefined)
-    if (!plugins.length) return
-    const { default: PluginsRequireReloadAlert } = await import(
-        './components/PluginsRequireReloadAlert'
-    )
-    AlertActionCreators.openAlert(
-        'plugins-auto-update-reload',
-        createElement(PluginsRequireReloadAlert, { plugins }),
-    )
 }
 
 function defaultRepoRestoreService(

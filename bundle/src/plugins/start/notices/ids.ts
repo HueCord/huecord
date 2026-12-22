@@ -13,6 +13,11 @@ export function snowflakeAt(ms: number, sequence: number): string {
     ).toString()
 }
 
+export function isNoticeSnowflake(id: unknown): boolean {
+    if (typeof id !== 'string' || !/^\d{17,20}$/.test(id)) return false
+    return (BigInt(id) & Marker) === Marker
+}
+
 export function timestampOf(id: string): number {
     return Number(BigInt(id) >> TimestampShift) + DiscordEpoch
 }

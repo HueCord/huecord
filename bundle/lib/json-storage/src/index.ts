@@ -24,6 +24,9 @@ export const JsonStorageUpdateMode = {
     Load: 2,
 } as const
 
+const isPlainObject = (value: unknown): value is AnyObject =>
+    typeof value === 'object' && value !== null && !Array.isArray(value)
+
 export function JsonStorage<T extends AnyObject>(
     this: JsonStorage<T>,
     path: string,
@@ -34,6 +37,8 @@ export function JsonStorage<T extends AnyObject>(
         : `${getConstants().data}/${path}`
 
     const subscriptions = new Set<JsonStorageSubscription<T>>()
+    let writing: Promise<void> = Promise.resolve()
+    let reading: Promise<T> | undefined
 
     this.loaded = false
 
@@ -50,41 +55,71 @@ export function JsonStorage<T extends AnyObject>(
         return () => subscriptions.delete(callback)
     }
 
-    async function write(storage: JsonStorage<T>) {
-        try {
-            const contents = JSON.stringify(storage.cache)
-            await writeFile(fullPath, contents)
-        } catch (e) {
-            nativeLoggingHook(
-                `Failed to write storage (${fullPath}): ${getErrorStack(e)}`,
-                2,
-            )
-        }
-    }
-
-    this.get = async function () {
-        if (!(await this.exists())) {
-            this.cache = cloneDeep(options?.default ?? {})
-            await write(this)
-            this.loaded = true
-            return this.cache
-        }
-
-        const contents = await readFile(fullPath)
-        if (contents) {
-            this.loaded = true
+    function write(storage: JsonStorage<T>) {
+        writing = writing.then(async () => {
             try {
-                const cache = (this.cache = JSON.parse(contents))
-                for (const sub of subscriptions)
-                    sub(cache, JsonStorageUpdateMode.Load)
-                return cache
+                await writeFile(fullPath, JSON.stringify(storage.cache))
             } catch (e) {
                 nativeLoggingHook(
-                    `Failed to parse storage (${fullPath}): ${getErrorStack(e)}`,
+                    `Failed to write storage (${fullPath}): ${getErrorStack(e)}`,
                     2,
                 )
             }
+        })
+        return writing
+    }
+
+    function useDefault(storage: JsonStorage<T>) {
+        storage.cache = cloneDeep(options?.default ?? {})
+        storage.loaded = true
+        return storage.cache as T
+    }
+
+    async function read(storage: JsonStorage<T>): Promise<T> {
+        await writing
+
+        if (!(await storage.exists())) {
+            const cache = useDefault(storage)
+            await write(storage)
+            return cache
         }
+
+        let contents: string
+        try {
+            contents = await readFile(fullPath)
+        } catch (e) {
+            nativeLoggingHook(
+                `Failed to read storage (${fullPath}): ${getErrorStack(e)}`,
+                2,
+            )
+            return useDefault(storage)
+        }
+
+        try {
+            const cache = JSON.parse(contents)
+            if (!isPlainObject(cache)) throw new Error('Not a JSON object')
+            storage.cache = cache
+            storage.loaded = true
+        } catch (e) {
+            nativeLoggingHook(
+                `Failed to parse storage (${fullPath}): ${getErrorStack(e)}`,
+                2,
+            )
+            const cache = useDefault(storage)
+            await write(storage)
+            return cache
+        }
+
+        for (const sub of subscriptions)
+            sub(storage.cache as DeepPartial<T>, JsonStorageUpdateMode.Load)
+        return storage.cache as T
+    }
+
+    this.get = function () {
+        reading ??= read(this).finally(() => {
+            reading = undefined
+        })
+        return reading
     }
 
     this.set = async function (value: any, replace?: boolean) {
@@ -103,7 +138,7 @@ export function JsonStorage<T extends AnyObject>(
             )
     }
 
-    if (options?.load) this.get()
+    if (options?.load) void this.get()
 }
 
 JsonStorage.prototype.use = () => {

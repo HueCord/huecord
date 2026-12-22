@@ -73,3 +73,32 @@ describe('createAdminState', () => {
         expect(calls).toBe(2)
     })
 })
+
+describe('equipe conhecida', () => {
+    test('o menu aparece antes da resposta do servidor', () => {
+        const state = createAdminState({
+            sessions: {},
+            staff: ['1'],
+            save: () => {},
+        })
+        state.setUser('1')
+        expect(state.get().visible).toBe(true)
+        state.setUser('2')
+        expect(state.get().visible).toBe(false)
+    })
+
+    test('guarda quem entra e tira quem sai da equipe', () => {
+        const saved: string[][] = []
+        const state = createAdminState({
+            sessions: {},
+            save: () => {},
+            saveStaff: ids => saved.push(ids),
+        })
+        state.setUser('1')
+        state.setStaff('1', true)
+        state.setStaff('1', true)
+        state.setStaff('1', false)
+        expect(saved).toEqual([['1'], []])
+        expect(state.get().visible).toBe(false)
+    })
+})

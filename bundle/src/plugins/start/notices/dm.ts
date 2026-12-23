@@ -4,7 +4,7 @@ import { withProps } from '@huecord/modules/finders/filters'
 import { instead } from '@huecord/patcher'
 import { beforeJSX } from '@huecord/react/jsx-runtime'
 import { lazyModule } from '@huecord/utils/modules/lazy'
-import HueCordIconUri from '../../../assets/HueCordIcon.webp'
+import HueCordAvatarUri from '../../../assets/HueCordAvatar.webp'
 import { HueCordChannelId, HueCordUserId } from './constants'
 import { planRequest } from './guard'
 import {
@@ -100,7 +100,7 @@ const GuardMessage = 'Esta é a conversa oficial do HueCord.'
 const GuardSubtext =
     'Aqui chegam avisos e novidades do app. Não é possível responder.'
 
-const AvatarSource = { uri: HueCordIconUri }
+const AvatarSource = { uri: HueCordAvatarUri }
 
 const isFakeChannel = (id: unknown) => id === HueCordChannelId
 const isFakeUser = (user: AvatarUser) => user?.id === HueCordUserId
@@ -335,7 +335,7 @@ export function installFakeDm(state: NoticesState): UnpatchFunction {
         avatarUtils.instead(
             'getUserAvatarURL',
             function (this: unknown, args, original) {
-                if (isFakeUser(args[0])) return HueCordIconUri
+                if (isFakeUser(args[0])) return HueCordAvatarUri
                 return original.apply(this, args)
             },
         ),
@@ -349,7 +349,7 @@ export function installFakeDm(state: NoticesState): UnpatchFunction {
         lazyModule(
             withProps<AvatarUtilsNamespace>('getUserAvatarURL', 'isDataUri'),
         ).instead('getUserAvatarURL', function (this: unknown, args, original) {
-            if (isFakeUser(args[0])) return HueCordIconUri
+            if (isFakeUser(args[0])) return HueCordAvatarUri
             return original.apply(this, args)
         }),
     )

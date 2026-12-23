@@ -2,13 +2,17 @@ import { ToastActionCreators } from '@huecord/discord/actions'
 import { Dispatcher } from '@huecord/discord/common/flux'
 import { onSettingsModulesLoaded } from '@huecord/discord/modules/settings'
 import { registerInternalPlugin } from '@huecord/plugins/_'
-import { lookupGeneratedIconComponent } from '@huecord/utils/discord'
-import { fetchAllNotices } from './api'
-import { RefreshInterval, ToastKey } from './constants'
+import { AppState } from 'react-native'
+import HueCordAvatarUri from '../../../assets/HueCordAvatar.webp'
+import { fetchAllNotices, fetchRevision } from './api'
+import { FallbackInterval, RefreshInterval, ToastKey } from './constants'
 import { installFakeDm } from './dm'
 import { instance } from './instance'
 import manifest from './manifest.json'
+import { noticeTitle } from './messages'
 import { createNoticesState } from './state'
+import { createNoticesSync } from './sync'
+import type { Notice } from './notices'
 import type { StoredNotices } from './state'
 
 const DefaultStorage: StoredNotices = {
@@ -18,13 +22,15 @@ const DefaultStorage: StoredNotices = {
     seeded: false,
 }
 
-function announce(count: number) {
+function announce(fresh: Notice[]) {
+    const [notice] = fresh
+    if (!notice) return
     ToastActionCreators.open(ToastKey, {
         text:
-            count === 1
-                ? 'Novo aviso do HueCord'
-                : `${count} novos avisos do HueCord`,
-        icon: lookupGeneratedIconComponent('AnnouncementsIcon'),
+            fresh.length === 1
+                ? `HueCord: ${noticeTitle(notice) ?? 'novo aviso'}`
+                : `HueCord: ${fresh.length} avisos novos`,
+        icon: { type: 'avatar', src: HueCordAvatarUri, alt: 'HueCord' },
     })
 }
 
@@ -47,28 +53,31 @@ registerInternalPlugin<{ jsonStorage: StoredNotices }>(manifest, {
         instance.state = state
         cleanup(() => {
             instance.state = undefined
+            instance.refresh = undefined
         })
 
-        let syncing = false
-        const sync = async () => {
-            if (syncing) return
-            syncing = true
-            try {
-                const fresh = state.replace(await fetchAllNotices())
-                if (fresh.length) announce(fresh.length)
-            } catch (error) {
-                logger.warn('Falha ao buscar os avisos do HueCord', error)
-            } finally {
-                syncing = false
-            }
-        }
+        const sync = createNoticesSync({
+            fetchRevision,
+            fetchNotices: fetchAllNotices,
+            onNotices: notices => announce(state.replace(notices)),
+            onError: error =>
+                logger.warn('Falha ao buscar os avisos do HueCord', error),
+            fallbackInterval: FallbackInterval,
+        })
+        instance.refresh = () => sync(true)
 
-        const connected = () => void sync()
-        const timer = setInterval(connected, RefreshInterval)
-        Dispatcher.subscribe('CONNECTION_OPEN', connected)
+        const check = () => {
+            if (AppState.currentState === 'active') void sync()
+        }
+        const timer = setInterval(check, RefreshInterval)
+        const appState = AppState.addEventListener('change', check)
+        Dispatcher.subscribe('CONNECTION_OPEN', check)
+        Dispatcher.subscribe('CONNECTION_RESUMED', check)
         cleanup(() => {
             clearInterval(timer)
-            Dispatcher.unsubscribe('CONNECTION_OPEN', connected)
+            appState.remove()
+            Dispatcher.unsubscribe('CONNECTION_OPEN', check)
+            Dispatcher.unsubscribe('CONNECTION_RESUMED', check)
         })
 
         cleanup(installFakeDm(state))

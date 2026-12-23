@@ -3,15 +3,16 @@ import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
 import { useEffect, useRef } from 'react'
 import { Image, Linking, ScrollView, StyleSheet, View } from 'react-native'
-import HueCordIcon from '~assets/HueCordIcon'
+import HueCordAvatarUri from '../../../../assets/HueCordAvatar.webp'
 import { formatNoticeDate } from '../format'
 import { useNoticesSnapshot } from '../hooks'
 import { instance } from '../instance'
+import { noticeTitle } from '../messages'
 import type { Notice } from '../notices'
 
 const { Card, Stack, Text } = Design
 
-const UpdateTitle = 'Nova versão do HueCord'
+const AvatarSource = { uri: HueCordAvatarUri }
 
 const useStyles = Design.createStyles({
     tag: {
@@ -57,7 +58,7 @@ function OfficialTag() {
 function Author({ subtitle }: { subtitle: string }) {
     return (
         <View style={styles.row}>
-            <Image source={HueCordIcon} style={styles.avatar} />
+            <Image source={AvatarSource} style={styles.avatar} />
             <View style={styles.grow}>
                 <View style={styles.name}>
                     <Text variant="text-md/bold" color="text-strong">
@@ -74,8 +75,7 @@ function Author({ subtitle }: { subtitle: string }) {
 }
 
 function NoticeBubble({ notice }: { notice: Notice }) {
-    const title =
-        notice.title ?? (notice.kind === 'update' ? UpdateTitle : null)
+    const title = noticeTitle(notice)
     const { link } = notice
 
     return (

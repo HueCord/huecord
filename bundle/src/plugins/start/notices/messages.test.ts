@@ -34,7 +34,7 @@ describe('usuário HueCord', () => {
 })
 
 describe('conteúdo', () => {
-    test('título em negrito, texto e link', () =>
+    test('título em negrito e texto', () =>
         expect(
             noticeContent(
                 notice(1, {
@@ -43,7 +43,21 @@ describe('conteúdo', () => {
                     link: 'https://huecord.app',
                 }),
             ),
-        ).toBe('**Novidade**\nSaiu coisa nova\nhttps://huecord.app'))
+        ).toBe('**Novidade**\nSaiu coisa nova'))
+
+    test('o link vira um botão', () => {
+        const url = 'https://huecord.app'
+        expect(noticeMessage(notice(1, { link: url })).components).toEqual([
+            {
+                type: 1,
+                id: 1,
+                components: [
+                    { type: 2, id: 2, style: 5, label: 'Abrir link', url },
+                ],
+            },
+        ])
+        expect(noticeMessage(notice(1)).components).toEqual([])
+    })
 
     test('sem título só o texto', () =>
         expect(noticeContent(notice(1))).toBe('aviso 1'))

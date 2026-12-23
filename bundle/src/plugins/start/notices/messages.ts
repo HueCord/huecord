@@ -13,6 +13,20 @@ export interface RawUser {
     public_flags: number
 }
 
+interface RawLinkButton {
+    type: number
+    id: number
+    style: number
+    label: string
+    url: string
+}
+
+export interface RawActionRow {
+    type: number
+    id: number
+    components: RawLinkButton[]
+}
+
 export interface RawMessage {
     id: string
     channel_id: string
@@ -29,7 +43,7 @@ export interface RawMessage {
     mention_roles: never[]
     attachments: never[]
     embeds: never[]
-    components: never[]
+    components: RawActionRow[]
 }
 
 export interface RawChannel {
@@ -43,6 +57,10 @@ export interface RawChannel {
 
 const DirectMessageChannel = 1
 const DefaultMessage = 0
+const ActionRow = 1
+const Button = 2
+const LinkStyle = 5
+const LinkLabel = 'Abrir link'
 const UpdateTitle = 'Nova versão do HueCord'
 
 export const HueCordUser: RawUser = {
@@ -59,13 +77,21 @@ export const HueCordUser: RawUser = {
 export const noticeMessageId = (notice: Notice) =>
     snowflakeAt(notice.createdAt, notice.id)
 
+export const noticeTitle = (notice: Notice) =>
+    notice.title ?? (notice.kind === 'update' ? UpdateTitle : null)
+
 export function noticeContent(notice: Notice): string {
-    const title =
-        notice.title ?? (notice.kind === 'update' ? UpdateTitle : null)
-    return [title && `**${title}**`, notice.body, notice.link]
-        .filter(Boolean)
-        .join('\n')
+    const title = noticeTitle(notice)
+    return [title && `**${title}**`, notice.body].filter(Boolean).join('\n')
 }
+
+const linkButton = (url: string): RawActionRow => ({
+    type: ActionRow,
+    id: 1,
+    components: [
+        { type: Button, id: 2, style: LinkStyle, label: LinkLabel, url },
+    ],
+})
 
 export function noticeMessage(notice: Notice): RawMessage {
     return {
@@ -84,7 +110,7 @@ export function noticeMessage(notice: Notice): RawMessage {
         mention_roles: [],
         attachments: [],
         embeds: [],
-        components: [],
+        components: notice.link ? [linkButton(notice.link)] : [],
     }
 }
 

@@ -39,6 +39,14 @@ describe('belongsOnPage', () => {
         expect(belongsOnPage(pack, p => p.id === 'a.icons')).toBe(true)
     })
 
+    test('o plugin que configura os temas aparece na lista', () =>
+        expect(
+            belongsOnPage({
+                ...info('huecord.settings.themes'),
+                dependencies: { 'huecord.api.themes': { optional: false } },
+            }),
+        ).toBe(true))
+
     test('quem usa a API de temas só se quiser continua na lista', () =>
         expect(
             belongsOnPage({

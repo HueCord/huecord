@@ -40,11 +40,13 @@ function matches(match: PluginMatch, plugin: PluginMatchInfo) {
 }
 
 const ThemesApiId = 'huecord.api.themes'
+const ThemesSettingsId = 'huecord.settings.themes'
 
 export const isSupportPlugin = (plugin: PluginMatchInfo) =>
     plugin.library ||
     plugin.id === ThemesApiId ||
-    plugin.dependencies[ThemesApiId]?.optional === false
+    (plugin.id !== ThemesSettingsId &&
+        plugin.dependencies[ThemesApiId]?.optional === false)
 
 export function belongsOnPage(
     plugin: PluginMatchInfo,

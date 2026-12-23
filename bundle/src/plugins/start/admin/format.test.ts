@@ -7,6 +7,7 @@ import {
     formatMoney,
     noticeKindLabel,
     relativeTime,
+    seenText,
     sourceLabel,
 } from './format'
 
@@ -18,6 +19,11 @@ describe('format', () => {
         expect(formatDate(new Date(2026, 11, 21, 9, 5).getTime())).toBe(
             '21/12/2026 09:05',
         )
+    })
+
+    test('quem nunca abriu o app não tem data', () => {
+        expect(seenText(null, day)).toBe('Nunca abriu o HueCord')
+        expect(seenText(0, day)).toBe('Visto há 1 dia')
     })
 
     test('tempo relativo', () => {

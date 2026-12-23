@@ -1,17 +1,25 @@
 import Page from '@huecord/components/Page'
+import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { Design } from '@huecord/discord/design'
 import { Clipboard } from '@huecord/externals/react-native-clipboard'
 import { useRoute } from '@react-navigation/native'
 import { useCallback, useState } from 'react'
-import { ScrollView } from 'react-native'
+import { Image, ScrollView, StyleSheet } from 'react-native'
+import { instance as userBadges } from '../../user-badges/instance'
+import Chip, { ChipRow } from '../components/Chip'
+import ProfileCard from '../components/ProfileCard'
 import {
     expiryFromDays,
     formatDate,
     formatMoney,
+    roleIcon,
     roleLabel,
+    seenText,
+    sourceIcon,
     sourceLabel,
 } from '../format'
 import { useLoad, usePanel } from '../hooks'
+import { discordSince, displayName } from '../profile'
 import { act, confirm, ErrorText, Muted, toast } from '../ui'
 import type { RouteProp } from '@react-navigation/core'
 import type { PanelBadge, PanelClient, PremiumEntry } from '../api'
@@ -26,6 +34,10 @@ const {
     Text,
     TextInput,
 } = Design
+
+const styles = StyleSheet.create({
+    badge: { width: 24, height: 24 },
+})
 
 const Durations: Array<[days: number, label: string]> = [
     [7, '7 dias'],
@@ -48,11 +60,11 @@ const PaymentStatus: Record<string, string> = {
 
 function premiumText(entry: PremiumEntry) {
     const until = entry.expiresAt
-        ? `${entry.active ? 'vence' : 'venceu'} em ${formatDate(entry.expiresAt)}`
-        : 'para sempre'
-    return [`desde ${formatDate(entry.grantedAt)}`, until, entry.note]
+        ? `${entry.active ? 'Vence' : 'Venceu'} em ${formatDate(entry.expiresAt)}`
+        : 'Para sempre'
+    return [until, `Desde ${formatDate(entry.grantedAt)}`, entry.note]
         .filter(Boolean)
-        .join(' · ')
+        .join('\n')
 }
 
 export default function UserScreen() {
@@ -67,7 +79,12 @@ export default function UserScreen() {
     const [note, setNote] = useState('')
     const [saving, setSaving] = useState(false)
     const owner = session?.role === 'owner'
-    const name = data?.user?.username ?? userId
+    const profile = {
+        ...data?.profile,
+        username: data?.profile?.username ?? data?.user?.username ?? null,
+    }
+    const name = profile.username ? displayName(profile) : userId
+    const since = discordSince(userId)
 
     async function grant() {
         if (!panel) return
@@ -95,6 +112,7 @@ export default function UserScreen() {
         if (ok) {
             setNote('')
             void reload()
+            userBadges.refresh?.()
         }
     }
 
@@ -115,8 +133,10 @@ export default function UserScreen() {
                 'Premium tirado',
                 session?.userId,
             )
-        )
+        ) {
             void reload()
+            userBadges.refresh?.()
+        }
     }
 
     async function toggleBadge(badge: PanelBadge, has: boolean) {
@@ -143,6 +163,7 @@ export default function UserScreen() {
         ) {
             void reload()
             void badges.reload()
+            userBadges.refresh?.()
         }
     }
 
@@ -159,49 +180,60 @@ export default function UserScreen() {
                 <Stack spacing={24}>
                     {error && <ErrorText>{error}</ErrorText>}
 
+                    <ProfileCard
+                        userId={userId}
+                        profile={profile}
+                        accessory={
+                            data?.role ? (
+                                <Chip
+                                    icon={roleIcon(data.role)}
+                                    label={roleLabel(data.role)}
+                                    tone="brand"
+                                />
+                            ) : undefined
+                        }
+                    >
+                        {data && (
+                            <ChipRow>
+                                <Chip
+                                    icon="ClockIcon"
+                                    label={seenText(
+                                        data.user?.lastSeen ?? null,
+                                        Date.now(),
+                                    )}
+                                />
+                                {since && (
+                                    <Chip
+                                        icon="CalendarIcon"
+                                        label={`No Discord desde ${since}`}
+                                    />
+                                )}
+                            </ChipRow>
+                        )}
+                    </ProfileCard>
+
                     <TableRowGroup title="Conta">
                         <TableRow
+                            icon={<TableRowAssetIcon name="IdIcon" />}
                             label="ID do Discord"
                             subLabel={userId}
+                            trailing={<TableRowAssetIcon name="CopyIcon" />}
                             onPress={copyId}
                         />
-                        {data?.user ? (
-                            <>
-                                <TableRow
-                                    label="Nome de usuário"
-                                    subLabel={data.user.username ?? 'Sem nome'}
-                                />
-                                <TableRow
-                                    label="Versão do HueCord"
-                                    subLabel={
-                                        data.user.version ?? 'Desconhecida'
-                                    }
-                                />
-                                <TableRow
-                                    label="Versão do Discord"
-                                    subLabel={
-                                        data.user.discordVersion ??
-                                        'Desconhecida'
-                                    }
-                                />
-                                <TableRow
-                                    label="Primeira vez no HueCord"
-                                    subLabel={formatDate(data.user.firstSeen)}
-                                />
-                                <TableRow
-                                    label="Última vez no HueCord"
-                                    subLabel={formatDate(data.user.lastSeen)}
-                                />
-                            </>
-                        ) : (
-                            data && (
-                                <TableRow label="Esta conta nunca abriu o HueCord" />
-                            )
-                        )}
-                        {data?.role && (
+                        {data?.user && (
                             <TableRow
-                                label="Cargo"
-                                subLabel={roleLabel(data.role)}
+                                icon={
+                                    <TableRowAssetIcon name="MobilePhoneIcon" />
+                                }
+                                label="Versões"
+                                subLabel={`HueCord ${data.user.version ?? 'desconhecida'}\nDiscord ${data.user.discordVersion ?? 'desconhecida'}`}
+                            />
+                        )}
+                        {data?.user && (
+                            <TableRow
+                                icon={<TableRowAssetIcon name="CalendarIcon" />}
+                                label="Uso do HueCord"
+                                subLabel={`Primeira vez: ${formatDate(data.user.firstSeen)}\nÚltima vez: ${formatDate(data.user.lastSeen)}`}
                             />
                         )}
                     </TableRowGroup>
@@ -209,11 +241,22 @@ export default function UserScreen() {
                     {data && (
                         <TableRowGroup title="Premium">
                             {data.premium.length === 0 && (
-                                <TableRow label="Sem Premium" />
+                                <TableRow
+                                    icon={
+                                        <TableRowAssetIcon name="NitroWheelIcon" />
+                                    }
+                                    label="Sem Premium"
+                                />
                             )}
                             {data.premium.map(entry => (
                                 <TableRow
                                     key={entry.source}
+                                    icon={
+                                        <TableRowAssetIcon
+                                            name={sourceIcon(entry.source)}
+                                        />
+                                    }
+                                    subLabelLineClamp={4}
                                     label={`${sourceLabel(entry.source)}${entry.active ? '' : ' (vencido)'}`}
                                     subLabel={premiumText(entry)}
                                     trailing={
@@ -272,6 +315,16 @@ export default function UserScreen() {
                                 return (
                                     <TableRow
                                         key={badge.id}
+                                        icon={
+                                            badge.icon ? (
+                                                <Image
+                                                    source={{ uri: badge.icon }}
+                                                    style={styles.badge}
+                                                />
+                                            ) : (
+                                                <TableRowAssetIcon name="BadgeIcon" />
+                                            )
+                                        }
                                         label={badge.label}
                                         subLabel={
                                             has
@@ -306,6 +359,9 @@ export default function UserScreen() {
                             {data.payments.map(payment => (
                                 <TableRow
                                     key={payment.id}
+                                    icon={
+                                        <TableRowAssetIcon name="CreditCardIcon" />
+                                    }
                                     label={`${formatMoney(payment.amount)} · ${PaymentStatus[payment.status] ?? payment.status}`}
                                     subLabel={`${formatDate(payment.paidAt ?? payment.createdAt)} · ${payment.id}`}
                                 />

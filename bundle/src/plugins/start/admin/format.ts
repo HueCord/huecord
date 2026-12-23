@@ -20,6 +20,11 @@ export function relativeTime(ms: number, now: number) {
     return `há ${days} ${days === 1 ? 'dia' : 'dias'}`
 }
 
+export const seenText = (lastSeen: number | null, now: number) =>
+    lastSeen === null
+        ? 'Nunca abriu o HueCord'
+        : `Visto ${relativeTime(lastSeen, now)}`
+
 const SourceLabels: Record<PremiumSource, string> = {
     paid: 'Comprado',
     booster: 'Impulso no servidor',
@@ -28,9 +33,24 @@ const SourceLabels: Record<PremiumSource, string> = {
 
 export const sourceLabel = (source: PremiumSource) => SourceLabels[source]
 
+const SourceIcons: Record<PremiumSource, string> = {
+    paid: 'CreditCardIcon',
+    booster: 'BoostGemIcon',
+    manual: 'GiftIcon',
+}
+
+export const sourceIcon = (source: PremiumSource) => SourceIcons[source]
+
 const RoleLabels: Record<Role, string> = { owner: 'Dono', admin: 'Admin' }
 
 export const roleLabel = (role: Role) => RoleLabels[role]
+
+const RoleIcons: Record<Role, string> = {
+    owner: 'CrownIcon',
+    admin: 'ShieldUserIcon',
+}
+
+export const roleIcon = (role: Role) => RoleIcons[role]
 
 const ActionLabels: Record<string, string> = {
     login: 'Entrou no painel',
@@ -47,6 +67,23 @@ const ActionLabels: Record<string, string> = {
 }
 
 export const actionLabel = (action: string) => ActionLabels[action] ?? action
+
+const ActionIcons: Record<string, string> = {
+    login: 'KeyIcon',
+    'premium.grant': 'GiftIcon',
+    'premium.revoke': 'NitroWheelIcon',
+    'admin.add': 'UserPlusIcon',
+    'admin.remove': 'UserMinusIcon',
+    'badge.save': 'PencilIcon',
+    'badge.delete': 'TrashIcon',
+    'badge.grant': 'BadgeIcon',
+    'badge.revoke': 'BadgeIcon',
+    'notice.publish': 'AnnouncementsIcon',
+    'notice.delete': 'TrashIcon',
+}
+
+export const actionIcon = (action: string) =>
+    ActionIcons[action] ?? 'ListBulletsIcon'
 
 export const expiryFromDays = (days: number, now: number) =>
     days > 0 ? now + days * Day : null
@@ -65,6 +102,13 @@ export const badgeIdFrom = (label: string) =>
         .replace(/^-+|-+$/g, '')
         .slice(0, 32)
         .replace(/-+$/, '')
+
+const NoticeIcons: Record<NoticeKind, string> = {
+    notice: 'AnnouncementsIcon',
+    update: 'DownloadIcon',
+}
+
+export const noticeKindIcon = (kind: NoticeKind) => NoticeIcons[kind]
 
 const NoticeKinds: Record<NoticeKind, string> = {
     notice: 'Aviso',

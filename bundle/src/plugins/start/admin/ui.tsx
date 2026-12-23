@@ -72,12 +72,6 @@ export const Muted = ({ children }: { children: ReactNode }) => (
     </Text>
 )
 
-export const Trailing = ({ children }: { children: ReactNode }) => (
-    <Text variant="text-md/semibold" color="text-default">
-        {children}
-    </Text>
-)
-
 export const ErrorText = ({ children }: { children: ReactNode }) => (
     <Text variant="text-sm/medium" color="text-feedback-critical">
         {children}

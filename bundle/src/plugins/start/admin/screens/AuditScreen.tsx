@@ -1,7 +1,8 @@
 import Page from '@huecord/components/Page'
+import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { Design } from '@huecord/discord/design'
 import { ScrollView } from 'react-native'
-import { actionLabel, formatDate, sourceLabel } from '../format'
+import { actionIcon, actionLabel, formatDate, sourceLabel } from '../format'
 import { useLoad, usePanel } from '../hooks'
 import { ErrorText, Muted } from '../ui'
 import type { AuditEntry, PanelClient, PremiumSource } from '../api'
@@ -46,6 +47,11 @@ export default function AuditScreen() {
                             {data.entries.map(entry => (
                                 <TableRow
                                     key={entry.id}
+                                    icon={
+                                        <TableRowAssetIcon
+                                            name={actionIcon(entry.action)}
+                                        />
+                                    }
                                     label={actionLabel(entry.action)}
                                     subLabel={describe(entry)}
                                     subLabelLineClamp={3}

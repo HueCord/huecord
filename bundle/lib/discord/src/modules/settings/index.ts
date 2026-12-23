@@ -3,6 +3,13 @@ import { sLoaded } from '../../start'
 import { sConfig, sRefresher, sSections, sSubscriptions } from './_internal'
 import type { DiscordModules } from '../../types'
 
+export {
+    addSettingsShortcut,
+    getSettingsShortcuts,
+    subscribeSettingsShortcuts,
+} from './shortcuts'
+export type { SettingsShortcut } from './shortcuts'
+
 export type SettingsItem = DiscordModules.Modules.Settings.SettingsItem
 export type SettingsSection = DiscordModules.Modules.Settings.SettingsSection
 

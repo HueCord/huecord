@@ -1,24 +1,20 @@
 import Page from '@huecord/components/Page'
-import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { Design } from '@huecord/discord/design'
-import { useNavigation } from '@react-navigation/native'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { ScrollView } from 'react-native'
 import { AdminApiError } from '../api'
-import { RouteNames, Setting } from '../constants'
-import { formatMoney, roleLabel } from '../format'
-import { errorText, expireOn401, useLoad, usePanel } from '../hooks'
+import { IconTile } from '../components/AssetIcon'
+import { roleLabel } from '../format'
+import { errorText, usePanel } from '../hooks'
 import { client, instance } from '../instance'
 import { authorizeInApp, authorizeInBrowser } from '../login'
-import { confirm, ErrorText, Muted, Trailing, toast } from '../ui'
-import type { NavigationProp } from '@react-navigation/core'
-import type { PanelClient, Session } from '../api'
+import { ErrorText, Muted, toast } from '../ui'
+import Dashboard from './Dashboard'
+import type { Session } from '../api'
 
-const { Button, Card, Stack, TableRow, TableRowGroup, Text, TextInput } = Design
+const { Button, Card, Stack, Text, TextInput } = Design
 
 type Busy = null | 'app' | 'browser' | 'confirming'
-
-const loadStats = (panel: PanelClient) => panel.stats()
 
 function LoginView({ userId }: { userId: string | null }) {
     const [busy, setBusy] = useState<Busy>(null)
@@ -107,6 +103,7 @@ function LoginView({ userId }: { userId: string | null }) {
             <Page>
                 <Card>
                     <Stack spacing={12}>
+                        <IconTile name="ShieldUserIcon" />
                         <Text variant="heading-lg/bold" color="text-strong">
                             Painel de administração
                         </Text>
@@ -175,205 +172,6 @@ function LoginView({ userId }: { userId: string | null }) {
                         )}
                     </Stack>
                 </Card>
-            </Page>
-        </ScrollView>
-    )
-}
-
-function Dashboard({ session }: { session: Session }) {
-    const navigation = useNavigation<NavigationProp<any>>()
-    const { panel } = usePanel()
-    const { data: stats, error, loading, reload } = useLoad(loadStats)
-    const owner = session.role === 'owner'
-
-    useEffect(() => {
-        if (!panel) return
-        panel
-            .me()
-            .then(me => {
-                if (
-                    me.role !== session.role ||
-                    me.username !== session.username
-                )
-                    instance.state?.saveSession({ ...session, ...me })
-            })
-            .catch(failure => expireOn401(failure, session.userId))
-    }, [panel, session])
-
-    async function logout() {
-        if (
-            !(await confirm(
-                'Sair do painel?',
-                'Você vai precisar entrar com o Discord de novo para usar o painel neste aparelho.',
-                'Sair',
-            ))
-        )
-            return
-        await panel?.logout().catch(() => {})
-        instance.state?.clearSession(session.userId)
-    }
-
-    return (
-        <ScrollView>
-            <Page>
-                <Stack spacing={24}>
-                    <Card>
-                        <Stack spacing={4}>
-                            <Text variant="heading-md/bold" color="text-strong">
-                                {`@${session.username}`}
-                            </Text>
-                            <Muted>{`${roleLabel(session.role)} do HueCord`}</Muted>
-                        </Stack>
-                    </Card>
-
-                    {error && <ErrorText>{error}</ErrorText>}
-
-                    {stats && (
-                        <TableRowGroup title="Resumo">
-                            <TableRow
-                                label="Contas que usam o HueCord"
-                                trailing={
-                                    <Trailing>{stats.users.total}</Trailing>
-                                }
-                            />
-                            <TableRow
-                                label="Ativas nas últimas 24 horas"
-                                trailing={
-                                    <Trailing>{stats.users.active1d}</Trailing>
-                                }
-                            />
-                            <TableRow
-                                label="Ativas nos últimos 7 dias"
-                                trailing={
-                                    <Trailing>{stats.users.active7d}</Trailing>
-                                }
-                            />
-                            <TableRow
-                                label="Ativas nos últimos 30 dias"
-                                trailing={
-                                    <Trailing>{stats.users.active30d}</Trailing>
-                                }
-                            />
-                            <TableRow
-                                label="Com Premium"
-                                subLabel={`${stats.premium.paid} comprados, ${stats.premium.booster} por impulso, ${stats.premium.manual} dados pela equipe`}
-                                trailing={
-                                    <Trailing>{stats.premium.total}</Trailing>
-                                }
-                            />
-                            {stats.versions.length > 0 && (
-                                <TableRow
-                                    label="Versões mais usadas"
-                                    subLabel={stats.versions
-                                        .slice(0, 5)
-                                        .map(v => `${v.version} (${v.count})`)
-                                        .join(', ')}
-                                />
-                            )}
-                            {stats.payments && (
-                                <TableRow
-                                    label="Vendas do Premium"
-                                    subLabel={`${stats.payments.paid} ${stats.payments.paid === 1 ? 'venda' : 'vendas'}`}
-                                    trailing={
-                                        <Trailing>
-                                            {formatMoney(
-                                                stats.payments.revenue,
-                                            )}
-                                        </Trailing>
-                                    }
-                                />
-                            )}
-                        </TableRowGroup>
-                    )}
-
-                    <TableRowGroup title="Gerenciar">
-                        <TableRow
-                            icon={<TableRowAssetIcon name="GroupIcon" />}
-                            label="Usuários e Premium"
-                            subLabel="Procurar contas, dar e tirar Premium"
-                            arrow
-                            onPress={() =>
-                                navigation.navigate(
-                                    RouteNames[Setting.AdminUsers],
-                                )
-                            }
-                        />
-                        <TableRow
-                            icon={<TableRowAssetIcon name="BadgeIcon" />}
-                            label="Badges"
-                            subLabel={
-                                owner
-                                    ? 'Criar, editar e apagar badges do HueCord'
-                                    : 'Ver as badges do HueCord'
-                            }
-                            arrow
-                            onPress={() =>
-                                navigation.navigate(
-                                    RouteNames[Setting.AdminBadges],
-                                )
-                            }
-                        />
-                        {owner && (
-                            <TableRow
-                                icon={
-                                    <TableRowAssetIcon name="AnnouncementsIcon" />
-                                }
-                                label="Avisos"
-                                subLabel="Mandar recados e atualizações na conversa HueCord"
-                                arrow
-                                onPress={() =>
-                                    navigation.navigate(
-                                        RouteNames[Setting.AdminNotices],
-                                    )
-                                }
-                            />
-                        )}
-                        {owner && (
-                            <TableRow
-                                icon={<TableRowAssetIcon name="ShieldIcon" />}
-                                label="Equipe"
-                                subLabel="Ver, adicionar e tirar administradores"
-                                arrow
-                                onPress={() =>
-                                    navigation.navigate(
-                                        RouteNames[Setting.AdminTeam],
-                                    )
-                                }
-                            />
-                        )}
-                        {owner && (
-                            <TableRow
-                                icon={
-                                    <TableRowAssetIcon name="ListBulletsIcon" />
-                                }
-                                label="Registro de ações"
-                                subLabel="Quem entrou no painel e o que mudou"
-                                arrow
-                                onPress={() =>
-                                    navigation.navigate(
-                                        RouteNames[Setting.AdminAudit],
-                                    )
-                                }
-                            />
-                        )}
-                    </TableRowGroup>
-
-                    <TableRowGroup>
-                        <TableRow
-                            icon={<TableRowAssetIcon name="RefreshIcon" />}
-                            label={
-                                loading ? 'Atualizando...' : 'Atualizar resumo'
-                            }
-                            disabled={loading}
-                            onPress={() => void reload()}
-                        />
-                        <TableRow
-                            icon={<TableRowAssetIcon name="DoorExitIcon" />}
-                            label="Sair do painel"
-                            onPress={() => void logout()}
-                        />
-                    </TableRowGroup>
-                </Stack>
             </Page>
         </ScrollView>
     )

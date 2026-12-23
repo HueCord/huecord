@@ -18,21 +18,37 @@ export interface LoginConfig {
     authorizeUrl: string
 }
 
-export interface Usage {
+export interface Profile {
+    username: string | null
+    globalName: string | null
+    avatar: string | null
+    banner: string | null
+    accentColor: number | null
+}
+
+export interface Usage extends Partial<Omit<Profile, 'username'>> {
     userId: string
     username?: string
     version?: string
     discordVersion?: string
 }
 
-export interface AppUser {
+interface Activity {
     userId: string
     username: string | null
     version: string | null
     discordVersion: string | null
     firstSeen: number
     lastSeen: number
+}
+
+export interface AppUser
+    extends Omit<Activity, 'firstSeen' | 'lastSeen'>,
+        Partial<Omit<Profile, 'username'>> {
+    firstSeen: number | null
+    lastSeen: number | null
     premium: PremiumSource[]
+    role?: Role | null
 }
 
 export interface UserPage {
@@ -70,7 +86,8 @@ export interface Payment {
 
 export interface UserDetail {
     userId: string
-    user: Omit<AppUser, 'premium'> | null
+    user: Activity | null
+    profile?: Profile
     role: Role | null
     premium: PremiumEntry[]
     badges: string[]
@@ -109,7 +126,7 @@ export interface Notice {
     createdAt: number
 }
 
-export interface AdminEntry {
+export interface AdminEntry extends Partial<Omit<Profile, 'username'>> {
     userId: string
     username: string | null
     addedBy: string

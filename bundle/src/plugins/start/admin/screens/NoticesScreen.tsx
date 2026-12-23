@@ -1,8 +1,10 @@
 import Page from '@huecord/components/Page'
+import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { Design } from '@huecord/discord/design'
 import { useState } from 'react'
 import { ScrollView } from 'react-native'
-import { formatDate, noticeKindLabel } from '../format'
+import { instance as conversation } from '../../notices/instance'
+import { formatDate, noticeKindIcon, noticeKindLabel } from '../format'
 import { useLoad, usePanel } from '../hooks'
 import { client } from '../instance'
 import { act, confirm, ErrorText, Muted } from '../ui'
@@ -71,6 +73,7 @@ export default function NoticesScreen() {
             setBody('')
             setLink('')
             void reload()
+            void conversation.refresh?.()
         }
     }
 
@@ -79,7 +82,7 @@ export default function NoticesScreen() {
         if (
             !(await confirm(
                 'Apagar aviso?',
-                'O aviso some da conversa HueCord de todo mundo na próxima vez que o app buscar avisos.',
+                'O aviso some da conversa HueCord de todo mundo em até 30 segundos com o app aberto.',
                 'Apagar',
                 true,
             ))
@@ -91,8 +94,10 @@ export default function NoticesScreen() {
                 'Aviso apagado',
                 session?.userId,
             )
-        )
+        ) {
             void reload()
+            void conversation.refresh?.()
+        }
     }
 
     const notices = data ? [...data.notices].reverse() : []
@@ -108,11 +113,21 @@ export default function NoticesScreen() {
                             onChange={(value: NoticeKind) => setKind(value)}
                         >
                             <TableRadioRow
+                                icon={
+                                    <TableRowAssetIcon
+                                        name={noticeKindIcon('notice')}
+                                    />
+                                }
                                 label={noticeKindLabel('notice')}
                                 subLabel="Novidades, mudanças nos termos e recados"
                                 value="notice"
                             />
                             <TableRadioRow
+                                icon={
+                                    <TableRowAssetIcon
+                                        name={noticeKindIcon('update')}
+                                    />
+                                }
                                 label={noticeKindLabel('update')}
                                 subLabel="Saiu uma versão nova do HueCord"
                                 value="update"
@@ -160,11 +175,17 @@ export default function NoticesScreen() {
                             {notices.map(notice => (
                                 <TableRow
                                     key={notice.id}
+                                    icon={
+                                        <TableRowAssetIcon
+                                            name={noticeKindIcon(notice.kind)}
+                                        />
+                                    }
+                                    subLabelLineClamp={3}
                                     label={
                                         notice.title ??
                                         noticeKindLabel(notice.kind)
                                     }
-                                    subLabel={`${formatDate(notice.createdAt)} · ${notice.body}`}
+                                    subLabel={`${formatDate(notice.createdAt)}\n${notice.body}`}
                                     trailing={
                                         <Button
                                             size="sm"

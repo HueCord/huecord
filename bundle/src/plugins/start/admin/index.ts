@@ -1,6 +1,6 @@
 import { Dispatcher } from '@huecord/discord/common/flux'
-import { Stores } from '@huecord/discord/flux'
 import {
+    addSettingsShortcut,
     isSettingsModulesLoaded,
     onSettingsModulesLoaded,
     refreshSettings,
@@ -8,10 +8,11 @@ import {
 import { ClientInfoModule } from '@huecord/discord/native'
 import { registerInternalPlugin } from '@huecord/plugins/_'
 import { createAccountWatcher } from './account'
+import { RouteNames, Setting } from './constants'
 import { client, instance } from './instance'
 import manifest from './manifest.json'
+import { currentAccount, currentUser } from './me'
 import { createAdminState } from './state'
-import type { CurrentUser } from './account'
 import type { Session } from './api'
 
 interface Storage {
@@ -19,7 +20,13 @@ interface Storage {
     staff?: string[]
 }
 
-type UserStore = { getCurrentUser(): CurrentUser | undefined | null }
+const Shortcut = {
+    id: Setting.Admin,
+    icon: 'ShieldUserIcon',
+    label: RouteNames[Setting.Admin],
+    route: RouteNames[Setting.Admin],
+    order: 90,
+}
 
 function discordVersion() {
     try {
@@ -49,12 +56,10 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
         instance.state = state
         const watcher = createAccountWatcher({
             state,
-            currentUser: () =>
-                (
-                    Stores.UserStore as unknown as UserStore | undefined
-                )?.getCurrentUser(),
+            currentUser,
             report: ({ id, username }) =>
                 client.reportUsage({
+                    ...currentAccount(),
                     userId: id,
                     username,
                     version: __BUILD_VERSION__,
@@ -67,6 +72,18 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
                     .catch(() => {}),
         })
         instance.watcher = watcher
+
+        let removeShortcut: (() => void) | undefined
+        const updateShortcut = () => {
+            if (state.get().visible)
+                removeShortcut ??= addSettingsShortcut(Shortcut)
+            else {
+                removeShortcut?.()
+                removeShortcut = undefined
+            }
+        }
+        cleanup(state.subscribe(updateShortcut), () => removeShortcut?.())
+        updateShortcut()
 
         Dispatcher.subscribe('CONNECTION_OPEN', watcher.connected)
         Dispatcher.subscribe('LOGOUT', watcher.left)

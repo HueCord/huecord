@@ -1,7 +1,9 @@
 import Page from '@huecord/components/Page'
+import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { Design } from '@huecord/discord/design'
 import { useState } from 'react'
 import { Image, ScrollView, StyleSheet } from 'react-native'
+import { instance as userBadges } from '../../user-badges/instance'
 import { badgeIdFrom } from '../format'
 import { useLoad, usePanel } from '../hooks'
 import { act, confirm, ErrorText, Muted } from '../ui'
@@ -99,6 +101,7 @@ export default function BadgesScreen() {
         if (ok) {
             setDraft(Empty)
             void reload()
+            userBadges.refresh?.()
         }
     }
 
@@ -122,6 +125,7 @@ export default function BadgesScreen() {
         ) {
             if (draft.id === badge.id) setDraft(Empty)
             void reload()
+            userBadges.refresh?.()
         }
     }
 
@@ -151,7 +155,9 @@ export default function BadgesScreen() {
                                                 source={{ uri: badge.icon }}
                                                 style={styles.icon}
                                             />
-                                        ) : undefined
+                                        ) : (
+                                            <TableRowAssetIcon name="BadgeIcon" />
+                                        )
                                     }
                                     label={badge.label}
                                     subLabel={[
@@ -239,6 +245,9 @@ export default function BadgesScreen() {
                             />
                             <TableRowGroup>
                                 <TableSwitchRow
+                                    icon={
+                                        <TableRowAssetIcon name="NitroWheelIcon" />
+                                    }
                                     label="Para todos com Premium"
                                     subLabel="Quem tem Premium ativo ganha esta badge sozinho"
                                     value={draft.premium}

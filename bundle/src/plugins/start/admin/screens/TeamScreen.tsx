@@ -2,8 +2,10 @@ import Page from '@huecord/components/Page'
 import { Design } from '@huecord/discord/design'
 import { useState } from 'react'
 import { ScrollView } from 'react-native'
+import Avatar from '../components/Avatar'
 import { formatDate } from '../format'
 import { useLoad, usePanel } from '../hooks'
+import { currentAccount } from '../me'
 import { act, confirm, ErrorText, Muted } from '../ui'
 import type { AdminEntry, PanelClient } from '../api'
 
@@ -87,6 +89,16 @@ export default function TeamScreen() {
                             {data.owners.map(ownerId => (
                                 <TableRow
                                     key={ownerId}
+                                    icon={
+                                        <Avatar
+                                            userId={ownerId}
+                                            avatar={
+                                                ownerId === session?.userId
+                                                    ? currentAccount()?.avatar
+                                                    : null
+                                            }
+                                        />
+                                    }
                                     label={
                                         ownerId === session?.userId
                                             ? `@${session.username}`
@@ -106,14 +118,25 @@ export default function TeamScreen() {
                             {data.admins.map(admin => (
                                 <TableRow
                                     key={admin.userId}
-                                    label={admin.username ?? admin.userId}
+                                    icon={
+                                        <Avatar
+                                            userId={admin.userId}
+                                            avatar={admin.avatar}
+                                        />
+                                    }
+                                    label={
+                                        admin.globalName ??
+                                        admin.username ??
+                                        admin.userId
+                                    }
+                                    subLabelLineClamp={3}
                                     subLabel={[
-                                        admin.userId,
-                                        `desde ${formatDate(admin.addedAt)}`,
+                                        admin.username && `@${admin.username}`,
+                                        `Admin desde ${formatDate(admin.addedAt)}`,
                                         admin.note,
                                     ]
                                         .filter(Boolean)
-                                        .join(' · ')}
+                                        .join('\n')}
                                     trailing={
                                         <Button
                                             size="sm"

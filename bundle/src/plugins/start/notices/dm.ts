@@ -13,12 +13,14 @@ import {
     noticeMessage,
     noticeMessages,
 } from './messages'
+import { createPinner } from './pin'
 import { withoutFakeReadStates } from './versions'
 import type { DiscordModules } from '@huecord/discord/types'
 import type { UnpatchFunction } from '@huecord/patcher/types'
 import type { FC, ReactNode } from 'react'
 import type { HttpMethod } from './guard'
 import type { RawChannel } from './messages'
+import type { SortedChannels } from './pin'
 import type { NoticesSnapshot, NoticesState } from './state'
 
 type Payload = DiscordModules.Flux.DispatcherPayload
@@ -88,6 +90,9 @@ type UserStore = { getCurrentUser(): unknown }
 type SelectedChannelStore = { getChannelId(): string | null | undefined }
 type ConnectionStore = { isConnected(): boolean }
 type ReadStateStore = { getAllReadStates(...args: unknown[]): unknown }
+type PrivateChannelSortStore = {
+    getSortedChannels(...args: unknown[]): SortedChannels
+}
 
 const HttpMethodNames: HttpMethod[] = ['get', 'post', 'put', 'patch', 'del']
 
@@ -382,6 +387,17 @@ export function installFakeDm(state: NoticesState): UnpatchFunction {
                     withoutFakeReadStates(
                         Reflect.apply(original, readStates, args),
                     ),
+                ),
+            )
+        }),
+    )
+
+    const pinConversation = createPinner(HueCordChannelId)
+    undos.push(
+        getStore<PrivateChannelSortStore>('PrivateChannelSortStore', store => {
+            undos.push(
+                instead(store, 'getSortedChannels', (args, original) =>
+                    pinConversation(Reflect.apply(original, store, args)),
                 ),
             )
         }),

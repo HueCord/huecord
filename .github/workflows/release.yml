@@ -20,6 +20,7 @@ permissions:
   contents: read
 
 env:
+  RESEAM_CLI_VERSION: 1.6.1
   JAVA_VERSION: 25
   PATCHES_PUBLIC_KEY: 6e1a3b1d1b7cf8bee1c2e21e42cb9a0f2e5cc6e41854c0871eaeb04bf4e02518
 
@@ -117,8 +118,7 @@ jobs:
           PATCHES_SIGNING_KEY: ${{ secrets.PATCHES_SIGNING_KEY }}
         run: |
           mkdir -p "$RUNNER_TEMP/reseam"
-          version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' android/patches/settings.gradle.kts)
-          curl -fsSL -o "$RUNNER_TEMP/reseam/reseam" "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"
+          curl -fsSL -o "$RUNNER_TEMP/reseam/reseam" "https://cdn.reseam.app/engine/v$RESEAM_CLI_VERSION/reseam-linux-x64"
           chmod +x "$RUNNER_TEMP/reseam/reseam"
           echo "$PATCHES_SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/reseam/bundle-signing.key"
           echo "RESEAM_BIN=$RUNNER_TEMP/reseam/reseam" >> "$GITHUB_ENV"

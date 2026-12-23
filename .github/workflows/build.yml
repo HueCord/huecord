@@ -16,6 +16,7 @@ permissions:
   contents: read
 
 env:
+  RESEAM_CLI_VERSION: 1.6.1
   # Keep in sync with `javaVersion` in gradle/libs.versions.toml.
   JAVA_VERSION: 25
 
@@ -52,8 +53,7 @@ jobs:
       - name: Install the Reseam CLI and a bundle signing key
         run: |
           mkdir -p "$RUNNER_TEMP/reseam"
-          version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' android/patches/settings.gradle.kts)
-          curl -fsSL -o "$RUNNER_TEMP/reseam/reseam" "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"
+          curl -fsSL -o "$RUNNER_TEMP/reseam/reseam" "https://cdn.reseam.app/engine/v$RESEAM_CLI_VERSION/reseam-linux-x64"
           chmod +x "$RUNNER_TEMP/reseam/reseam"
           "$RUNNER_TEMP/reseam/reseam" bundle keygen --out "$RUNNER_TEMP/reseam/bundle-signing.key"
           echo "RESEAM_BIN=$RUNNER_TEMP/reseam/reseam" >> "$GITHUB_ENV"

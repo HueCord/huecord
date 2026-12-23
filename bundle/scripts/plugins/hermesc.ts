@@ -2,6 +2,8 @@ import { spawnSync } from 'child_process'
 import { existsSync, readFileSync } from 'fs'
 import type { OutputChunk, RolldownPlugin } from 'rolldown'
 
+const MaxOutputBytes = 64 * 1024 * 1024
+
 export default function hermesCPlugin({
     after,
     before,
@@ -45,7 +47,10 @@ export default function hermesCPlugin({
             const cmd = spawnSync(binPath, argList, {
                 stdio: ['pipe', 'pipe'],
                 input: file.code,
+                maxBuffer: MaxOutputBytes,
             })
+
+            if (cmd.error) throw cmd.error
 
             if (cmd.status !== 0) {
                 if (cmd.stderr.length)

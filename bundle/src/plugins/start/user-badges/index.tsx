@@ -1,47 +1,24 @@
 import { AlertActionCreators } from '@huecord/discord/actions'
+import { Dispatcher } from '@huecord/discord/common/flux'
 import { Design } from '@huecord/discord/design'
 import { getModules } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { registerInternalPlugin } from '@huecord/plugins/_'
 import { insteadJSX } from '@huecord/react/jsx-runtime'
-import { createElement, isValidElement } from 'react'
+import { createElement } from 'react'
 import { Image, Linking } from 'react-native'
 import { BadgesUrl, RefreshInterval, registry } from './constants'
+import { decorateBadge, injectBadges, withDummyBadges } from './inject'
+import { instance } from './instance'
 import manifest from './manifest.json'
 import { styles, useBadgeStyles } from './styles'
-import { mapElementTree, patchRender } from './utils'
-import type { FC, ReactElement, ReactNode } from 'react'
-import type { ImageSourcePropType } from 'react-native'
-import type { Badge, BadgeList } from './registry'
+import { patchRender } from './utils'
+import type { FC } from 'react'
+import type { ProfileBadgeProps, ProfileBadgeRowsProps } from './inject'
+import type { Badge, BadgeEntry, BadgeList } from './registry'
 import type { RenderPatch } from './utils'
 
 type BadgeStyles = ReturnType<typeof useBadgeStyles>
-
-interface ProfileBadgeProps {
-    id: string
-    userId: string
-    label: string
-    source: ImageSourcePropType
-    themeType: string
-    badgeSize: number
-}
-
-interface ProfileBadgeRowsProps {
-    userId: string
-    badges: Array<{
-        description: string
-        icon: string
-        id: string
-        link?: string
-    }>
-    themeType: string
-    showToastOnPress?: boolean
-}
-
-const DummyBadgeId = 'huecord_dummy_badge'
-const DummyBadges = [
-    { id: DummyBadgeId },
-] as unknown as ProfileBadgeRowsProps['badges']
 
 interface Storage {
     remote: BadgeList | null
@@ -55,20 +32,32 @@ async function fetchBadges(): Promise<unknown> {
 
 registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
     jsonStorage: { load: true, default: { remote: null } },
-    async start({ cleanup, jsonStorage }) {
+    async start({ cleanup, jsonStorage, logger }) {
         const { remote } = await jsonStorage.get()
         registry.update(remote)
 
-        const refresh = () =>
-            fetchBadges()
-                .then(list => {
-                    registry.update(list)
-                    return jsonStorage.set({ remote: list as BadgeList }, true)
-                })
-                .catch(() => {})
-        void refresh()
-        const timer = setInterval(refresh, RefreshInterval)
-        cleanup(() => clearInterval(timer))
+        let latest = 0
+        const refresh = async () => {
+            const current = ++latest
+            try {
+                const list = await fetchBadges()
+                if (current !== latest) return
+                registry.update(list)
+                await jsonStorage.set({ remote: list as BadgeList }, true)
+            } catch (error) {
+                logger.warn('Falha ao buscar as badges do HueCord', error)
+            }
+        }
+        const connected = () => void refresh()
+        const timer = setInterval(connected, RefreshInterval)
+        Dispatcher.subscribe('CONNECTION_OPEN', connected)
+        instance.refresh = connected
+        connected()
+        cleanup(() => {
+            clearInterval(timer)
+            Dispatcher.unsubscribe('CONNECTION_OPEN', connected)
+            instance.refresh = undefined
+        })
 
         const unsub = getModules(
             withProps<{ ProfileBadgeRows: FC<ProfileBadgeRowsProps> }>(
@@ -85,9 +74,7 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
 
                         return jsx(
                             patchRender(type, injectCustomBadges),
-                            props.badges.length
-                                ? props
-                                : { ...props, badges: DummyBadges },
+                            withDummyBadges(props),
                             key,
                         )
                     }),
@@ -103,61 +90,25 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
     },
 })
 
-function isProfileBadgeElement(
-    node: ReactNode,
-): node is ReactElement<ProfileBadgeProps, FC<ProfileBadgeProps>> {
-    if (!isValidElement(node) || typeof node.type !== 'function') return false
-
-    const props = node.props as Partial<ProfileBadgeProps> | null
-    return props != null && 'badgeSize' in props && 'userId' in props
-}
-
 const injectCustomBadges: RenderPatch<ProfileBadgeRowsProps> = (
     rendered,
     { userId },
-) => {
-    const userBadges = registry.of(userId)
-    if (!userBadges.length) return rendered
+) => injectBadges(rendered, registry.of(userId), createCustomBadge)
 
-    return mapElementTree(rendered, element => {
-        const { children } = element.props
-        if (!Array.isArray(children)) return
-
-        const template = children.find(isProfileBadgeElement)
-        if (!template) return
-
-        const ProfileBadge = template.type
-        const customBadges: ReactElement[] = []
-
-        for (const { id, badge } of userBadges) {
-            customBadges.push(
-                createElement(
-                    patchRender(ProfileBadge, patchCustomBadge, useBadgeStyles),
-                    {
-                        ...template.props,
-                        key: `huecord-badge-${id}`,
-                        id,
-                        label: badge.label,
-                        source: badge.icon,
-                    },
-                ),
-            )
-        }
-
-        if (!customBadges.length) return
-
-        return {
-            children: [
-                ...children.filter(
-                    child =>
-                        !isProfileBadgeElement(child) ||
-                        child.props.id !== DummyBadgeId,
-                ),
-                ...customBadges,
-            ],
-        }
+const createCustomBadge = (
+    props: ProfileBadgeProps,
+    { id, badge }: BadgeEntry,
+    ProfileBadge: FC<ProfileBadgeProps>,
+) =>
+    createElement(patchRender(ProfileBadge, patchCustomBadge, useBadgeStyles), {
+        ...props,
+        key: `huecord-badge-${id}`,
+        id,
+        label: badge.label,
+        source: badge.icon,
+        catalogBadge: undefined,
+        showToastOnPress: true,
     })
-}
 
 const patchCustomBadge: RenderPatch<ProfileBadgeProps, BadgeStyles> = (
     rendered,
@@ -167,31 +118,11 @@ const patchCustomBadge: RenderPatch<ProfileBadgeProps, BadgeStyles> = (
     const badge = registry.get(id)
     if (!badge) return rendered
 
-    const { bnw, showDialog } = badge
-    if (!bnw && !showDialog) return rendered
-
-    let tinted = false
-    let pressablePatched = false
-
-    return mapElementTree(rendered, element => {
-        if (bnw && !tinted && element.type === Image) {
-            tinted = true
-            return { style: [element.props.style, badgeStyles.tinted] }
-        }
-
-        if (
-            showDialog &&
-            !pressablePatched &&
-            ('onPress' in element.props ||
-                element.props.accessibilityRole === 'button')
-        ) {
-            pressablePatched = true
-            return {
-                onPress: () => openBadgeDialog(id, badge, badgeStyles),
-            }
-        }
-
-        return undefined
+    return decorateBadge(rendered, {
+        tint: badge.bnw ? badgeStyles.tinted : undefined,
+        onPress: badge.showDialog
+            ? () => openBadgeDialog(id, badge, badgeStyles)
+            : undefined,
     })
 }
 

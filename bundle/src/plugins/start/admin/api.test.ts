@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest'
-import { AdminApiError, createAdminClient } from './api'
+import { describe, expect, test, vi } from 'vitest'
+import { AdminApiError, createAdminClient, RequestTimeout } from './api'
 
 function fakeFetch(replies: Array<[number, unknown]>) {
     const calls: Array<{ url: string; init: RequestInit }> = []
@@ -36,6 +36,25 @@ describe('createAdminClient', () => {
         expect(calls[0]!.url).toBe('https://api.test/usage')
         expect(calls[0]!.init.method).toBe('POST')
         expect(JSON.parse(calls[0]!.init.body as string)).toEqual(usage)
+    })
+
+    test('desiste quando o servidor não responde', async () => {
+        vi.useFakeTimers()
+        try {
+            const stuck = ((_: string, { signal }: RequestInit) =>
+                new Promise((_, reject) =>
+                    signal!.addEventListener('abort', () =>
+                        reject(new Error('aborted')),
+                    ),
+                )) as typeof globalThis.fetch
+            const result = createAdminClient('https://api.test', stuck)
+                .loginConfig()
+                .catch(error => error)
+            await vi.advanceTimersByTimeAsync(RequestTimeout)
+            expect(await result).toMatchObject({ code: 'NETWORK' })
+        } finally {
+            vi.useRealTimers()
+        }
     })
 
     test('troca o código por uma sessão', async () => {

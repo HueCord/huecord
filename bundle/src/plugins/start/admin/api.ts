@@ -1,4 +1,5 @@
 export const AdminApiUrl = 'https://huecord.squareweb.app'
+export const RequestTimeout = 20_000
 
 export type Role = 'owner' | 'admin'
 export type PremiumSource = 'paid' | 'booster' | 'manual'
@@ -188,10 +189,13 @@ export function createAdminClient(
         path: string,
         { body, token }: { body?: unknown; token?: string } = {},
     ): Promise<{ status: number; data: T }> {
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), RequestTimeout)
         let response: Response
         try {
             response = await fetch(`${base}${path}`, {
                 method,
+                signal: controller.signal,
                 headers: {
                     ...(body === undefined
                         ? {}
@@ -206,6 +210,8 @@ export function createAdminClient(
                 'NETWORK',
                 'Sem conexão com o servidor do HueCord. Confira a internet e tente de novo',
             )
+        } finally {
+            clearTimeout(timer)
         }
         const data = (await response.json().catch(() => null)) as any
         if (!response.ok) {

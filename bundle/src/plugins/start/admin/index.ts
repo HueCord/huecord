@@ -1,22 +1,22 @@
 import { Dispatcher } from '@huecord/discord/common/flux'
 import { Stores } from '@huecord/discord/flux'
-import { onSettingsModulesLoaded } from '@huecord/discord/modules/settings'
+import {
+    isSettingsModulesLoaded,
+    onSettingsModulesLoaded,
+    refreshSettings,
+} from '@huecord/discord/modules/settings'
 import { ClientInfoModule } from '@huecord/discord/native'
 import { registerInternalPlugin } from '@huecord/plugins/_'
+import { createAccountWatcher } from './account'
 import { client, instance } from './instance'
 import manifest from './manifest.json'
-import { createRetry } from './retry'
 import { createAdminState } from './state'
+import type { CurrentUser } from './account'
 import type { Session } from './api'
 
 interface Storage {
     sessions: Record<string, Session>
     staff?: string[]
-}
-
-interface CurrentUser {
-    id: string
-    username?: string
 }
 
 type UserStore = { getCurrentUser(): CurrentUser | undefined | null }
@@ -47,49 +47,43 @@ registerInternalPlugin<{ jsonStorage: Storage }>(manifest, {
             saveStaff: staff => store({ staff }),
         })
         instance.state = state
-        const reported = new Set<string>()
-
-        const report = createRetry(async () => {
-            const user = (
-                Stores.UserStore as unknown as UserStore | undefined
-            )?.getCurrentUser()
-            state.setUser(user?.id ?? null)
-            if (!user || reported.has(user.id)) return
-            const { staff } = await client.reportUsage({
-                userId: user.id,
-                username: user.username,
-                version: __BUILD_VERSION__,
-                discordVersion: discordVersion(),
-            })
-            reported.add(user.id)
-            state.setStaff(user.id, staff)
-        })
-        const loggedOut = () => {
-            report.stop()
-            const { userId, session } = state.get()
-            if (userId && session) {
+        const watcher = createAccountWatcher({
+            state,
+            currentUser: () =>
+                (
+                    Stores.UserStore as unknown as UserStore | undefined
+                )?.getCurrentUser(),
+            report: ({ id, username }) =>
+                client.reportUsage({
+                    userId: id,
+                    username,
+                    version: __BUILD_VERSION__,
+                    discordVersion: discordVersion(),
+                }),
+            endSession: ({ token }) =>
                 void client
-                    .panel(session.token)
+                    .panel(token)
                     .logout()
-                    .catch(() => {})
-                state.clearSession(userId)
-            }
-            state.setUser(null)
-        }
-
-        Dispatcher.subscribe('CONNECTION_OPEN', report.start)
-        Dispatcher.subscribe('LOGOUT', loggedOut)
-        cleanup(() => {
-            report.stop()
-            Dispatcher.unsubscribe('CONNECTION_OPEN', report.start)
-            Dispatcher.unsubscribe('LOGOUT', loggedOut)
-            instance.state = undefined
+                    .catch(() => {}),
         })
-        report.start()
+        instance.watcher = watcher
 
+        Dispatcher.subscribe('CONNECTION_OPEN', watcher.connected)
+        Dispatcher.subscribe('LOGOUT', watcher.left)
+        cleanup(() => {
+            watcher.stop()
+            Dispatcher.unsubscribe('CONNECTION_OPEN', watcher.connected)
+            Dispatcher.unsubscribe('LOGOUT', watcher.left)
+            instance.state = undefined
+            instance.watcher = undefined
+        })
+        watcher.connected()
+
+        const late = isSettingsModulesLoaded()
         onSettingsModulesLoaded(() => {
             // @as-require
             import('./register')
+            if (late) refreshSettings()
         })
     },
 })

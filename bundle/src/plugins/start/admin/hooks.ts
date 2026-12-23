@@ -23,6 +23,11 @@ export function useAdminSnapshot() {
     )
 }
 
+export function useAdminVisible() {
+    useEffect(() => instance.watcher?.opened(), [])
+    return useAdminSnapshot().visible
+}
+
 export function usePanel() {
     const snapshot = useAdminSnapshot()
     const { session } = snapshot

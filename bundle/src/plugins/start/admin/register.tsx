@@ -4,7 +4,7 @@ import {
     registerSettingsItems,
 } from '@huecord/discord/modules/settings'
 import { RouteNames, Setting } from './constants'
-import { useAdminSnapshot } from './hooks'
+import { useAdminVisible } from './hooks'
 import defer * as AdminScreen from './screens/AdminScreen'
 import defer * as AuditScreen from './screens/AuditScreen'
 import defer * as BadgesScreen from './screens/BadgesScreen'
@@ -34,7 +34,7 @@ registerSettingsItems({
         Setting.Admin,
         'ShieldUserIcon',
         () => AdminScreen.default,
-        { usePredicate: () => useAdminSnapshot().visible },
+        { usePredicate: useAdminVisible },
     ),
     [Setting.AdminUsers]: route(
         Setting.AdminUsers,

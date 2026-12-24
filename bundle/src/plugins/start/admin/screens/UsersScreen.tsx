@@ -4,7 +4,7 @@ import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
 import { ReactNativeSafeAreaContext } from '@huecord/externals/react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, Pressable, RefreshControl, View } from 'react-native'
 import AssetIcon from '../components/AssetIcon'
 import Chip, { ChipRow } from '../components/Chip'
@@ -18,6 +18,7 @@ import {
     sourceLabel,
 } from '../format'
 import { errorText, expireOn401, useDebounced, usePanel } from '../hooks'
+import { withKnown } from '../me'
 import { discordSince } from '../profile'
 import { ErrorText, Muted } from '../ui'
 import type { NavigationProp } from '@react-navigation/core'
@@ -88,10 +89,11 @@ function UserCard({
     onOpen: (id: string) => void
 }) {
     const since = discordSince(user.userId)
+    const profile = useMemo(() => withKnown(user.userId, user), [user])
     return (
         <ProfileCard
             userId={user.userId}
-            profile={user}
+            profile={profile}
             accessory={
                 user.role ? (
                     <Chip

@@ -5,6 +5,8 @@ import {
     coverColor,
     discordSince,
     displayName,
+    fillProfile,
+    handleText,
 } from './profile'
 
 const id = '1433132601270468768'
@@ -35,6 +37,38 @@ describe('perfil no painel', () => {
         expect(displayName({ globalName: 'Ana', username: 'ana1' })).toBe('Ana')
         expect(displayName({ globalName: null, username: 'ana1' })).toBe('ana1')
         expect(displayName(null)).toBe('Sem nome')
+    })
+
+    test('o @ só aparece quando é diferente do nome', () => {
+        expect(handleText(id, { globalName: 'Ana', username: 'ana1' })).toBe(
+            '@ana1',
+        )
+        expect(handleText(id, { globalName: null, username: 'ana1' })).toBe(
+            `ID ${id}`,
+        )
+        expect(handleText(id, { globalName: 'ana1', username: 'ana1' })).toBe(
+            `ID ${id}`,
+        )
+        expect(handleText(id, null)).toBe(`ID ${id}`)
+    })
+
+    test('completa só o que o servidor não sabe', () => {
+        const server = { username: 'ana1', globalName: null, avatar: hash }
+        expect(fillProfile(server, null)).toBe(server)
+        expect(
+            fillProfile(server, {
+                username: 'outra',
+                globalName: 'Ana',
+                avatar: 'b'.repeat(32),
+                banner: hash,
+            }),
+        ).toEqual({
+            username: 'ana1',
+            globalName: 'Ana',
+            avatar: hash,
+            banner: hash,
+            accentColor: null,
+        })
     })
 
     test('data da conta sai do ID', () => {

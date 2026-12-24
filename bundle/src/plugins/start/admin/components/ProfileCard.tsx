@@ -2,7 +2,7 @@ import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
 import { memo, useEffect, useState } from 'react'
 import { Image, Pressable, View } from 'react-native'
-import { bannerUrl, coverColor, displayName } from '../profile'
+import { bannerUrl, coverColor, displayName, handleText } from '../profile'
 import Avatar from './Avatar'
 import type { ReactNode } from 'react'
 import type { Profile } from '../api'
@@ -91,7 +91,7 @@ function ProfileCard({ userId, profile, accessory, children, onPress }: Props) {
                         color="text-muted"
                         lineClamp={1}
                     >
-                        {profile?.username ? `@${profile.username}` : userId}
+                        {handleText(userId, profile)}
                     </Text>
                 </View>
                 {children}

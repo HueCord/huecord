@@ -31,6 +31,29 @@ export const coverColor = (userId: string, accentColor?: number | null) =>
 export const displayName = (profile: Partial<Profile> | null | undefined) =>
     profile?.globalName || profile?.username || 'Sem nome'
 
+export const handleText = (
+    userId: string,
+    profile: Partial<Profile> | null | undefined,
+) =>
+    profile?.username && profile.username !== displayName(profile)
+        ? `@${profile.username}`
+        : `ID ${userId}`
+
+export const fillProfile = <T extends Partial<Profile>>(
+    profile: T,
+    known: Partial<Profile> | null,
+): T =>
+    known
+        ? {
+              ...profile,
+              username: profile.username ?? known.username ?? null,
+              globalName: profile.globalName ?? known.globalName ?? null,
+              avatar: profile.avatar ?? known.avatar ?? null,
+              banner: profile.banner ?? known.banner ?? null,
+              accentColor: profile.accentColor ?? known.accentColor ?? null,
+          }
+        : profile
+
 export function discordSince(userId: string) {
     if (!/^\d{17,20}$/.test(userId)) return null
     const date = new Date(timestampOf(userId))

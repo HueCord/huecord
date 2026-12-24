@@ -5,7 +5,8 @@ import { ScrollView } from 'react-native'
 import Avatar from '../components/Avatar'
 import { formatDate } from '../format'
 import { useLoad, usePanel } from '../hooks'
-import { currentAccount } from '../me'
+import { knownAccount, withKnown } from '../me'
+import { handleText } from '../profile'
 import { act, confirm, ErrorText, Muted } from '../ui'
 import type { AdminEntry, PanelClient } from '../api'
 
@@ -23,6 +24,8 @@ export default function TeamScreen() {
     const [note, setNote] = useState('')
     const [saving, setSaving] = useState(false)
     const id = userId.trim()
+    const admins =
+        data?.admins.map(admin => withKnown(admin.userId, admin)) ?? []
 
     if (!owner)
         return (
@@ -93,9 +96,7 @@ export default function TeamScreen() {
                                         <Avatar
                                             userId={ownerId}
                                             avatar={
-                                                ownerId === session?.userId
-                                                    ? currentAccount()?.avatar
-                                                    : null
+                                                knownAccount(ownerId)?.avatar
                                             }
                                         />
                                     }
@@ -115,7 +116,7 @@ export default function TeamScreen() {
                             {data.admins.length === 0 && (
                                 <TableRow label="Nenhum admin ainda" />
                             )}
-                            {data.admins.map(admin => (
+                            {admins.map(admin => (
                                 <TableRow
                                     key={admin.userId}
                                     icon={
@@ -131,7 +132,7 @@ export default function TeamScreen() {
                                     }
                                     subLabelLineClamp={3}
                                     subLabel={[
-                                        admin.username && `@${admin.username}`,
+                                        handleText(admin.userId, admin),
                                         `Admin desde ${formatDate(admin.addedAt)}`,
                                         admin.note,
                                     ]

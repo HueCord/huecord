@@ -1,5 +1,6 @@
 import { Stores } from '@huecord/discord/flux'
-import type { Usage } from './api'
+import { fillProfile } from './profile'
+import type { Profile, Usage } from './api'
 
 interface DiscordUser {
     id: string
@@ -13,7 +14,10 @@ interface DiscordProfile {
     accentColor?: number | null
 }
 
-type UserStore = { getCurrentUser(): DiscordUser | null | undefined }
+type UserStore = {
+    getCurrentUser(): DiscordUser | null | undefined
+    getUser(id: string): DiscordUser | null | undefined
+}
 type UserProfileStore = {
     getUserProfile(id: string): DiscordProfile | null | undefined
 }
@@ -28,8 +32,7 @@ function store<T>(name: string): T | undefined {
 
 export const currentUser = () => store<UserStore>('UserStore')?.getCurrentUser()
 
-export function currentAccount(): Usage | null {
-    const user = currentUser()
+function readAccount(user: DiscordUser | null | undefined): Usage | null {
     if (!user) return null
     const profile = store<UserProfileStore>('UserProfileStore')?.getUserProfile(
         user.id,
@@ -45,3 +48,13 @@ export function currentAccount(): Usage | null {
         }),
     }
 }
+
+export const currentAccount = () => readAccount(currentUser())
+
+export const knownAccount = (userId: string) =>
+    readAccount(store<UserStore>('UserStore')?.getUser(userId))
+
+export const withKnown = <T extends Partial<Profile>>(
+    userId: string,
+    profile: T,
+) => fillProfile(profile, knownAccount(userId))

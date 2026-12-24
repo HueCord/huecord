@@ -19,6 +19,7 @@ import {
     sourceLabel,
 } from '../format'
 import { useLoad, usePanel } from '../hooks'
+import { withKnown } from '../me'
 import { discordSince, displayName } from '../profile'
 import { act, confirm, ErrorText, Muted, toast } from '../ui'
 import type { RouteProp } from '@react-navigation/core'
@@ -79,10 +80,10 @@ export default function UserScreen() {
     const [note, setNote] = useState('')
     const [saving, setSaving] = useState(false)
     const owner = session?.role === 'owner'
-    const profile = {
+    const profile = withKnown(userId, {
         ...data?.profile,
         username: data?.profile?.username ?? data?.user?.username ?? null,
-    }
+    })
     const name = profile.username ? displayName(profile) : userId
     const since = discordSince(userId)
 

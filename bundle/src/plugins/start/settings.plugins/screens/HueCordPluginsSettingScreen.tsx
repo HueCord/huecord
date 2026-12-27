@@ -17,6 +17,7 @@ import {
     isPluginInternal,
     isPluginPendingReload,
     isPluginPendingUpdate,
+    isPluginStarted,
     PluginFlags,
     pEmitter,
     pList,
@@ -43,6 +44,7 @@ import LanguageToggle from '../components/LanguageToggle'
 import { InstalledPluginSectionList } from '../components/PluginList'
 import PluginTooltipsProvider from '../components/TooltipProvider'
 import { RouteNames, Setting } from '../constants'
+import { openPluginSettings } from '../utils/alerts'
 import { hasSettings } from '../utils/knownSettings'
 import { localize } from '../utils/language'
 import { QuickFilters, summarizePlugins } from '../utils/overview'
@@ -297,6 +299,8 @@ function PendingReloadBanner() {
 }
 
 const UpdatesIcon = getAssetIdByName('DownloadIcon')!
+const SidebarIcon = getAssetIdByName('AppsIcon')!
+const SidebarPluginId = 'huecord.sidebar'
 
 const overviewEntryOf = (plugin: AnyPlugin) => ({
     enabled: isPluginEnabledInActiveSlot(plugin),
@@ -330,6 +334,7 @@ function PluginsOverview({
     plugins: (readonly [AnyPlugin, InternalPluginMeta])[]
 }) {
     const navigation = useNavigation<NavigationProp<any>>()
+    const sidebar = pList.get(SidebarPluginId)
     const { installed, enabled, failed } = summarizePlugins(
         plugins.map(([plugin]) => overviewEntryOf(plugin)),
     )
@@ -372,6 +377,15 @@ function PluginsOverview({
                         />
                     </View>
                 </Stack>
+                {sidebar?.SettingsComponent && isPluginStarted(sidebar) && (
+                    <Design.Button
+                        icon={SidebarIcon}
+                        size="sm"
+                        variant="secondary"
+                        text="Editar botões da barra lateral"
+                        onPress={() => openPluginSettings(sidebar)}
+                    />
+                )}
             </Stack>
         </Card>
     )

@@ -5,7 +5,7 @@ describe('codeFromLocation', () => {
     test('lê o código do endereço de retorno', () => {
         expect(
             codeFromLocation(
-                'https://huecord.squareweb.app/auth/discord/callback?code=abc%2Fd&state=x',
+                'https://huehue.app/auth/discord/callback?code=abc%2Fd&state=x',
             ),
         ).toBe('abc/d')
     })
@@ -13,7 +13,7 @@ describe('codeFromLocation', () => {
     test('autorização recusada ou endereço sem código', () => {
         expect(
             codeFromLocation(
-                'https://huecord.squareweb.app/auth/discord/callback?error=access_denied',
+                'https://huehue.app/auth/discord/callback?error=access_denied',
             ),
         ).toBeNull()
         expect(codeFromLocation(undefined)).toBeNull()

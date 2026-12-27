@@ -1,4 +1,4 @@
-export const AdminApiUrl = 'https://huecord.squareweb.app'
+export const AdminApiUrl = 'https://huehue.app'
 export const RequestTimeout = 20_000
 
 export type Role = 'owner' | 'admin'

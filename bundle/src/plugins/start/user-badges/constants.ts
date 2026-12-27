@@ -3,7 +3,7 @@ import Data from './data.json'
 import { createBadgeRegistry } from './registry'
 import type { Badge } from './registry'
 
-export const BadgesUrl = 'https://huecord.squareweb.app/badges'
+export const BadgesUrl = 'https://huehue.app/badges'
 export const RefreshInterval = 10 * 60 * 1000
 
 export const Badges: Record<string, Badge> = {

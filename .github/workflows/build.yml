@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  RESEAM_CLI_VERSION: 1.6.1
+  RESEAM_CLI_VERSION: 1.8.1
   # Keep in sync with `javaVersion` in gradle/libs.versions.toml.
   JAVA_VERSION: 25
 

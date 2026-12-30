@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 env:
-  RESEAM_CLI_VERSION: 1.6.1
+  RESEAM_CLI_VERSION: 1.8.1
   JAVA_VERSION: 25
   PATCHES_PUBLIC_KEY: 6e1a3b1d1b7cf8bee1c2e21e42cb9a0f2e5cc6e41854c0871eaeb04bf4e02518
 

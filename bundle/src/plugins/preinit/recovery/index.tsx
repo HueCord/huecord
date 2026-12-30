@@ -52,7 +52,7 @@ function freezeDetectionService() {
     let cleared = false
 
     let sub: { remove(): void } | undefined
-    let unsubFlux: (() => void) | undefined
+    const unsubFlux: Array<() => void> = []
 
     const setTimer = () => {
         onRunApplicationFinished(() => {
@@ -96,13 +96,15 @@ function freezeDetectionService() {
         }
 
         sub?.remove()
-        unsubFlux?.()
+        for (const unsub of unsubFlux.splice(0)) unsub()
 
         return e
     }
 
-    unsubFlux = onFluxEventDispatched('APP_STATE_UPDATE', clear)
-    unsubFlux = onFluxEventDispatched('SET_NATIVE_PERMISSION', clear)
+    unsubFlux.push(
+        onFluxEventDispatched('APP_STATE_UPDATE', clear),
+        onFluxEventDispatched('SET_NATIVE_PERMISSION', clear),
+    )
     if (cleared) {
         clear()
         return clear

@@ -1,21 +1,19 @@
-import { AlertActionCreators } from '@huecord/discord/actions'
 import { Dispatcher } from '@huecord/discord/common/flux'
-import { Design } from '@huecord/discord/design'
 import { getModules } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { registerInternalPlugin } from '@huecord/plugins/_'
 import { insteadJSX } from '@huecord/react/jsx-runtime'
 import { createElement } from 'react'
-import { Image, Linking } from 'react-native'
 import { BadgesUrl, RefreshInterval, registry } from './constants'
+import { openBadgeDialog } from './dialog'
 import { decorateBadge, injectBadges, withDummyBadges } from './inject'
 import { instance } from './instance'
 import manifest from './manifest.json'
-import { styles, useBadgeStyles } from './styles'
+import { useBadgeStyles } from './styles'
 import { patchRender } from './utils'
 import type { FC } from 'react'
 import type { ProfileBadgeProps, ProfileBadgeRowsProps } from './inject'
-import type { Badge, BadgeEntry, BadgeList } from './registry'
+import type { BadgeEntry, BadgeList } from './registry'
 import type { RenderPatch } from './utils'
 
 type BadgeStyles = ReturnType<typeof useBadgeStyles>
@@ -121,50 +119,12 @@ const patchCustomBadge: RenderPatch<ProfileBadgeProps, BadgeStyles> = (
     return decorateBadge(rendered, {
         tint: badge.bnw ? badgeStyles.tinted : undefined,
         onPress: badge.showDialog
-            ? () => openBadgeDialog(id, badge, badgeStyles)
+            ? () =>
+                  openBadgeDialog(
+                      id,
+                      badge,
+                      badge.bnw ? badgeStyles.tinted : undefined,
+                  )
             : undefined,
     })
-}
-
-const { AlertActionButton, AlertModal, Stack, Text } = Design
-
-function openBadgeDialog(
-    id: string,
-    { label, description, bnw, icon, link }: Badge,
-    badgeStyles: BadgeStyles,
-): void {
-    AlertActionCreators.openAlert(
-        `huecord-profile-badge-${id}`,
-        <AlertModal
-            title={
-                <Stack style={styles.stack}>
-                    <Image
-                        source={icon}
-                        style={[styles.display, bnw && badgeStyles.tinted]}
-                    />
-                    <Text
-                        variant="heading-lg/bold"
-                        color="mobile-text-heading-primary"
-                    >
-                        {label}
-                    </Text>
-                </Stack>
-            }
-            content={description}
-            actions={
-                link ? (
-                    <>
-                        <AlertActionButton
-                            variant="primary"
-                            text="Abrir link"
-                            onPress={() => void Linking.openURL(link)}
-                        />
-                        <AlertActionButton variant="secondary" text="Fechar" />
-                    </>
-                ) : (
-                    <AlertActionButton text="OK" />
-                )
-            }
-        />,
-    )
 }

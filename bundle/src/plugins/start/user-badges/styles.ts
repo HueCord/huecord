@@ -9,10 +9,8 @@ export const useBadgeStyles = Design.createStyles({
 })
 
 export const styles = StyleSheet.create({
-    stack: {
-        alignItems: 'center',
-    },
     display: {
+        alignSelf: 'center',
         width: 96,
         height: 96,
         objectFit: 'contain',

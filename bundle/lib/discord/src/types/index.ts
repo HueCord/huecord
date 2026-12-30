@@ -598,6 +598,7 @@ export namespace DiscordModules {
         export type TableRowTrailingText = FC<TableRowTrailingTextProps>
 
         export interface AlertModalProps {
+            header?: ReactNode
             title?: ReactNode
             content?: ReactNode
             extraContent?: ReactNode

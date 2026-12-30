@@ -5,37 +5,40 @@ import android.app.ApplicationExitInfo
 import android.os.Build
 import androidx.annotation.RequiresApi
 import app.huecord.plugins.PluginStatesStore
-import app.huecord.xposed.ensureFile
+import app.huecord.xposed.HueCordConstants
 import app.huecord.xposed.tweak
 import app.huecord.xposed.tweaks.plugins.pluginPaths
+import app.huecord.xposed.tweaks.recovery.FailureCounter
+import app.huecord.xposed.tweaks.recovery.RecoveryReason
+import app.huecord.xposed.tweaks.recovery.recoveryReasonOf
 import java.io.File
-import kotlin.properties.Delegates
 
-lateinit var crashCountFile: File
-var crashCount by Delegates.notNull<Int>()
-var crashRecoveryTriggered = false
+internal lateinit var crashCounter: FailureCounter
+    private set
+
+internal lateinit var hangCounter: FailureCounter
+    private set
+
+internal var recoveryReason: RecoveryReason? = null
+    private set
 
 val recoveryCompanion by tweak {
-    crashCountFile = File(appInfo.dataDir, "files/huecord/recovery_crash_count").apply {
-        mkdirs()
-        ensureFile()
-    }
+    val filesDir = File(appInfo.dataDir, HueCordConstants.FILES_DIR)
+    crashCounter = FailureCounter(File(filesDir, "recovery_crash_count"))
+    hangCounter = FailureCounter(File(filesDir, "recovery_hang_count"))
 
-    if (!crashCountFile.exists() || crashCountFile.readText().toIntOrNull()
-            ?.also(::setCrashCountAndIncrementInFile) == null
-    ) {
-        resetCrashCount()
-        return@tweak
-    }
+    log.i("Failed starts: ${crashCounter.count} crashed, ${hangCounter.count} hung")
 
-    log.i("Crash count: $crashCount")
-
-    if (crashCount >= 3) {
-        crashRecoveryTriggered = true
+    recoveryReason = recoveryReasonOf(crashCounter.count, hangCounter.count)
+    if (recoveryReason != null) {
         PluginStatesStore.setActiveSlot(pluginPaths(appInfo.dataDir), PluginStatesStore.DEFAULTS_SLOT, true)
-        resetCrashCount()
+        crashCounter.reset()
+        hangCounter.reset()
+        if (recoveryReason == RecoveryReason.HANG) discardLookupCaches(File(appInfo.dataDir, HueCordConstants.CACHE_DIR))
         return@tweak
     }
+
+    crashCounter.increment()
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         withAppContext { ctx ->
@@ -47,10 +50,15 @@ val recoveryCompanion by tweak {
 
             if (lastExit.reason !in CRASH_EXIT_REASONS) {
                 log.i("Last exit was not a crash (reason ${lastExit.reason}), resetting")
-                setCrashCountAndIncrementInFile(0)
+                crashCounter.set(1)
             }
         }
     }
+}
+
+private fun discardLookupCaches(dir: File) {
+    dir.listFiles { file -> file.name.startsWith("modules.") || file.name.startsWith("assets.") }
+        ?.forEach { it.delete() }
 }
 
 @RequiresApi(Build.VERSION_CODES.R)
@@ -59,13 +67,3 @@ private val CRASH_EXIT_REASONS = setOf(
     ApplicationExitInfo.REASON_CRASH_NATIVE,
     ApplicationExitInfo.REASON_ANR,
 )
-
-private fun setCrashCountAndIncrementInFile(count: Int) {
-    crashCount = count
-    crashCountFile.writeText((count + 1).toString())
-}
-
-fun resetCrashCount() {
-    crashCountFile.writeText("0")
-    crashCount = 0
-}
